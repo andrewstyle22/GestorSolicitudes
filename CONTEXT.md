@@ -25,12 +25,12 @@ Plan en curso: `02-DOCS/plan-refactor-carpetas.md` (leer solo la sección en cur
 - ✅ C1: preparar los tests (C1.1).
 - ✅ C2: Models y Data (C2.1).
 - ✅ C3: Helpers (C3.1).
-- ⬜ C4: Converters, ViewModels y Views (C4.1 ✅).
+- ✅ C4: Converters, ViewModels y Views (C4.1–C4.2).
 - ⬜ C5: tests por capa (C5.1–C5.3).
 - ⬜ C6: cierre (C6.1–C6.3).
 
 ## Siguiente paso concreto
-C4.2: `refactor: mover DialogoService a Views`. Pendientes: las pruebas manuales S1.1 y S2.2 (ver «Puntos de control pendientes») y, cuando se decida, el CI (ver «Fuera del plan»).
+C5.1: `refactor: agrupar los tests de Models, Data, Core e Infrastructure`. Pendientes: las pruebas manuales S1.1 y S2.2 (ver «Puntos de control pendientes») y, cuando se decida, el CI (ver «Fuera del plan»).
 
 ## Decisiones vigentes
 - Ningún modelo expone setters públicos ni la UI bindea la entidad: la edición va por el búfer del editor y EF escribe por campo, para proteger las reglas de negocio.
