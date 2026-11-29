@@ -1,6 +1,6 @@
 # Plan de reorganización en carpetas
 
-Mueve los 38 `.cs` de capa que hoy están sueltos en la raíz a las carpetas `Models/`, `Data/`, `Helpers/`, `Converters/`, `ViewModels/` y `Views/`, y agrupa los tests por capa. **No cambia comportamiento ni namespaces de producción**: los namespaces ya coinciden con las carpetas de destino. El diseño y sus razones están en `02-DOCS/decisiones/reorganizacion-en-carpetas.md`.
+Mueve los 38 `.cs` de capa que estaban sueltos en la raíz a las carpetas `Models/`, `Data/`, `Helpers/`, `Converters/`, `ViewModels/` y `Views/`, y agrupa los tests por capa. **No cambia comportamiento ni namespaces de producción**: los namespaces ya coinciden con las carpetas de destino. El diseño y sus razones están en `02-DOCS/decisiones/reorganizacion-en-carpetas.md`.
 
 En la raíz quedan `App.xaml`, `App.xaml.cs`, `InternalsVisibleTo.cs` y el Núcleo (`CulturaApp`, `Localizacion`, `ManejadorErrores`, `MigradorAdjuntos`), además de los metadatos del proyecto.
 

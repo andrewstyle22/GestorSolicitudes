@@ -234,8 +234,8 @@ Decisiones que no cambian con la mudanza:
 
 ### 5.2 `FuentesTests` es el único acoplamiento real
 
-`GestorSolicitudes.Tests/FuentesTests.cs` lee los ficheros por ruta y hoy asume que los `.cs`
-de producción están en la raíz. **Hay que hacerlo independiente de la estructura antes de
+`GestorSolicitudes.Tests/Views/FuentesTests.cs` lee los ficheros por ruta y asumía que los `.cs`
+de producción estaban en la raíz. **Hubo que hacerlo independiente de la estructura antes de
 mover nada** (es el requisito que ya apunta `CONTEXT.md`):
 
 - `FicherosDeCodigo()`: enumerar la raíz y cada carpeta de capa con `TopDirectoryOnly`
@@ -273,7 +273,7 @@ falla al buscar el recurso.
 
 Al terminar hay que actualizar:
 
-- `README.md`, sección «Estructura»: hoy dice que los `.cs` viven en la raíz.
+- `README.md`, sección «Estructura»: decía que los `.cs` vivían en la raíz.
 - `AGENTS.md`, primer párrafo de «Arquitectura»: la misma frase.
 - `CONTEXT.md`: quitar la reorganización de «Fuera del plan» y anotar la decisión.
 - Este documento, si la propuesta cambia durante la revisión.

@@ -89,7 +89,7 @@ y su arreglo para no repetirlo:
 - **S6444 (`Pass a timeout to limit the execution time`)**: todo `Regex` debe llevar
   timeout para no ser vulnerable a ReDoS. Usa la sobrecarga con timeout
   (`Regex.Replace(entrada, patron, reemplazo, RegexOptions.None, TimeSpan.FromSeconds(1))`)
-  o un `Regex` estático construido con timeout. Ya pasó en `DocumentoHelper.cs`.
+  o un `Regex` estático construido con timeout. Ya pasó en `Helpers/DocumentoHelper.cs`.
   Regla general: nunca uses los atajos `Regex.IsMatch/Match/Replace/Split` sin timeout
   sobre texto que viene de un fichero.
 - **S3881 (`Fix this implementation of 'IDisposable' to conform to the dispose pattern`)
@@ -115,7 +115,7 @@ y su arreglo para no repetirlo:
 - **S1192 (`Define a constant instead of using this literal 'X' N times`)**: un literal
   repetido 3 o más veces en el mismo fichero va a `private const string`. Ya pasó en
   `VisorAdjuntoWindow` con `"Mensaje.NoSePuedePrevisualizar"` (4 veces). Las claves
-  repetidas en los tres diccionarios de `Traducciones.cs` no cuentan, y `MainViewModel`
+  repetidas en los tres diccionarios de `Helpers/Traducciones.cs` no cuentan, y `MainViewModel`
   ya tiene `ClaveError` para `"Error"`.
 - **S1144 (`Remove the unused private ...`)**: un miembro privado sin referencias (método,
   campo, constante) se elimina; si era código muerto intencionado, mejor borrarlo que
@@ -138,13 +138,13 @@ y su arreglo para no repetirlo:
   `lista.Skip(n)`). Ya pasó en `PaginadorTests` y `LocalizacionTests`.
 - **S6612 (`Collection initialization can be simplified`)**: una propiedad o campo con
   `= new()` / `= new List<T>()` pasa a expresión de colección (`= []`). Ya pasó en
-  `DialogoFalso`, `MainViewModel` y `MainWindow.xaml.cs`. Ojo: `[]` solo vale como
+  `DialogoFalso`, `MainViewModel` y `Views/MainWindow.xaml.cs`. Ojo: `[]` solo vale como
   inicializador, no como argumento de un método si el proyecto no lo pide.
 - **S1135 (`Complete the task associated to this 'TODO' comment`)**: la regla busca la
   etiqueta `TODO`, pero también muerde el **"todo" español** de los comentarios
   ("de que todo fue bien"). Si aparece en un comentario que no es una tarea pendiente,
   reescribe la frase ("la operación terminó bien") en vez de añadir un `NOSONAR`.
-  Ya pasó en `IDialogoService.cs` y `ArquitecturaTests.cs`.
+  Ya pasó en `ViewModels/IDialogoService.cs` y `GestorSolicitudes.Tests/Infrastructure/ArquitecturaTests.cs`.
 - **Duplicación (`Duplicated Lines`)**: una lógica extraída a un helper pero sin
   conectar deja dos copias y Sonar marca la nueva. Conecta el helper y borra la
   copia vieja: `MainViewModel.ConstruirCsv` delegó en `CsvExportador.Construir` y
@@ -154,7 +154,7 @@ y su arreglo para no repetirlo:
 - **S6602 (`Do not use Enumerable methods on indexable collections. Instead use the
   collection direct`)**: sobre una colección indexable (`List<T>`, array, `IList<T>`,
   `IReadOnlyList<T>`) no uses `First()`/`Last()`/`ElementAt()` si el índice basta.
-  Ya pasó en `GestorSolicitudes.Tests/SolicitudTests.cs` con
+  Ya pasó en `GestorSolicitudes.Tests/Models/SolicitudTests.cs` con
   `solicitud.Eventos.First()`, porque desde 2.9 `Eventos` es `IReadOnlyList<Evento>`:
   pasa a `solicitud.Eventos[0]`, y para el último, `lista[^1]` o `lista[lista.Count - 1]`.
   Regla general: los métodos LINQ sin predicado delatan que la colección ya es indexable.

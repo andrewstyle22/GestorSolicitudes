@@ -13,7 +13,7 @@ Referencia completa: `README.md` (features, decisiones de diseño, lecciones apr
 
 ## Arquitectura (obligatoria: la vigila ArchUnitNET)
 
-Los ficheros viven físicamente en la raíz del proyecto, pero el **namespace** marca la capa. Las capas solo dependen "hacia abajo": `Models`, `Data`, `Helpers`, `Converters` → `ViewModels` → `Views` (`GestorSolicitudes.Tests/ArquitecturaTests.cs`). El namespace raíz `GestorSolicitudes` (App, Localizacion, ManejadorErrores, MigradorAdjuntos) es el "Núcleo": es el único que construye Vistas; los ViewModels tienen prohibido tocar `Views` y `Converters`. Los diálogos/avisos van por `IDialogoService` (ver Convenciones): un `MessageBox` en un ViewModel, o un using hacia una capa superior, reventará los tests. Lo que combina base de datos con registro o diálogos (`ManejadorErrores`, `MigradorAdjuntos`) vive en el Núcleo, no en `Helpers`.
+Los ficheros de producción están agrupados por capa en `Models/`, `Data/`, `Helpers/`, `Converters/`, `ViewModels/` y `Views/`; en la raíz solo quedan `App`, `InternalsVisibleTo` y el Núcleo (`CulturaApp`, `Localizacion`, `ManejadorErrores`, `MigradorAdjuntos`). Carpetas y namespaces coinciden en producción; los tests mantienen `GestorSolicitudes.Tests`. Las capas solo dependen "hacia abajo": `Models`, `Data`, `Helpers`, `Converters` → `ViewModels` → `Views` (`GestorSolicitudes.Tests/Infrastructure/ArquitecturaTests.cs`). El namespace raíz `GestorSolicitudes` es el "Núcleo": es el único que construye Vistas; los ViewModels tienen prohibido tocar `Views` y `Converters`. Los diálogos/avisos van por `IDialogoService` (ver Convenciones): un `MessageBox` en un ViewModel, o un using hacia una capa superior, reventará los tests. Lo que combina base de datos con registro o diálogos (`ManejadorErrores`, `MigradorAdjuntos`) vive en el Núcleo, no en `Helpers`.
 
 Regla práctica: un helper nuevo va en `namespace GestorSolicitudes.Helpers` (no `GestorSolicitudes`). Los estáticos puros viven en el helper que les toca (Helpers no puede depender de ViewModels): `TextoHelper.NormalizarBusqueda` —minúsculas sin tildes— está ahí, y no en el ViewModel, porque es lógica de texto reutilizable; el filtro de búsqueda la llama desde `Recargar` y `TextoHelper.Escapar` la usa la exportación.
 
@@ -23,7 +23,7 @@ Regla práctica: un helper nuevo va en `namespace GestorSolicitudes.Helpers` (no
 - **Entidades POCO sin `INotifyPropertyChanged`**: el panel de detalle edita un búfer (`Editor`, `SolicitudEdicionViewModel`) y la entidad solo se escribe al pulsar Guardar (`Editor.AplicarA`). La UI no bindea contra la entidad: no expongas `Solicitud` para editar.
 - **Un solo `AppDbContext` durante toda la sesión** (explota el change tracking de EF).
 - **Los modelos no exponen setters públicos** (lo vigila un test por reflexión): `Solicitud` y `Evento` solo cambian por métodos de negocio (`Actualizar…`, `CambiarEstado`, `Reabrir`, `AgregarEvento`…) y EF escribe por campo.
-- **Añadir una propiedad a `Solicitud`**: no hay migraciones. Su `set` es privado, así que se escribe desde un método de negocio de `Solicitud` (con su constante `LongitudMaximaX` si es texto, compartida por `[MaxLength]` y la validación). Hay que registrarla en los arrays de `VerificarColumnasFaltantes` (`EsquemaDb.cs`, namespace `Data`); si se olvida, el test `VerificarColumnas_CubreTodasLasColumnasDelModelo` falla. Añadirla al editor (`CargarDesde`, su `Aplicar…` y la validación de longitud) y darle test y traducción si se ve. Los enums se guardan como entero. Un BLOB no va en `Solicitud`: va en `DocumentosSolicitud` y se lee solo al abrir.
+- **Añadir una propiedad a `Solicitud`**: no hay migraciones. Su `set` es privado, así que se escribe desde un método de negocio de `Solicitud` (con su constante `LongitudMaximaX` si es texto, compartida por `[MaxLength]` y la validación). Hay que registrarla en los arrays de `VerificarColumnasFaltantes` (`Data/EsquemaDb.cs`); si se olvida, el test `VerificarColumnas_CubreTodasLasColumnasDelModelo` falla. Añadirla al editor (`CargarDesde`, su `Aplicar…` y la validación de longitud) y darle test y traducción si se ve. Los enums se guardan como entero. Un BLOB no va en `Solicitud`: va en `DocumentosSolicitud` y se lee solo al abrir.
 - **XAML nuevo**: el csproj declara las páginas a mano (`EnableDefaultPageItems=false`): hay que añadir el `<Page>` al csproj o no se compila a BAML y la app falla buscando el recurso.
 
 ## Documentos, errores e instancia única
@@ -74,7 +74,7 @@ Ninguna auditoría debe «arreglar» lo siguiente sin una razón nueva:
 
 ## UI y localización
 
-- Todo texto visible va por `Localizacion.Texto("Clave")`; la clave hay que añadirla en los tres idiomas (es/en/de) en `Traducciones.cs` (`Helpers`) o un test de paridad falla.
+- Todo texto visible va por `Localizacion.Texto("Clave")`; la clave hay que añadirla en los tres idiomas (es/en/de) en `Helpers/Traducciones.cs` o un test de paridad falla.
 - Los enums llevan `[Description]` (texto de UI); `EnumHelper` traduce y cae a `[Description]` si falta la clave.
 - Los cambios de UI/columnas se acompañan de su test (hay tests de pestañas, columnas, filtros, botones).
 
@@ -84,7 +84,7 @@ Ninguna auditoría debe «arreglar» lo siguiente sin una razón nueva:
 
 ## Tests
 
-- xUnit + ArchUnitNET. Nunca toques `%APPDATA%` ni `%TEMP%`: usa los helpers de `TestDb.cs` (`NuevaRuta()`, `NuevaCarpeta()`, `NuevoContexto()`) con SQLite temporal, y las sobrecargas con ruta de `RegistroErrores` y `TemporalesAdjuntos`.
+- xUnit + ArchUnitNET. Nunca toques `%APPDATA%` ni `%TEMP%`: usa los helpers de `Infrastructure/TestDb.cs` (`NuevaRuta()`, `NuevaCarpeta()`, `NuevoContexto()`) con SQLite temporal, y las sobrecargas con ruta de `RegistroErrores` y `TemporalesAdjuntos`.
 - Todo cambio de función (crear/editar/eliminar) obliga a su test: carga la skill `tests-obligatorios` (`.opencode/skills/`) y deja `dotnet test` en verde.
 - Tests que dependen del dispatcher WPF usan `[StaFact]` (Xunit.StaFact).
 - Los tests ven miembros `internal` vía `InternalsVisibleTo("GestorSolicitudes.Tests")`.

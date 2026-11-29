@@ -14,7 +14,7 @@ Ubicación: `02-DOCS/decisiones/estados-y-reapertura.md`. Todas las decisiones q
 - El embudo cuenta únicamente los hitos `Entrevista`, `Oferta` y `SolicitudEnviada`; un hito `Reapertura` no lo altera.
 - `Recargar` lee la tabla de `Solicitudes` una sola vez, sin `Include` de `Eventos`. Las filas de la tabla son la entidad.
 - `EsquemaDb.VerificarColumnasFaltantes` añade las columnas nuevas de forma idempotente al arrancar.
-- Los enums se guardan como entero y sus textos viven en `Traducciones.cs` con claves `Tipo.Valor` (es/en/de).
+- Los enums se guardan como entero y sus textos viven en `Helpers/Traducciones.cs` con claves `Tipo.Valor` (es/en/de).
 - `CambiarEstado(estado, motivo, fechaCierre)` solo asigna (commit 3.7). Las reglas llegan en esta etapa.
 
 ---
@@ -190,7 +190,7 @@ Al guardar una candidatura nueva con la misma empresa y puesto, la app avisa sin
 | 7 | **Filtro "Reabiertas"** | Siempre disponible | Opcional |
 | 13 | ¿Oferta aceptada → otros cierres? | **Se permite** como corrección (cerrado → cerrado). El desplegable solo deja de ofrecer cerrado → *Oferta aceptada*, que sigue lanzando una excepción en el modelo. |
 
-Todos los textos nuevos necesitan clave en es/en/de en `Traducciones.cs` (el test de paridad lo exige).
+Todos los textos nuevos necesitan clave en es/en/de en `Helpers/Traducciones.cs` (el test de paridad lo exige).
 
 ---
 

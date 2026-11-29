@@ -27,10 +27,10 @@ Plan en curso: `02-DOCS/plan-refactor-carpetas.md` (leer solo la sección en cur
 - ✅ C3: Helpers (C3.1).
 - ✅ C4: Converters, ViewModels y Views (C4.1–C4.2).
 - ✅ C5: tests por capa (C5.1–C5.3 ✅).
-- ⬜ C6: cierre (C6.1–C6.3).
+- ⬜ C6: cierre (C6.1 ✅; C6.2–C6.3 pendientes).
 
 ## Siguiente paso concreto
-C6.1: `docs: actualizar la estructura en README y AGENTS`. Pendientes: las pruebas manuales S1.1 y S2.2 (ver «Puntos de control pendientes») y, cuando se decida, el CI (ver «Fuera del plan»).
+C6.2: `chore: activar IDE0130 como aviso`. Pendientes: las pruebas manuales S1.1 y S2.2 (ver «Puntos de control pendientes») y, cuando se decida, el CI (ver «Fuera del plan»).
 
 ## Decisiones vigentes
 - Ningún modelo expone setters públicos ni la UI bindea la entidad: la edición va por el búfer del editor y EF escribe por campo, para proteger las reglas de negocio.
@@ -61,6 +61,7 @@ C6.1: `docs: actualizar la estructura en README y AGENTS`. Pendientes: las prueb
 - Modelo de amenaza en `README.md`: app local de un solo usuario, datos en `%APPDATA%` Roaming con ACL heredadas, registro con rutas y SQL, uniones de directorio fuera del modelo y temporales sin cifrar hasta salir.
 - El CI queda fuera del plan (opción C): hay que decidir si se borra `dotnet-desktop.yml` antes de endurecer los workflows.
 - Graphify: graphify-out/ no se versiona y Sonar la excluye.
+- Reorganización en carpetas: las capas viven en `Models/`, `Data/`, `Helpers/`, `Converters/`, `ViewModels/` y `Views/`; en la raíz solo `App`, `InternalsVisibleTo` y el Núcleo (`CulturaApp`, `Localizacion`, `ManejadorErrores`, `MigradorAdjuntos`). Carpetas y namespaces coinciden en producción; los tests mantienen `GestorSolicitudes.Tests`. La reorganización de `Helpers` en una capa de infraestructura sigue pendiente (ver «Fuera del plan»).
 - Reorganización en carpetas: una carpeta por capa, sin subcarpetas dentro de las capas y `Views/` plano, para no inventar estructura antes de tiempo.
 - Reorganización en carpetas: los namespaces de producción no cambian; los tests mantienen `GestorSolicitudes.Tests`, con IDE0130 desactivado solo para `GestorSolicitudes.Tests/**`.
 - Reorganización en carpetas: `Helpers/` se queda con 18 ficheros; reorganizarlo (capa plana nueva de infraestructura, con su regla de arquitectura) se hará en otra refactorización, al terminar esta.
