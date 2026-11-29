@@ -21,8 +21,8 @@ Plan en curso: `02-DOCS/plan-refactor-carpetas.md` (leer solo la sección en cur
 - ✅ S6: documentación y cierre (S6.1–S6.2).
 
 ## Etapas Reorganización
-- ⬜ C0: preparación (C0.1 ✅).
-- ⬜ C1: preparar los tests (C1.1 ✅).
+- ✅ C0: preparación (C0.1).
+- ✅ C1: preparar los tests (C1.1).
 - ✅ C2: Models y Data (C2.1).
 - ✅ C3: Helpers (C3.1).
 - ⬜ C4: Converters, ViewModels y Views (C4.1 ✅).
