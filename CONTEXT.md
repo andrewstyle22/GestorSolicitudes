@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Sin plan en curso. Los planes completados, las revisiones de clean code y la auditoría Ponytail se retiraron; su historial está en git.
+Plan en curso: `02-DOCS/plan-refactor-carpetas.md` (leer solo la sección en curso). Los planes completados, las revisiones de clean code y la auditoría Ponytail se retiraron; su historial está en git.
 
 ## Etapas Ponytail
 - ✅ A: guardado, navegación, errores y atajos (A.0–A.11).
@@ -19,10 +19,18 @@ Sin plan en curso. Los planes completados, las revisiones de clean code y la aud
 - ✅ S5.1: enlaces con credenciales embebidas.
 - ✅ S5.2: forma canónica al shell.
 - ✅ S6: documentación y cierre (S6.1–S6.2).
-- 🔄 Fuera del plan: reorganización en carpetas.
+
+## Etapas Reorganización
+- ⬜ C0: preparación (C0.1 ✅).
+- ⬜ C1: preparar los tests (C1.1).
+- ⬜ C2: Models y Data (C2.1).
+- ⬜ C3: Helpers (C3.1).
+- ⬜ C4: Converters, ViewModels y Views (C4.1–C4.2).
+- ⬜ C5: tests por capa (C5.1–C5.3).
+- ⬜ C6: cierre (C6.1–C6.3).
 
 ## Siguiente paso concreto
-Sin etapa en curso. Pendientes: las pruebas manuales S1.1 y S2.2 (ver «Puntos de control pendientes»), y, cuando se decida, el CI y la reorganización en carpetas (ver «Fuera del plan»).
+C1.1: `test: hacer FuentesTests independiente de la estructura`. Pendientes: las pruebas manuales S1.1 y S2.2 (ver «Puntos de control pendientes») y, cuando se decida, el CI (ver «Fuera del plan»).
 
 ## Decisiones vigentes
 - Ningún modelo expone setters públicos ni la UI bindea la entidad: la edición va por el búfer del editor y EF escribe por campo, para proteger las reglas de negocio.
@@ -53,6 +61,12 @@ Sin etapa en curso. Pendientes: las pruebas manuales S1.1 y S2.2 (ver «Puntos d
 - Modelo de amenaza en `README.md`: app local de un solo usuario, datos en `%APPDATA%` Roaming con ACL heredadas, registro con rutas y SQL, uniones de directorio fuera del modelo y temporales sin cifrar hasta salir.
 - El CI queda fuera del plan (opción C): hay que decidir si se borra `dotnet-desktop.yml` antes de endurecer los workflows.
 - Graphify: graphify-out/ no se versiona y Sonar la excluye.
+- Reorganización en carpetas: una carpeta por capa, sin subcarpetas dentro de las capas y `Views/` plano, para no inventar estructura antes de tiempo.
+- Reorganización en carpetas: los namespaces de producción no cambian; los tests mantienen `GestorSolicitudes.Tests`, con IDE0130 desactivado solo para `GestorSolicitudes.Tests/**`.
+- Reorganización en carpetas: `Helpers/` se queda con 18 ficheros; reorganizarlo (capa plana nueva de infraestructura, con su regla de arquitectura) se hará en otra refactorización, al terminar esta.
+- Reorganización en carpetas: las carpetas de test van en inglés (`Models`, `Data`, `Helpers`, `ViewModels`, `Views`, `Core` para el Núcleo e `Infrastructure`).
+- Reorganización en carpetas: `ClickOnceProfile.pubxml` y `Properties/` los crea Visual Studio con el proyecto; no forman parte del árbol del plan.
+- Reorganización en carpetas: `FuentesTests` se hace independiente de la estructura antes de mover nada e IDE0130 se activa al final, para que las reglas no pasen vacías.
 
 ## Reglas de cada commit
 - `dotnet test` en verde (avisos son errores) y `dotnet format --verify-no-changes`.
@@ -69,7 +83,7 @@ Sin etapa en curso. Pendientes: las pruebas manuales S1.1 y S2.2 (ver «Puntos d
 - `TreatWarningsAsErrors`: no dejar miembros sin usar entre commits.
 
 ## Fuera del plan
-- Reorganización en carpetas, en una rama aparte, con los namespaces siguiendo las carpetas. Antes de mover nada hay que hacer `FuentesTests` independiente de la estructura (rutas fijas y `TopDirectoryOnly`) y actualizar los `<Page>` del csproj; `IDialogoService` y `DialogosNulos` se quedan en `ViewModels` y `DialogoService` en `Views`. Se activará IDE0130 como aviso al terminar.
+- Reorganizar `Helpers` (capa plana nueva de infraestructura con su regla en `ArquitecturaTests`), cuando termine la reorganización en carpetas.
 - Hallazgo 6 (CI duplicado) y protección de rama en GitHub.
 - Vista previa de imágenes en el visor.
 - Seguimiento `FechaReapertura + 7` puede caer en el pasado.
