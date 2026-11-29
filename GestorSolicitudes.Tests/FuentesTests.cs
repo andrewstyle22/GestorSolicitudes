@@ -36,6 +36,16 @@ public partial class FuentesTests
         "PestanaSeguimiento.xaml",
     ];
 
+    private static readonly string[] CarpetasDeCapa =
+    [
+        "Models",
+        "Data",
+        "Helpers",
+        "Converters",
+        "ViewModels",
+        "Views",
+    ];
+
     [Fact]
     public void LosCamposDeTextoEscribenEnElBuferConCadaPulsacion()
     {
@@ -349,6 +359,29 @@ public partial class FuentesTests
             && ((string?)e.Attribute("Content"))?.Contains("Boton.Cancelar") == true);
     }
 
+    [Fact]
+    public void LosFicherosDeCodigoIncluyenTodasLasCapas()
+    {
+        // Canario: si una mudanza deja una carpeta fuera, las reglas de fuentes pasarían vacías.
+        Assert.Contains(FicherosDeCodigo(), f => Path.GetFileName(f) == "MainViewModel.cs");
+        Assert.Contains(FicherosDeCodigo(), f => Path.GetFileName(f) == "Solicitud.cs");
+        Assert.Contains(FicherosDeCodigo(), f => Path.GetFileName(f) == "AppDbContext.cs");
+    }
+
+    [Fact]
+    public void LosFicherosDelModeloDeVistaSalenDelNamespace()
+    {
+        Assert.Contains(FicherosDelModeloDeVista(), f => Path.GetFileName(f) == "MainViewModel.cs");
+        Assert.Contains(FicherosDelModeloDeVista(), f => Path.GetFileName(f) == "SolicitudEdicionViewModel.cs");
+    }
+
+    [Fact]
+    public void LosFicherosDeTestIncluyenLasReglasDeArquitecturaYFuentes()
+    {
+        Assert.Contains(FicherosDeTest(), f => Path.GetFileName(f) == "ArquitecturaTests.cs");
+        Assert.Contains(FicherosDeTest(), f => Path.GetFileName(f) == "FuentesTests.cs");
+    }
+
     private static List<string> ClavesUsadas()
     {
         List<string> deCodigo = FicherosDeCodigo()
@@ -392,19 +425,28 @@ public partial class FuentesTests
     }
 
     private static IEnumerable<string> FicherosDeCodigo() =>
-        Directory.EnumerateFiles(Raiz, "*.cs", SearchOption.TopDirectoryOnly)
-            .Concat(Directory.EnumerateFiles(Path.Combine(Raiz, "Views"), "*.cs"));
+        CarpetasDeCapa
+            .Select(carpeta => Path.Combine(Raiz, carpeta))
+            .Prepend(Raiz)
+            .Where(Directory.Exists)
+            .SelectMany(carpeta => Directory.EnumerateFiles(carpeta, "*.cs", SearchOption.TopDirectoryOnly));
 
     private static IEnumerable<string> FicherosDelModeloDeVista() =>
-        Directory.EnumerateFiles(Raiz, "*.cs", SearchOption.TopDirectoryOnly)
+        FicherosDeCodigo()
             .Where(f => File.ReadAllText(f).Contains("namespace GestorSolicitudes.ViewModels"));
 
     private static IEnumerable<string> FicherosDeXaml() =>
         Directory.EnumerateFiles(Raiz, "*.xaml", SearchOption.TopDirectoryOnly)
             .Concat(Directory.EnumerateFiles(Path.Combine(Raiz, "Views"), "*.xaml"));
 
-    private static IEnumerable<string> FicherosDeTest() =>
-        Directory.EnumerateFiles(Path.Combine(Raiz, "GestorSolicitudes.Tests"), "*.cs");
+    private static IEnumerable<string> FicherosDeTest()
+    {
+        string carpeta = Path.Combine(Raiz, "GestorSolicitudes.Tests");
+
+        return Directory
+            .EnumerateFiles(carpeta, "*.cs", SearchOption.AllDirectories)
+            .Where(f => !Path.GetRelativePath(carpeta, f).Split(Path.DirectorySeparatorChar).Any(s => s is "bin" or "obj"));
+    }
 
     private static string RaizDelProyecto()
     {

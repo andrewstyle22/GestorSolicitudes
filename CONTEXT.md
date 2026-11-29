@@ -22,7 +22,7 @@ Plan en curso: `02-DOCS/plan-refactor-carpetas.md` (leer solo la sección en cur
 
 ## Etapas Reorganización
 - ⬜ C0: preparación (C0.1 ✅).
-- ⬜ C1: preparar los tests (C1.1).
+- ⬜ C1: preparar los tests (C1.1 ✅).
 - ⬜ C2: Models y Data (C2.1).
 - ⬜ C3: Helpers (C3.1).
 - ⬜ C4: Converters, ViewModels y Views (C4.1–C4.2).
@@ -30,7 +30,7 @@ Plan en curso: `02-DOCS/plan-refactor-carpetas.md` (leer solo la sección en cur
 - ⬜ C6: cierre (C6.1–C6.3).
 
 ## Siguiente paso concreto
-C1.1: `test: hacer FuentesTests independiente de la estructura`. Pendientes: las pruebas manuales S1.1 y S2.2 (ver «Puntos de control pendientes») y, cuando se decida, el CI (ver «Fuera del plan»).
+C2.1: `refactor: mover Models y Data a sus carpetas`. Pendientes: las pruebas manuales S1.1 y S2.2 (ver «Puntos de control pendientes») y, cuando se decida, el CI (ver «Fuera del plan»).
 
 ## Decisiones vigentes
 - Ningún modelo expone setters públicos ni la UI bindea la entidad: la edición va por el búfer del editor y EF escribe por campo, para proteger las reglas de negocio.
@@ -67,6 +67,7 @@ C1.1: `test: hacer FuentesTests independiente de la estructura`. Pendientes: las
 - Reorganización en carpetas: las carpetas de test van en inglés (`Models`, `Data`, `Helpers`, `ViewModels`, `Views`, `Core` para el Núcleo e `Infrastructure`).
 - Reorganización en carpetas: `ClickOnceProfile.pubxml` y `Properties/` los crea Visual Studio con el proyecto; no forman parte del árbol del plan.
 - Reorganización en carpetas: `FuentesTests` se hace independiente de la estructura antes de mover nada e IDE0130 se activa al final, para que las reglas no pasen vacías.
+- Reorganización en carpetas: `FuentesTests` enumera la raíz y cada carpeta de capa con `TopDirectoryOnly`, clasifica los ViewModels por namespace y recorre los tests sin `bin`/`obj`, con tests canario, para que las mudanzas no dejen una regla vacía.
 
 ## Reglas de cada commit
 - `dotnet test` en verde (avisos son errores) y `dotnet format --verify-no-changes`.
