@@ -13,7 +13,7 @@ Sin plan en curso. El último fue `02-DOCS/plan-refactor-carpetas.md` (C0–C6, 
 ## Etapas Seguridad
 - ✅ S0: preparación (S0.1).
 - ✅ S1: temporales y arranque (S1.1 ✅, comprobado a mano el 2026-11-30).
-- ✅ S2: migración de adjuntos antiguos (S2.1–S2.3).
+- ✅ S2: migración de adjuntos antiguos (S2.1–S2.3; S2.2 ✅, comprobado a mano el 2026-11-30 con 2 MB + 1 y dos arranques).
 - ✅ S3: apertura de documentos guardados (S3.1).
 - ✅ S4: exportación CSV (S4.1).
 - ✅ S5.1: enlaces con credenciales embebidas.
@@ -30,7 +30,7 @@ Sin plan en curso. El último fue `02-DOCS/plan-refactor-carpetas.md` (C0–C6, 
 - ✅ C6: cierre (C6.1–C6.3 ✅).
 
 ## Siguiente paso concreto
-Sin pasos del plan. Pendientes: la prueba manual S2.2 (ver «Puntos de control pendientes») y, cuando se decida, el CI (ver «Fuera del plan»).
+Sin pasos del plan. Pendiente: el punto de control A (ver «Puntos de control pendientes») y, cuando se decida, el CI (ver «Fuera del plan»).
 
 ## Decisiones vigentes
 - Ningún modelo expone setters públicos ni la UI bindea la entidad: la edición va por el búfer del editor y EF escribe por campo, para proteger las reglas de negocio.
@@ -82,7 +82,6 @@ Sin pasos del plan. Pendientes: la prueba manual S2.2 (ver «Puntos de control p
 - Al terminar cada paso, este fichero se actualiza en el mismo commit.
 
 ## Puntos de control pendientes
-- S2.2: con un fichero de más de 2 MB referenciado desde una base antigua, un solo aviso al arrancar, el fichero no se borra y la ruta sigue en la base.
 - Punto de control A (migración y apertura, sin pérdida de rutas ni ficheros y un solo tope de 2 MB): sin registro de ejecución.
 - `TreatWarningsAsErrors`: no dejar miembros sin usar entre commits.
 
