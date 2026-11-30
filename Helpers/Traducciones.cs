@@ -224,6 +224,7 @@ public static class Traducciones
         ("Mensaje.ErrorBaseDatos", "No se pudo preparar la base de datos:\n\n{0}\n\nRuta: {1}"),
         ("Mensaje.ErrorInesperado", "Se ha producido un error inesperado:\n\n{0}\n\nEl detalle se ha guardado en:\n{1}"),
         ("Mensaje.AdjuntosAntiguosDemasiadoGrandes", "Hay {0} documentos adjuntos de más de 2 MB que no se han importado a la base de datos. Reduce su tamaño o muévelos fuera de «{1}» y vuelve a abrir la aplicación."),
+        ("Mensaje.AdjuntosAntiguosDemasiadoGrandesUno", "Hay 1 documento adjunto de más de 2 MB que no se ha importado a la base de datos. Reduce su tamaño o muévelo fuera de «{0}» y vuelve a abrir la aplicación."),
 
         // ----- Títulos de avisos -----
         ("Titulo.Adjunto", "Adjunto"),
@@ -528,6 +529,7 @@ public static class Traducciones
         ("Mensaje.ErrorBaseDatos", "Could not prepare the database:\n\n{0}\n\nPath: {1}"),
         ("Mensaje.ErrorInesperado", "An unexpected error occurred:\n\n{0}\n\nThe details have been saved to:\n{1}"),
         ("Mensaje.AdjuntosAntiguosDemasiadoGrandes", "There are {0} attached documents larger than 2 MB that have not been imported into the database. Reduce their size or move them out of \"{1}\" and reopen the application."),
+        ("Mensaje.AdjuntosAntiguosDemasiadoGrandesUno", "There is 1 attached document larger than 2 MB that has not been imported into the database. Reduce its size or move it out of \"{0}\" and reopen the application."),
 
         // ----- Títulos de avisos -----
         ("Titulo.Adjunto", "Attachment"),
@@ -832,6 +834,7 @@ public static class Traducciones
         ("Mensaje.ErrorBaseDatos", "Die Datenbank konnte nicht vorbereitet werden:\n\n{0}\n\nPfad: {1}"),
         ("Mensaje.ErrorInesperado", "Ein unerwarteter Fehler ist aufgetreten:\n\n{0}\n\nDie Einzelheiten wurden gespeichert in:\n{1}"),
         ("Mensaje.AdjuntosAntiguosDemasiadoGrandes", "Es gibt {0} Anlagen mit mehr als 2 MB, die nicht in die Datenbank importiert wurden. Verkleinere sie oder verschiebe sie aus „{1}“ und starte die Anwendung neu."),
+        ("Mensaje.AdjuntosAntiguosDemasiadoGrandesUno", "Es gibt 1 Anlage mit mehr als 2 MB, die nicht in die Datenbank importiert wurde. Verkleinere sie oder verschiebe sie aus „{0}“ und starte die Anwendung neu."),
 
         // ----- Títulos de avisos -----
         ("Titulo.Adjunto", "Anlage"),

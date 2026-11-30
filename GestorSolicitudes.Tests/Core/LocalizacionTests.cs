@@ -166,6 +166,23 @@ public class LocalizacionTests
         Assert.Contains(carpeta, mensaje);
     }
 
+    [Theory]
+    [InlineData(Idioma.Castellano, "Hay 1 documento adjunto de más de 2 MB")]
+    [InlineData(Idioma.Ingles, "There is 1 attached document larger than 2 MB")]
+    [InlineData(Idioma.Aleman, "Es gibt 1 Anlage mit mehr als 2 MB")]
+    public void AvisoDeAdjuntosAntiguosDemasiadoGrandesUno_UsaElSingular(Idioma idioma, string fragmento)
+    {
+        string carpeta = @"C:\datos\adjuntos";
+
+        string mensaje = string.Format(
+            Localizacion.Cultura(idioma),
+            Localizacion.Texto(idioma, "Mensaje.AdjuntosAntiguosDemasiadoGrandesUno"),
+            carpeta);
+
+        Assert.Contains(fragmento, mensaje);
+        Assert.Contains(carpeta, mensaje);
+    }
+
     [Fact]
     public void EnumHelper_UsaLasTraduccionesDeLocalizacion()
     {
