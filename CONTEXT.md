@@ -43,6 +43,7 @@ Sin pasos del plan. Pendientes: las pruebas manuales S1.1 y S2.2 (ver «Puntos d
 - El límite de 2 MB es invariante del almacén: se aplica al adjuntar, migrar y abrir, para tener un solo tope.
 - `VerificarColumnas_CubreTodasLasColumnasDelModelo` contrasta modelo y base tras `VerificarColumnasFaltantes`, para detectar columnas nuevas sin registrar.
 - Los temporales se limpian al arrancar y al cerrar solo la copia principal, para no borrar documentos abiertos por otra instancia; el visor no vuelca tipos desconocidos y acota DOCX/ODT a 10 MB.
+- El visor carga el PDF en memoria (`InMemoryRandomAccessStream`) y borra la carpeta temporal del documento al cerrarse: `LoadFromFileAsync` bloquea el fichero hasta que el documento se recolecta y la limpieza fallaba en silencio.
 - `MigradorAdjuntos` es idempotente y solo borra un fichero tras copiarlo a la base, para no perder documentos.
 - Lo que no se puede migrar (ilegible, mayor de 2 MB o fuera de la carpeta) conserva su ruta y su nombre, sin BLOB y registrado, para reintentarlo en el próximo arranque; las uniones de directorio quedan fuera del modelo de amenaza.
 - La migración reutiliza `LectorAdjuntos.Leer`, para compartir tope de tamaño y `FileShare.Read`.
@@ -81,7 +82,7 @@ Sin pasos del plan. Pendientes: las pruebas manuales S1.1 y S2.2 (ver «Puntos d
 - Al terminar cada paso, este fichero se actualiza en el mismo commit.
 
 ## Puntos de control pendientes
-- S1.1: con un documento abierto en el visor, lanzar una segunda copia; el documento sigue abierto y, al cerrar la primera, la carpeta de temporales se vacía.
+- S1.1: con un documento abierto en el visor, lanzar una segunda copia; el documento sigue abierto y, al cerrar la primera, la carpeta de temporales se vacía. (2026-11-30: el PDF bloqueaba el temporal y la limpieza fallaba; corregido, pendiente de repetir.)
 - S2.2: con un fichero de más de 2 MB referenciado desde una base antigua, un solo aviso al arrancar, el fichero no se borra y la ruta sigue en la base.
 - Punto de control A (migración y apertura, sin pérdida de rutas ni ficheros y un solo tope de 2 MB): sin registro de ejecución.
 - `TreatWarningsAsErrors`: no dejar miembros sin usar entre commits.

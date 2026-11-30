@@ -58,6 +58,21 @@ public static class TemporalesAdjuntos
         }
     }
 
+    /// <summary>
+    /// Borra la carpeta concreta de un documento temporal. Una ruta fuera de la carpeta de
+    /// temporales se ignora, para no borrar nunca una carpeta del usuario.
+    /// </summary>
+    public static void LimpiarDocumento(string ruta, string? carpeta = null)
+    {
+        string raiz = Path.GetFullPath(carpeta ?? Carpeta) + Path.DirectorySeparatorChar;
+        string? destino = Path.GetDirectoryName(Path.GetFullPath(ruta));
+        if (destino is not null &&
+            destino.StartsWith(raiz, StringComparison.OrdinalIgnoreCase))
+        {
+            Limpiar(destino);
+        }
+    }
+
     private static string NombreSeguro(string nombre)
     {
         // El nombre viene del fichero que eligió el usuario: se descarta cualquier ruta y se

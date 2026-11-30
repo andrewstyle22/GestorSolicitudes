@@ -76,6 +76,16 @@ internal sealed class DialogoService : IDialogoService
         Process.Start(new ProcessStartInfo(canonica) { UseShellExecute = true });
     }
 
-    public void VerAdjunto(string ruta) =>
-        new VisorAdjuntoWindow(ruta, this) { Owner = Application.Current?.MainWindow }.ShowDialog();
+    public void VerAdjunto(string ruta)
+    {
+        try
+        {
+            new VisorAdjuntoWindow(ruta, this) { Owner = Application.Current?.MainWindow }.ShowDialog();
+        }
+        finally
+        {
+            // Ya no se está viendo: se retira su copia temporal sin esperar al cierre.
+            TemporalesAdjuntos.LimpiarDocumento(ruta);
+        }
+    }
 }

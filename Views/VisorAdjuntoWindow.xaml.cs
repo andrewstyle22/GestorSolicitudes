@@ -8,7 +8,6 @@ using System.Windows.Media.Imaging;
 using GestorSolicitudes.Helpers;
 using GestorSolicitudes.ViewModels;
 using Windows.Data.Pdf;
-using Windows.Storage;
 using Windows.Storage.Streams;
 
 // Ventana de solo lectura para ver el CV o la carta adjuntos sin abrir el programa externo.
@@ -25,6 +24,7 @@ public partial class VisorAdjuntoWindow : Window
     private readonly CancellationTokenSource cancelacion = new();
 
     private PdfDocument? documento;
+    private InMemoryRandomAccessStream? flujoPdf;
     private uint paginaActual;
     private bool renderizando;
 
@@ -42,6 +42,7 @@ public partial class VisorAdjuntoWindow : Window
         {
             this.cancelacion.Cancel();
             this.cancelacion.Dispose();
+            this.flujoPdf?.Dispose();
         };
     }
 
@@ -87,8 +88,21 @@ public partial class VisorAdjuntoWindow : Window
 
     private async Task MostrarPdfAsync(CancellationToken token)
     {
-        StorageFile archivo = await StorageFile.GetFileFromPathAsync(this.ruta);
-        this.documento = await PdfDocument.LoadFromFileAsync(archivo);
+        // Se carga en memoria porque PdfDocument.LoadFromFileAsync deja el fichero bloqueado
+        // hasta que el documento se recolecta, y entonces no se puede borrar el temporal.
+        byte[] contenido = LectorAdjuntos.Leer(this.ruta);
+        this.flujoPdf = new InMemoryRandomAccessStream();
+        using (var escritor = new DataWriter(this.flujoPdf))
+        {
+            escritor.WriteBytes(contenido);
+            await escritor.StoreAsync();
+
+            // Sin DetachStream, Dispose cierra el flujo que PdfDocument sigue usando para pintar.
+            escritor.DetachStream();
+        }
+
+        this.flujoPdf.Seek(0);
+        this.documento = await PdfDocument.LoadFromStreamAsync(this.flujoPdf);
 
         if (this.documento.PageCount == 0)
         {
