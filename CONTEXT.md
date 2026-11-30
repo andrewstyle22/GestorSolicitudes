@@ -70,6 +70,7 @@ Sin pasos del plan. Pendientes: las pruebas manuales S1.1 y S2.2 (ver «Puntos d
 - Reorganización en carpetas: `FuentesTests` se hace independiente de la estructura antes de mover nada e IDE0130 se activa al final, para que las reglas no pasen vacías.
 - Reorganización en carpetas: `FuentesTests` enumera la raíz y cada carpeta de capa con `TopDirectoryOnly`, clasifica los ViewModels por namespace y recorre los tests sin `bin`/`obj`, con tests canario, para que las mudanzas no dejen una regla vacía.
 - IDE0130 se activa como aviso en producción (namespace = carpeta) y se desactiva en `GestorSolicitudes.Tests/**` porque los tests se agrupan por capa y conservan su namespace. Tras activarlo, `dotnet build` compila con 0 avisos.
+- El exe autocontenido se configura solo en `Properties/PublishProfiles/PublicacionExeUnico.pubxml`: si `SelfContained` queda en el `PropertyGroup` global, el build infiere `win-x64` y los tests MSIL avisan MSB3270.
 
 ## Reglas de cada commit
 - `dotnet test` en verde (avisos son errores) y `dotnet format --verify-no-changes`.
