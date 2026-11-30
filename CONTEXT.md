@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Plan en curso: `02-DOCS/plan-refactor-carpetas.md` (leer solo la sección en curso). Los planes completados, las revisiones de clean code y la auditoría Ponytail se retiraron; su historial está en git.
+Sin plan en curso. El último fue `02-DOCS/plan-refactor-carpetas.md` (C0–C6, completado). Los planes completados, las revisiones de clean code y la auditoría Ponytail se retiraron; su historial está en git.
 
 ## Etapas Ponytail
 - ✅ A: guardado, navegación, errores y atajos (A.0–A.11).
@@ -27,10 +27,10 @@ Plan en curso: `02-DOCS/plan-refactor-carpetas.md` (leer solo la sección en cur
 - ✅ C3: Helpers (C3.1).
 - ✅ C4: Converters, ViewModels y Views (C4.1–C4.2).
 - ✅ C5: tests por capa (C5.1–C5.3 ✅).
-- ⬜ C6: cierre (C6.1–C6.2 ✅; C6.3 pendiente).
+- ✅ C6: cierre (C6.1–C6.3 ✅).
 
 ## Siguiente paso concreto
-C6.3: `chore: pasada final de sonarcloud-gate`. Pendientes: las pruebas manuales S1.1 y S2.2 (ver «Puntos de control pendientes») y, cuando se decida, el CI (ver «Fuera del plan»).
+Sin pasos del plan. Pendientes: las pruebas manuales S1.1 y S2.2 (ver «Puntos de control pendientes») y, cuando se decida, el CI (ver «Fuera del plan»).
 
 ## Decisiones vigentes
 - Ningún modelo expone setters públicos ni la UI bindea la entidad: la edición va por el búfer del editor y EF escribe por campo, para proteger las reglas de negocio.
