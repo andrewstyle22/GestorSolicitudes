@@ -89,7 +89,7 @@ y su arreglo para no repetirlo:
 - **S6444 (`Pass a timeout to limit the execution time`)**: todo `Regex` debe llevar
   timeout para no ser vulnerable a ReDoS. Usa la sobrecarga con timeout
   (`Regex.Replace(entrada, patron, reemplazo, RegexOptions.None, TimeSpan.FromSeconds(1))`)
-  o un `Regex` estático construido con timeout. Ya pasó en `Helpers/DocumentoHelper.cs`.
+  o un `Regex` estático construido con timeout. Ya pasó en `Infrastructure/DocumentoHelper.cs`.
   Regla general: nunca uses los atajos `Regex.IsMatch/Match/Replace/Split` sin timeout
   sobre texto que viene de un fichero.
 - **S3881 (`Fix this implementation of 'IDisposable' to conform to the dispose pattern`)
@@ -144,7 +144,7 @@ y su arreglo para no repetirlo:
   etiqueta `TODO`, pero también muerde el **"todo" español** de los comentarios
   ("de que todo fue bien"). Si aparece en un comentario que no es una tarea pendiente,
   reescribe la frase ("la operación terminó bien") en vez de añadir un `NOSONAR`.
-  Ya pasó en `ViewModels/IDialogoService.cs` y `GestorSolicitudes.Tests/Infrastructure/ArquitecturaTests.cs`.
+  Ya pasó en `ViewModels/IDialogoService.cs` y `GestorSolicitudes.Tests/Architecture/ArquitecturaTests.cs`.
 - **Duplicación (`Duplicated Lines`)**: una lógica extraída a un helper pero sin
   conectar deja dos copias y Sonar marca la nueva. Conecta el helper y borra la
   copia vieja: `MainViewModel.ConstruirCsv` delegó en `CsvExportador.Construir` y

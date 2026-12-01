@@ -3,6 +3,10 @@
 > Decisión de diseño aceptada. El orden de ejecución, los commits y los prompts están en
 > `plan-refactor-carpetas.md`. Las carpetas de test llevan nombres en inglés, como las capas
 > de producción.
+>
+> Nota posterior: la mudanza de la infraestructura a `Infrastructure/` está en
+> `plan-refactor-helpers.md` y `capa-infrastructure.md`. El árbol de §3 y las tablas de §5.1
+> describen el estado anterior a ese cambio; `Helpers/` se queda con nueve utilidades puras.
 
 ## 1. Objetivo
 
@@ -336,9 +340,6 @@ antes de mover y decidir qué hacer con IDE0130 en el proyecto de tests.
 
 ## 11. Fuera de alcance
 
-- **Reorganizar `Helpers/`.** Queda con 18 ficheros que mezclan utilidades puras y infraestructura
-  (`InstanciaUnica`, `RegistroErrores`, `TemporalesAdjuntos`, `LectorAdjuntos`, `PreferenciaCsv`,
-  `PreferenciaIdioma`, `Traducciones`). Se hará en otra refactorización, una vez terminada esta: la
-  opción prevista es una capa plana nueva (un solo nivel de namespace) con su propia regla en
-  `ArquitecturaTests`, no subcarpetas dentro de `Helpers`.
+- **Reorganizar `Helpers/`.** Hecho: los nueve ficheros de infraestructura están en
+  `Infrastructure/` (ver `capa-infrastructure.md`).
 - Subdividir `Views/` en `Windows/` y `Controls/`.

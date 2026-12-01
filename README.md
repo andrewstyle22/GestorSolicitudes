@@ -198,13 +198,14 @@ el `.csproj` quita los usings implícitos de WinForms y de `System.Drawing` con 
 ## Estructura
 
 Las capas están en su carpeta y el namespace coincide con ella en producción: `Models/`, `Data/`,
-`Helpers/`, `Converters/` → `ViewModels/` → `Views/`. En la raíz solo quedan `App.xaml(.cs)`,
-`InternalsVisibleTo.cs` y el Núcleo (`CulturaApp.cs`, `Localizacion.cs`, `ManejadorErrores.cs`,
-`MigradorAdjuntos.cs`), que es el único que construye Vistas. Las carpetas con contenido son además
-`Resources/` (el icono), `GestorSolicitudes.Tests/` (con una carpeta por capa), `02-DOCS/` (revisiones
-y decisiones de diseño) y `.opencode/skills/` (instrucciones para los agentes). Lo vigila ArchUnitNET:
-las capas solo dependen hacia abajo, así que un helper nuevo va en `Helpers/` y un `using` a `Views`
-dentro de un ViewModel tumba el CI.
+`Helpers/`, `Infrastructure/`, `Converters/` → `ViewModels/` → `Views/`. En la raíz solo quedan
+`App.xaml(.cs)`, `InternalsVisibleTo.cs` y el Núcleo (`CulturaApp.cs`, `Localizacion.cs`,
+`ManejadorErrores.cs`, `MigradorAdjuntos.cs`), que es el único que construye Vistas. Las carpetas con
+contenido son además `Resources/` (el icono), `GestorSolicitudes.Tests/` (con una carpeta por capa),
+`02-DOCS/` (revisiones y decisiones de diseño) y `.opencode/skills/` (instrucciones para los agentes).
+Lo vigila ArchUnitNET: las capas solo dependen hacia abajo, así que una utilidad pura nueva va en
+`Helpers/`, lo que toca disco, procesos, preferencias o registro va en `Infrastructure/`, y un `using`
+a `Views` dentro de un ViewModel tumba el CI.
 
 ```
 Models/Solicitud.cs, Models/Evento.cs, Models/DatosOferta.cs, Models/Enumeraciones.cs → modelo, datos de oferta y enums con [Description]
@@ -213,24 +214,24 @@ Models/EstadoSolicitudExtensiones.cs → estados cerrados y motivos de cierre pe
 Models/EmbudoPeriodo.cs → periodo del embudo
 Data/AppDbContext.cs → SQLite: EnsureCreated, DbSets y mapeo del modelo
 Data/EsquemaDb.cs → ALTER TABLE de las columnas nuevas en bases creadas por versiones antiguas
-Infrastructure/InstanciaUnica.cs → mutex de copia única y aviso a la ventana ya abierta
-Infrastructure/RegistroErrores.cs → registro de errores no controlados en %APPDATA%\...\errores.log, recortado a 1 MB
-Helpers/Traducciones.cs → diccionarios es/en/de y Texto (en Helpers, para que los helpers traduzcan)
 Localizacion.cs → fachada del idioma: idioma activo, textos y cambio de idioma
 CulturaApp.cs → cultura del hilo, lenguaje de WPF y recursos de texto al aplicar un idioma
 ManejadorErrores.cs → registra la excepción y avisa al usuario con la ruta del registro
 MigradorAdjuntos.cs → pasa al arranque los adjuntos en disco de versiones anteriores a la base de datos
 InternalsVisibleTo.cs → metadato del ensamblado para los tests
-Helpers/PreferenciaIdioma.cs → idioma guardado en %APPDATA%\...\idioma.txt (o el del sistema)
-Helpers/PreferenciaCsv.cs → separador del CSV guardado en %APPDATA%\...\csv.txt
-Helpers/EnumHelper.cs → enum → texto traducido (cae a [Description] si falta la clave)
-Converters/Convertidores.cs, Converters/ColoresEstado.cs → enum → texto, null → Visibility, estado → color, interés → estrellas
 
-Helpers/AdjuntosHelper.cs → límite de 2 MB y carpeta de los adjuntos antiguos que usa la migración
-Helpers/LectorAdjuntos.cs → lee un documento respetando el límite de 2 MB antes de reservar memoria
-Helpers/DocumentoDemasiadoGrandeException.cs → error del documento que supera el límite
-Helpers/TemporalesAdjuntos.cs → copia los documentos a %TEMP% para el visor y limpia la carpeta al arrancar y al cerrar
-Helpers/DocumentoHelper.cs → extrae el texto de DOCX/ODT para el visor de adjuntos
+Infrastructure/InstanciaUnica.cs → mutex de copia única y aviso a la ventana ya abierta
+Infrastructure/RegistroErrores.cs → registro de errores no controlados en %APPDATA%\...\errores.log, recortado a 1 MB
+Infrastructure/PreferenciaIdioma.cs → idioma guardado en %APPDATA%\...\idioma.txt (o el del sistema)
+Infrastructure/PreferenciaCsv.cs → separador del CSV guardado en %APPDATA%\...\csv.txt
+Infrastructure/AdjuntosHelper.cs → límite de 2 MB y carpeta de los adjuntos antiguos que usa la migración
+Infrastructure/LectorAdjuntos.cs → lee un documento respetando el límite de 2 MB antes de reservar memoria
+Infrastructure/DocumentoDemasiadoGrandeException.cs → error del documento que supera el límite
+Infrastructure/TemporalesAdjuntos.cs → copia los documentos a %TEMP% para el visor y limpia la carpeta al arrancar y al cerrar
+Infrastructure/DocumentoHelper.cs → extrae el texto de DOCX/ODT para el visor de adjuntos
+
+Helpers/Traducciones.cs → diccionarios es/en/de y Texto (en Helpers, para que los helpers traduzcan)
+Helpers/EnumHelper.cs → enum → texto traducido (cae a [Description] si falta la clave)
 Helpers/ColumnasHelper.cs → lee/escribe las columnas visibles en %APPDATA%\...\columnas.txt
 Helpers/Paginador.cs → recorte puro de una lista a la página actual (rango y flechas)
 Helpers/TextoHelper.cs → escapa los campos del CSV y normaliza el texto de la búsqueda (minúsculas sin tildes)
@@ -238,6 +239,7 @@ Helpers/CsvExportador.cs → exportación CSV pura (cabecera + filas)
 Helpers/EmbudoHelper.cs → lógica del embudo (máximo, periodos, rangos, conteos)
 Helpers/EstadisticasSolicitud.cs → cabecera de estadísticas (total, abiertas, tasa, media)
 Helpers/Enlaces.cs → validación de los enlaces que se abren (solo http y https, sin credenciales embebidas)
+Converters/Convertidores.cs, Converters/ColoresEstado.cs → enum → texto, null → Visibility, estado → color, interés → estrellas
 
 ViewModels/Adjunto.cs → adjunto que pinta la vista (no es una entidad)
 ViewModels/ColumnaItem.cs, ViewModels/ColumnasViewModel.cs → columna ocultable y su preferencia guardada
@@ -257,8 +259,9 @@ Views/VentanaRequisitos.xaml(.cs) → ventana de lectura de los requisitos
 Views/VentanaSeparadorCsv.xaml(.cs) → ventana modal para elegir el separador del CSV
 Views/VisorAdjuntoWindow.xaml(.cs) → visor de PDF/DOCX/ODT sin abrir el programa externo
 Resources/appicon.ico → icono de la ventana, del ejecutable y de la bandeja
-GestorSolicitudes.Tests/ → xUnit: modelo, helpers, localización, contexto SQLite, estilos de las ventanas y
-                           lógica del ViewModel; carpetas Models/, Data/, Helpers/, ViewModels/, Views/, Core/ e Infrastructure/
+GestorSolicitudes.Tests/ → xUnit: modelo, helpers, infraestructura, localización, contexto SQLite, estilos de las ventanas
+                           y lógica del ViewModel; carpetas Models/, Data/, Helpers/, Infrastructure/, ViewModels/,
+                           Views/, Core/, Architecture/ y Support/
 02-DOCS/ → revisiones y decisiones de diseño
 .opencode/skills/ → skills del repo: tests-obligatorios y sonarcloud-gate
 ```
