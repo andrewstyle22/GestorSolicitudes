@@ -24,6 +24,10 @@ public class ArquitecturaTests
     private static readonly IReadOnlyCollection<IType> CapaModelos = EnNamespace("Models");
     private static readonly IReadOnlyCollection<IType> CapaDatos = EnNamespace("Data");
     private static readonly IReadOnlyCollection<IType> CapaHelpers = EnNamespace("Helpers");
+
+    // Hoy vacía: los ficheros llegan en H2. El canario de H3.1 impide que las reglas
+    // pasen sin comprobar nada.
+    private static readonly IReadOnlyCollection<IType> CapaInfraestructura = EnNamespace("Infrastructure");
     private static readonly IReadOnlyCollection<IType> CapaConversores = EnNamespace("Converters");
     private static readonly IReadOnlyCollection<IType> CapaVistaModelos = EnNamespace("ViewModels");
     private static readonly IReadOnlyCollection<IType> CapaVistas = EnNamespace("Views");
@@ -53,6 +57,7 @@ public class ArquitecturaTests
             Types().That().Are(CapaModelos)
                 .Should().NotDependOnAny(CapaDatos)
                 .AndShould().NotDependOnAny(CapaHelpers)
+                .AndShould().NotDependOnAny(CapaInfraestructura)
                 .AndShould().NotDependOnAny(CapaConversores)
                 .AndShould().NotDependOnAny(CapaVistaModelos)
                 .AndShould().NotDependOnAny(CapaVistas));
@@ -62,6 +67,7 @@ public class ArquitecturaTests
         Verificar(
             Types().That().Are(CapaDatos)
                 .Should().NotDependOnAny(CapaHelpers)
+                .AndShould().NotDependOnAny(CapaInfraestructura)
                 .AndShould().NotDependOnAny(CapaConversores)
                 .AndShould().NotDependOnAny(CapaVistaModelos)
                 .AndShould().NotDependOnAny(CapaVistas));
@@ -71,9 +77,22 @@ public class ArquitecturaTests
         Verificar(
             Types().That().Are(CapaHelpers)
                 .Should().NotDependOnAny(CapaDatos)
+                .AndShould().NotDependOnAny(CapaInfraestructura)
                 .AndShould().NotDependOnAny(CapaConversores)
                 .AndShould().NotDependOnAny(CapaVistaModelos)
                 .AndShould().NotDependOnAny(CapaVistas));
+
+    [Fact]
+    public void LaInfraestructuraNoDependeDeDatosNiDeLasCapasSuperiores() =>
+        Verificar(
+            Types().That().Are(CapaInfraestructura)
+                .Should().NotDependOnAny(CapaDatos)
+                .AndShould().NotDependOnAny(CapaConversores)
+                .AndShould().NotDependOnAny(CapaVistaModelos)
+                .AndShould().NotDependOnAny(CapaVistas)
+                // La capa aún está vacía: sin esto, ArchUnitNET la da por fallida. El
+                // canario de H3.1 la llenará y permitirá quitarlo.
+                .WithoutRequiringPositiveResults());
 
     [Fact]
     public void LosConversoresNoDependenDeDatosNiDeLasVistas() =>

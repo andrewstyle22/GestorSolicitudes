@@ -41,6 +41,7 @@ public partial class FuentesTests
         "Models",
         "Data",
         "Helpers",
+        "Infrastructure",
         "Converters",
         "ViewModels",
         "Views",
