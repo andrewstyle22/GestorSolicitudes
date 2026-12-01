@@ -37,10 +37,12 @@ Plan en curso: `02-DOCS/plan-refactor-helpers.md` (leer solo la sección en curs
 - ✅ H2.3: adjuntos.
 - ✅ H3: que la capa no quede vacía (H3.1).
 - ✅ H4: tests (H4.1 dividir la carpeta de soporte ✅, H4.2 agrupar los tests de `Infrastructure` ✅).
-- ⬜ H5: cierre (H5.1 documentación ✅, H5.2 grafo y Sonar).
+- ✅ H5: cierre (H5.1 documentación ✅, H5.2 grafo y Sonar ✅).
+
+El plan `02-DOCS/plan-refactor-helpers.md` queda terminado. Pendiente aparte: el punto de control A (ver «Puntos de control pendientes») y, cuando se decida, el CI (ver «Fuera del plan»).
 
 ## Siguiente paso concreto
-H5.2 (`chore: actualizar el grafo y pasada final de sonarcloud-gate`): ejecutar `graphify update .` a mano y pasar `sonarcloud-gate` antes del push. No hacer push sin que se pida. Pendiente aparte: el punto de control A (ver «Puntos de control pendientes») y, cuando se decida, el CI (ver «Fuera del plan»).
+Ninguno del plan. Si se retoma el proyecto: decidir el CI (`dotnet-desktop.yml` duplicado) y el punto de control A, o empezar uno de los puntos de «Fuera del plan».
 
 ## Decisiones vigentes
 - Ningún modelo expone setters públicos ni la UI bindea la entidad: la edición va por el búfer del editor y EF escribe por campo, para proteger las reglas de negocio.
@@ -71,7 +73,7 @@ H5.2 (`chore: actualizar el grafo y pasada final de sonarcloud-gate`): ejecutar 
 - Enlaces: se rechazan credenciales embebidas y al shell se pasa `AbsoluteUri`, para evitar interpretaciones distintas del URL.
 - Modelo de amenaza en `README.md`: app local de un solo usuario, datos en `%APPDATA%` Roaming con ACL heredadas, registro con rutas y SQL, uniones de directorio fuera del modelo y temporales sin cifrar hasta salir.
 - El CI queda fuera del plan (opción C): hay que decidir si se borra `dotnet-desktop.yml` antes de endurecer los workflows.
-- Graphify: graphify-out/ no se versiona y Sonar la excluye.
+- Graphify: `graphify-out/` está en `.gitignore` pero sigue versionado (se actualiza a mano con `graphify update .`); Sonar lo excluye.
 - Reorganización en carpetas: las capas viven en `Models/`, `Data/`, `Helpers/`, `Converters/`, `ViewModels/` y `Views/`; en la raíz solo `App`, `InternalsVisibleTo` y el Núcleo (`CulturaApp`, `Localizacion`, `ManejadorErrores`, `MigradorAdjuntos`). Carpetas y namespaces coinciden en producción; los tests mantienen `GestorSolicitudes.Tests`. La reorganización de `Helpers` en una capa de infraestructura está en `plan-refactor-helpers.md`.
 - Reorganización en carpetas: una carpeta por capa, sin subcarpetas dentro de las capas y `Views/` plano, para no inventar estructura antes de tiempo.
 - Reorganización en carpetas: los namespaces de producción no cambian; los tests mantienen `GestorSolicitudes.Tests`, con IDE0130 desactivado solo para `GestorSolicitudes.Tests/**`.
