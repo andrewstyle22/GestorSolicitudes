@@ -3,7 +3,7 @@ namespace GestorSolicitudes;
 using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 using GestorSolicitudes.Data;
-using GestorSolicitudes.Helpers;
+using GestorSolicitudes.Infrastructure;
 using GestorSolicitudes.ViewModels;
 using GestorSolicitudes.Views;
 
@@ -89,12 +89,16 @@ public partial class App : Application
         // reduciendo el fichero o moviéndolo, y el siguiente arranque los reintenta.
         if (pendientesPorTamano.Count > 0)
         {
-            this.dialogo.Avisar(
-                string.Format(
+            string mensaje = pendientesPorTamano.Count == 1
+                ? string.Format(
+                    Localizacion.Texto("Mensaje.AdjuntosAntiguosDemasiadoGrandesUno"),
+                    AdjuntosHelper.Carpeta)
+                : string.Format(
                     Localizacion.Texto("Mensaje.AdjuntosAntiguosDemasiadoGrandes"),
                     pendientesPorTamano.Count,
-                    AdjuntosHelper.Carpeta),
-                Localizacion.Texto("Titulo.AdjuntosAntiguos"));
+                    AdjuntosHelper.Carpeta);
+
+            this.dialogo.Avisar(mensaje, Localizacion.Texto("Titulo.AdjuntosAntiguos"));
         }
 
         this.db = contexto;
