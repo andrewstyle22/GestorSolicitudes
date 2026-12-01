@@ -25,8 +25,6 @@ public class ArquitecturaTests
     private static readonly IReadOnlyCollection<IType> CapaDatos = EnNamespace("Data");
     private static readonly IReadOnlyCollection<IType> CapaHelpers = EnNamespace("Helpers");
 
-    // La capa ya tiene ficheros (H2), pero falta el canario de H3.1 que impide que las
-    // reglas pasen sin comprobar nada.
     private static readonly IReadOnlyCollection<IType> CapaInfraestructura = EnNamespace("Infrastructure");
     private static readonly IReadOnlyCollection<IType> CapaConversores = EnNamespace("Converters");
     private static readonly IReadOnlyCollection<IType> CapaVistaModelos = EnNamespace("ViewModels");
@@ -89,10 +87,28 @@ public class ArquitecturaTests
                 .Should().NotDependOnAny(CapaDatos)
                 .AndShould().NotDependOnAny(CapaConversores)
                 .AndShould().NotDependOnAny(CapaVistaModelos)
-                .AndShould().NotDependOnAny(CapaVistas)
-                // Sin canario hasta H3.1: sin esto, ArchUnitNET da por fallida una
-                // selección vacía. El canario permitirá quitarlo.
-                .WithoutRequiringPositiveResults());
+                .AndShould().NotDependOnAny(CapaVistas));
+
+    [Fact]
+    public void LaInfraestructuraContieneSusNueveTipos()
+    {
+        // Canario: si una mudanza deja la capa vacía, las reglas de arriba pasarían sin
+        // comparar nada y ArchUnitNET no avisaría.
+        string[] esperados =
+        [
+            "RegistroErrores",
+            "InstanciaUnica",
+            "PreferenciaCsv",
+            "PreferenciaIdioma",
+            "AdjuntosHelper",
+            "DocumentoDemasiadoGrandeException",
+            "DocumentoHelper",
+            "LectorAdjuntos",
+            "TemporalesAdjuntos",
+        ];
+
+        Assert.All(esperados, tipo => Assert.Contains(tipo, CapaInfraestructura.Select(t => t.Name)));
+    }
 
     [Fact]
     public void LosConversoresNoDependenDeDatosNiDeLasVistas() =>

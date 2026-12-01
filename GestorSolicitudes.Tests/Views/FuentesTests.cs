@@ -367,6 +367,8 @@ public partial class FuentesTests
         Assert.Contains(FicherosDeCodigo(), f => Path.GetFileName(f) == "MainViewModel.cs");
         Assert.Contains(FicherosDeCodigo(), f => Path.GetFileName(f) == "Solicitud.cs");
         Assert.Contains(FicherosDeCodigo(), f => Path.GetFileName(f) == "AppDbContext.cs");
+        Assert.Contains(FicherosDeCodigo(), f => Path.GetFileName(f) == "RegistroErrores.cs");
+        Assert.Contains(FicherosDeCodigo(), f => Path.GetFileName(f) == "LectorAdjuntos.cs");
     }
 
     [Fact]

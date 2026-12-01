@@ -35,12 +35,12 @@ Plan en curso: `02-DOCS/plan-refactor-helpers.md` (leer solo la sección en curs
 - ✅ H2.1: `RegistroErrores` e `InstanciaUnica` en `Infrastructure`.
 - ✅ H2.2: preferencias (`PreferenciaCsv`, `PreferenciaIdioma`) en `Infrastructure`.
 - ✅ H2.3: adjuntos.
-- ⬜ H3: que la capa no quede vacía (H3.1).
+- ✅ H3: que la capa no quede vacía (H3.1).
 - ⬜ H4: tests (H4.1 dividir la carpeta de soporte, H4.2 agrupar los tests de `Infrastructure`).
 - ⬜ H5: cierre (H5.1 documentación, H5.2 grafo y Sonar).
 
 ## Siguiente paso concreto
-H3.1 (`test: la capa Infrastructure no puede quedar vacía`): añadir en `ArquitecturaTests` un canario que compruebe que `Infrastructure` contiene los nueve tipos esperados, otro en `FuentesTests` que compruebe que `FicherosDeCodigo()` incluye `RegistroErrores.cs` y `LectorAdjuntos.cs`, y quitar el comentario de H1.1 que avisaba de que la capa estaba vacía. Pendiente aparte: el punto de control A (ver «Puntos de control pendientes») y, cuando se decida, el CI (ver «Fuera del plan»). No hacer push sin que se pida.
+H4.1 (`refactor: dividir la carpeta de soporte de los tests`): dividir `GestorSolicitudes.Tests/Infrastructure/` en `Support/` (`DialogoFalso`, `TestDb`, `ViewModelTestExtensions`) y `Architecture/` (`ArquitecturaTests`), eliminar la carpeta vacía y usar `git mv` sin tocar namespaces ni `using`. Pendiente aparte: el punto de control A (ver «Puntos de control pendientes») y, cuando se decida, el CI (ver «Fuera del plan»). No hacer push sin que se pida.
 
 ## Decisiones vigentes
 - Ningún modelo expone setters públicos ni la UI bindea la entidad: la edición va por el búfer del editor y EF escribe por campo, para proteger las reglas de negocio.
@@ -84,7 +84,7 @@ H3.1 (`test: la capa Infrastructure no puede quedar vacía`): añadir en `Arquit
 - Helpers: capa plana nueva `Infrastructure` (`GestorSolicitudes.Infrastructure`, un solo nivel de namespace) con `InstanciaUnica`, `RegistroErrores`, `PreferenciaCsv`, `PreferenciaIdioma`, `AdjuntosHelper`, `DocumentoDemasiadoGrandeException`, `DocumentoHelper`, `LectorAdjuntos` y `TemporalesAdjuntos`; en `Helpers` quedan nueve utilidades puras. Criterio: Helpers = utilidades puras; Infrastructure = disco, procesos, preferencias y registro.
 - Helpers: `Infrastructure` puede depender de `Models` y `Helpers`; `Models`, `Helpers` y `Data` no pueden depender de `Infrastructure`; `Infrastructure` no depende de `Data`, `Converters`, `ViewModels` ni `Views`. Aquí sí cambian los namespaces de los ficheros movidos y los `using` de sus consumidores.
 - Helpers: la regla de `ArquitecturaTests` se escribe antes de mover nada y un test canario impide que la capa quede vacía.
-- Helpers: mientras `Infrastructure` esté vacía, su regla lleva `WithoutRequiringPositiveResults()` (ArchUnitNET la daría por fallida) y el canario de H3.1 permitirá quitarlo.
+- Helpers: el canario de H3.1 comprueba que `Infrastructure` contiene sus nueve tipos y que `FicherosDeCodigo()` la lee, así que su regla ya no lleva `WithoutRequiringPositiveResults()` y una mudanza no puede dejar una regla vacía.
 - Helpers: los tests de la capa van a `GestorSolicitudes.Tests/Infrastructure/`; la carpeta de soporte de los tests que se llamaba igual se divide en `Support/` (`DialogoFalso`, `TestDb`, `ViewModelTestExtensions`) y `Architecture/` (`ArquitecturaTests`).
 - El exe autocontenido se configura solo en `Properties/PublishProfiles/PublicacionExeUnico.pubxml`: si `SelfContained` queda en el `PropertyGroup` global, el build infiere `win-x64` y los tests MSIL avisan MSB3270.
 
