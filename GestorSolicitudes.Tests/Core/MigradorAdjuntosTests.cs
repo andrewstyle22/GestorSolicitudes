@@ -2,7 +2,7 @@ namespace GestorSolicitudes.Tests;
 
 using System.IO;
 using GestorSolicitudes.Data;
-using GestorSolicitudes.Helpers;
+using GestorSolicitudes.Infrastructure;
 using GestorSolicitudes.Models;
 using Microsoft.Data.Sqlite;
 

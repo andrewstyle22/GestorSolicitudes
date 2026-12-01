@@ -1,4 +1,4 @@
-namespace GestorSolicitudes.Helpers;
+namespace GestorSolicitudes.Infrastructure;
 
 using System.IO;
 

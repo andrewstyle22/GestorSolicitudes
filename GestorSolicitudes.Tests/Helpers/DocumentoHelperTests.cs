@@ -2,7 +2,7 @@ namespace GestorSolicitudes.Tests;
 
 using System.IO;
 using System.IO.Compression;
-using GestorSolicitudes.Helpers;
+using GestorSolicitudes.Infrastructure;
 
 public class DocumentoHelperTests
 {

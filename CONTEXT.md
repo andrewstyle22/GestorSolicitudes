@@ -34,13 +34,13 @@ Plan en curso: `02-DOCS/plan-refactor-helpers.md` (leer solo la sección en curs
 - ✅ H1: regla de arquitectura de la capa `Infrastructure` (H1.1).
 - ✅ H2.1: `RegistroErrores` e `InstanciaUnica` en `Infrastructure`.
 - ✅ H2.2: preferencias (`PreferenciaCsv`, `PreferenciaIdioma`) en `Infrastructure`.
-- ⬜ H2.3: adjuntos.
+- ✅ H2.3: adjuntos.
 - ⬜ H3: que la capa no quede vacía (H3.1).
 - ⬜ H4: tests (H4.1 dividir la carpeta de soporte, H4.2 agrupar los tests de `Infrastructure`).
 - ⬜ H5: cierre (H5.1 documentación, H5.2 grafo y Sonar).
 
 ## Siguiente paso concreto
-H2.3 (`refactor: mover los ficheros de adjuntos a Infrastructure`): mover con `git mv` a `Infrastructure/` `AdjuntosHelper`, `DocumentoDemasiadoGrandeException`, `DocumentoHelper`, `LectorAdjuntos` y `TemporalesAdjuntos` (se usan entre sí, van juntos), cambiar su namespace y actualizar los `using` de producción (Núcleo, `MainViewModel`, `VisorAdjuntoWindow`) y tests. Pendiente aparte: el punto de control A (ver «Puntos de control pendientes») y, cuando se decida, el CI (ver «Fuera del plan»). No hacer push sin que se pida.
+H3.1 (`test: la capa Infrastructure no puede quedar vacía`): añadir en `ArquitecturaTests` un canario que compruebe que `Infrastructure` contiene los nueve tipos esperados, otro en `FuentesTests` que compruebe que `FicherosDeCodigo()` incluye `RegistroErrores.cs` y `LectorAdjuntos.cs`, y quitar el comentario de H1.1 que avisaba de que la capa estaba vacía. Pendiente aparte: el punto de control A (ver «Puntos de control pendientes») y, cuando se decida, el CI (ver «Fuera del plan»). No hacer push sin que se pida.
 
 ## Decisiones vigentes
 - Ningún modelo expone setters públicos ni la UI bindea la entidad: la edición va por el búfer del editor y EF escribe por campo, para proteger las reglas de negocio.

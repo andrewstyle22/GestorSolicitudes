@@ -6,6 +6,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Media.Imaging;
 using GestorSolicitudes.Helpers;
+using GestorSolicitudes.Infrastructure;
 using GestorSolicitudes.ViewModels;
 using Windows.Data.Pdf;
 using Windows.Storage.Streams;
