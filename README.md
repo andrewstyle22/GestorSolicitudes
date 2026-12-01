@@ -213,8 +213,8 @@ Models/EstadoSolicitudExtensiones.cs → estados cerrados y motivos de cierre pe
 Models/EmbudoPeriodo.cs → periodo del embudo
 Data/AppDbContext.cs → SQLite: EnsureCreated, DbSets y mapeo del modelo
 Data/EsquemaDb.cs → ALTER TABLE de las columnas nuevas en bases creadas por versiones antiguas
-Helpers/InstanciaUnica.cs → mutex de copia única y aviso a la ventana ya abierta
-Helpers/RegistroErrores.cs → registro de errores no controlados en %APPDATA%\...\errores.log, recortado a 1 MB
+Infrastructure/InstanciaUnica.cs → mutex de copia única y aviso a la ventana ya abierta
+Infrastructure/RegistroErrores.cs → registro de errores no controlados en %APPDATA%\...\errores.log, recortado a 1 MB
 Helpers/Traducciones.cs → diccionarios es/en/de y Texto (en Helpers, para que los helpers traduzcan)
 Localizacion.cs → fachada del idioma: idioma activo, textos y cambio de idioma
 CulturaApp.cs → cultura del hilo, lenguaje de WPF y recursos de texto al aplicar un idioma

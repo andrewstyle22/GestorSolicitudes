@@ -32,13 +32,15 @@ Plan en curso: `02-DOCS/plan-refactor-helpers.md` (leer solo la sección en curs
 ## Etapas Reorganización de Helpers
 - ✅ H0: preparación (H0.1).
 - ✅ H1: regla de arquitectura de la capa `Infrastructure` (H1.1).
-- ⬜ H2: mover los ficheros (H2.1 `RegistroErrores` e `InstanciaUnica`, H2.2 preferencias, H2.3 adjuntos).
+- ✅ H2.1: `RegistroErrores` e `InstanciaUnica` en `Infrastructure`.
+- ⬜ H2.2: preferencias (`PreferenciaCsv`, `PreferenciaIdioma`).
+- ⬜ H2.3: adjuntos.
 - ⬜ H3: que la capa no quede vacía (H3.1).
 - ⬜ H4: tests (H4.1 dividir la carpeta de soporte, H4.2 agrupar los tests de `Infrastructure`).
 - ⬜ H5: cierre (H5.1 documentación, H5.2 grafo y Sonar).
 
 ## Siguiente paso concreto
-H2.1 (`refactor: mover RegistroErrores e InstanciaUnica a Infrastructure`): mover con `git mv` a `Infrastructure/`, cambiar su namespace y actualizar los `using` de producción y tests; antes, `grep` para comprobar que no dependen de `Data`, `Converters`, `ViewModels` ni `Views`. Pendiente aparte: el punto de control A (ver «Puntos de control pendientes») y, cuando se decida, el CI (ver «Fuera del plan»). No hacer push sin que se pida.
+H2.2 (`refactor: mover PreferenciaCsv y PreferenciaIdioma a Infrastructure`): mover con `git mv` a `Infrastructure/`, cambiar su namespace y actualizar los `using` de producción y tests; `PreferenciaIdioma` usa el enum `Idioma` de `Traducciones.cs`, así que necesita `using GestorSolicitudes.Helpers;`. Pendiente aparte: el punto de control A (ver «Puntos de control pendientes») y, cuando se decida, el CI (ver «Fuera del plan»). No hacer push sin que se pida.
 
 ## Decisiones vigentes
 - Ningún modelo expone setters públicos ni la UI bindea la entidad: la edición va por el búfer del editor y EF escribe por campo, para proteger las reglas de negocio.

@@ -1,7 +1,7 @@
 namespace GestorSolicitudes.Tests;
 
 using System.IO;
-using GestorSolicitudes.Helpers;
+using GestorSolicitudes.Infrastructure;
 
 /// <summary>errores.log: se escribe en una ruta temporal, nunca en %APPDATA% desde los tests.</summary>
 public class RegistroErroresTests

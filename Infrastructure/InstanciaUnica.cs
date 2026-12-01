@@ -1,4 +1,4 @@
-namespace GestorSolicitudes.Helpers;
+namespace GestorSolicitudes.Infrastructure;
 
 /// <summary>
 /// Detecta si ya hay otra copia de la aplicación abierta y permite avisarle. Los nombres

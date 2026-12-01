@@ -25,8 +25,8 @@ public class ArquitecturaTests
     private static readonly IReadOnlyCollection<IType> CapaDatos = EnNamespace("Data");
     private static readonly IReadOnlyCollection<IType> CapaHelpers = EnNamespace("Helpers");
 
-    // Hoy vacía: los ficheros llegan en H2. El canario de H3.1 impide que las reglas
-    // pasen sin comprobar nada.
+    // La capa ya tiene ficheros (H2), pero falta el canario de H3.1 que impide que las
+    // reglas pasen sin comprobar nada.
     private static readonly IReadOnlyCollection<IType> CapaInfraestructura = EnNamespace("Infrastructure");
     private static readonly IReadOnlyCollection<IType> CapaConversores = EnNamespace("Converters");
     private static readonly IReadOnlyCollection<IType> CapaVistaModelos = EnNamespace("ViewModels");
@@ -90,8 +90,8 @@ public class ArquitecturaTests
                 .AndShould().NotDependOnAny(CapaConversores)
                 .AndShould().NotDependOnAny(CapaVistaModelos)
                 .AndShould().NotDependOnAny(CapaVistas)
-                // La capa aún está vacía: sin esto, ArchUnitNET la da por fallida. El
-                // canario de H3.1 la llenará y permitirá quitarlo.
+                // Sin canario hasta H3.1: sin esto, ArchUnitNET da por fallida una
+                // selección vacía. El canario permitirá quitarlo.
                 .WithoutRequiringPositiveResults());
 
     [Fact]

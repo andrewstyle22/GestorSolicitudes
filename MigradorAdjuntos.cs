@@ -3,6 +3,7 @@ namespace GestorSolicitudes;
 using System.IO;
 using GestorSolicitudes.Data;
 using GestorSolicitudes.Helpers;
+using GestorSolicitudes.Infrastructure;
 using Microsoft.Data.Sqlite;
 
 /// <summary>

@@ -1,12 +1,12 @@
 namespace GestorSolicitudes;
 
 using System.Globalization;
-using GestorSolicitudes.Helpers;
+using GestorSolicitudes.Infrastructure;
 using GestorSolicitudes.ViewModels;
 
 /// <summary>
 /// Respuesta a una excepción no controlada: deja el detalle en el registro y avisa al usuario
-/// con la ruta del fichero. Vive en el Núcleo porque combina el registro (Helpers) con el
+/// con la ruta del fichero. Vive en el Núcleo porque combina el registro (Infrastructure) con el
 /// diálogo de error (IDialogoService), igual que <see cref="App"/>.
 /// </summary>
 internal static class ManejadorErrores

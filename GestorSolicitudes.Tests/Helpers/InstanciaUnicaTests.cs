@@ -1,6 +1,6 @@
 namespace GestorSolicitudes.Tests;
 
-using GestorSolicitudes.Helpers;
+using GestorSolicitudes.Infrastructure;
 
 /// <summary>
 /// Instancia única: cada test usa un nombre propio para no chocar con la app real ni con
