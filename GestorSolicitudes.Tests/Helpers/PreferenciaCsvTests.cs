@@ -1,7 +1,7 @@
 namespace GestorSolicitudes.Tests;
 
 using System.IO;
-using GestorSolicitudes.Helpers;
+using GestorSolicitudes.Infrastructure;
 
 /// <summary>csv.txt: la preferencia se guarda en un fichero aparte (nunca en %APPDATA% desde los tests).</summary>
 public class PreferenciaCsvTests

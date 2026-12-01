@@ -1,8 +1,9 @@
-namespace GestorSolicitudes.Helpers;
+namespace GestorSolicitudes.Infrastructure;
 
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using GestorSolicitudes.Helpers;
 
 /// <summary>
 /// Idioma recordado en %APPDATA%\GestorSolicitudes\idioma.txt, con el idioma del sistema como
