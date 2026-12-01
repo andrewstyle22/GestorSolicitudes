@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Sin plan en curso. El último fue `02-DOCS/plan-refactor-carpetas.md` (C0–C6, completado). Los planes completados, las revisiones de clean code y la auditoría Ponytail se retiraron; su historial está en git.
+Plan en curso: `02-DOCS/plan-refactor-helpers.md` (leer solo la sección en curso). Los planes completados (reorganización en carpetas incluida), las revisiones de clean code y la auditoría Ponytail se retiraron; su historial está en git.
 
 ## Etapas Ponytail
 - ✅ A: guardado, navegación, errores y atajos (A.0–A.11).
@@ -29,8 +29,16 @@ Sin plan en curso. El último fue `02-DOCS/plan-refactor-carpetas.md` (C0–C6, 
 - ✅ C5: tests por capa (C5.1–C5.3 ✅).
 - ✅ C6: cierre (C6.1–C6.3 ✅).
 
+## Etapas Reorganización de Helpers
+- ✅ H0: preparación (H0.1).
+- ⬜ H1: regla de arquitectura de la capa `Infrastructure` (H1.1).
+- ⬜ H2: mover los ficheros (H2.1 `RegistroErrores` e `InstanciaUnica`, H2.2 preferencias, H2.3 adjuntos).
+- ⬜ H3: que la capa no quede vacía (H3.1).
+- ⬜ H4: tests (H4.1 dividir la carpeta de soporte, H4.2 agrupar los tests de `Infrastructure`).
+- ⬜ H5: cierre (H5.1 documentación, H5.2 grafo y Sonar).
+
 ## Siguiente paso concreto
-Sin pasos del plan. Pendiente: el punto de control A (ver «Puntos de control pendientes») y, cuando se decida, el CI (ver «Fuera del plan»).
+H1.1 (`test: regla de arquitectura de la capa Infrastructure`), sin mover ficheros. Antes de empezar, confirmar las decisiones 2 y 5 del plan (qué ficheros pasan a `Infrastructure` y cómo se dividen las carpetas de test). Pendiente aparte: el punto de control A (ver «Puntos de control pendientes») y, cuando se decida, el CI (ver «Fuera del plan»). No hacer push sin que se pida.
 
 ## Decisiones vigentes
 - Ningún modelo expone setters públicos ni la UI bindea la entidad: la edición va por el búfer del editor y EF escribe por campo, para proteger las reglas de negocio.
@@ -62,15 +70,19 @@ Sin pasos del plan. Pendiente: el punto de control A (ver «Puntos de control pe
 - Modelo de amenaza en `README.md`: app local de un solo usuario, datos en `%APPDATA%` Roaming con ACL heredadas, registro con rutas y SQL, uniones de directorio fuera del modelo y temporales sin cifrar hasta salir.
 - El CI queda fuera del plan (opción C): hay que decidir si se borra `dotnet-desktop.yml` antes de endurecer los workflows.
 - Graphify: graphify-out/ no se versiona y Sonar la excluye.
-- Reorganización en carpetas: las capas viven en `Models/`, `Data/`, `Helpers/`, `Converters/`, `ViewModels/` y `Views/`; en la raíz solo `App`, `InternalsVisibleTo` y el Núcleo (`CulturaApp`, `Localizacion`, `ManejadorErrores`, `MigradorAdjuntos`). Carpetas y namespaces coinciden en producción; los tests mantienen `GestorSolicitudes.Tests`. La reorganización de `Helpers` en una capa de infraestructura sigue pendiente (ver «Fuera del plan»).
+- Reorganización en carpetas: las capas viven en `Models/`, `Data/`, `Helpers/`, `Converters/`, `ViewModels/` y `Views/`; en la raíz solo `App`, `InternalsVisibleTo` y el Núcleo (`CulturaApp`, `Localizacion`, `ManejadorErrores`, `MigradorAdjuntos`). Carpetas y namespaces coinciden en producción; los tests mantienen `GestorSolicitudes.Tests`. La reorganización de `Helpers` en una capa de infraestructura está en `plan-refactor-helpers.md`.
 - Reorganización en carpetas: una carpeta por capa, sin subcarpetas dentro de las capas y `Views/` plano, para no inventar estructura antes de tiempo.
 - Reorganización en carpetas: los namespaces de producción no cambian; los tests mantienen `GestorSolicitudes.Tests`, con IDE0130 desactivado solo para `GestorSolicitudes.Tests/**`.
-- Reorganización en carpetas: `Helpers/` se queda con 18 ficheros; reorganizarlo (capa plana nueva de infraestructura, con su regla de arquitectura) se hará en otra refactorización, al terminar esta.
+- Reorganización en carpetas: `Helpers/` se quedó con 18 ficheros; se separa en `plan-refactor-helpers.md`.
 - Reorganización en carpetas: las carpetas de test van en inglés (`Models`, `Data`, `Helpers`, `ViewModels`, `Views`, `Core` para el Núcleo e `Infrastructure`).
 - Reorganización en carpetas: `ClickOnceProfile.pubxml` y `Properties/` los crea Visual Studio con el proyecto; no forman parte del árbol del plan.
 - Reorganización en carpetas: `FuentesTests` se hace independiente de la estructura antes de mover nada e IDE0130 se activa al final, para que las reglas no pasen vacías.
 - Reorganización en carpetas: `FuentesTests` enumera la raíz y cada carpeta de capa con `TopDirectoryOnly`, clasifica los ViewModels por namespace y recorre los tests sin `bin`/`obj`, con tests canario, para que las mudanzas no dejen una regla vacía.
 - IDE0130 se activa como aviso en producción (namespace = carpeta) y se desactiva en `GestorSolicitudes.Tests/**` porque los tests se agrupan por capa y conservan su namespace. Tras activarlo, `dotnet build` compila con 0 avisos.
+- Helpers: capa plana nueva `Infrastructure` (`GestorSolicitudes.Infrastructure`, un solo nivel de namespace) con `InstanciaUnica`, `RegistroErrores`, `PreferenciaCsv`, `PreferenciaIdioma`, `AdjuntosHelper`, `DocumentoDemasiadoGrandeException`, `DocumentoHelper`, `LectorAdjuntos` y `TemporalesAdjuntos`; en `Helpers` quedan nueve utilidades puras. Criterio: Helpers = utilidades puras; Infrastructure = disco, procesos, preferencias y registro.
+- Helpers: `Infrastructure` puede depender de `Models` y `Helpers`; `Models`, `Helpers` y `Data` no pueden depender de `Infrastructure`; `Infrastructure` no depende de `Data`, `Converters`, `ViewModels` ni `Views`. Aquí sí cambian los namespaces de los ficheros movidos y los `using` de sus consumidores.
+- Helpers: la regla de `ArquitecturaTests` se escribe antes de mover nada y un test canario impide que la capa quede vacía.
+- Helpers: los tests de la capa van a `GestorSolicitudes.Tests/Infrastructure/`; la carpeta de soporte de los tests que se llamaba igual se divide en `Support/` (`DialogoFalso`, `TestDb`, `ViewModelTestExtensions`) y `Architecture/` (`ArquitecturaTests`).
 - El exe autocontenido se configura solo en `Properties/PublishProfiles/PublicacionExeUnico.pubxml`: si `SelfContained` queda en el `PropertyGroup` global, el build infiere `win-x64` y los tests MSIL avisan MSB3270.
 
 ## Reglas de cada commit
@@ -86,7 +98,6 @@ Sin pasos del plan. Pendiente: el punto de control A (ver «Puntos de control pe
 - `TreatWarningsAsErrors`: no dejar miembros sin usar entre commits.
 
 ## Fuera del plan
-- Reorganizar `Helpers` (capa plana nueva de infraestructura con su regla en `ArquitecturaTests`), cuando termine la reorganización en carpetas.
 - Hallazgo 6 (CI duplicado) y protección de rama en GitHub.
 - Vista previa de imágenes en el visor.
 - Seguimiento `FechaReapertura + 7` puede caer en el pasado.
