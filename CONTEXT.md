@@ -36,11 +36,11 @@ Plan en curso: `02-DOCS/plan-refactor-helpers.md` (leer solo la sección en curs
 - ✅ H2.2: preferencias (`PreferenciaCsv`, `PreferenciaIdioma`) en `Infrastructure`.
 - ✅ H2.3: adjuntos.
 - ✅ H3: que la capa no quede vacía (H3.1).
-- ⬜ H4: tests (H4.1 dividir la carpeta de soporte, H4.2 agrupar los tests de `Infrastructure`).
+- ⬜ H4: tests (H4.1 dividir la carpeta de soporte ✅, H4.2 agrupar los tests de `Infrastructure`).
 - ⬜ H5: cierre (H5.1 documentación, H5.2 grafo y Sonar).
 
 ## Siguiente paso concreto
-H4.1 (`refactor: dividir la carpeta de soporte de los tests`): dividir `GestorSolicitudes.Tests/Infrastructure/` en `Support/` (`DialogoFalso`, `TestDb`, `ViewModelTestExtensions`) y `Architecture/` (`ArquitecturaTests`), eliminar la carpeta vacía y usar `git mv` sin tocar namespaces ni `using`. Pendiente aparte: el punto de control A (ver «Puntos de control pendientes») y, cuando se decida, el CI (ver «Fuera del plan»). No hacer push sin que se pida.
+H4.2 (`refactor: agrupar los tests de Infrastructure`): mover a `GestorSolicitudes.Tests/Infrastructure/` los siete tests de la capa que hoy están en `Helpers/` (`DocumentoHelperTests`, `InstanciaUnicaTests`, `LectorAdjuntosTests`, `PreferenciaCsvTests`, `PreferenciaIdiomaTests`, `RegistroErroresTests`, `TemporalesAdjuntosTests`), más los de `AdjuntosHelper` o `DocumentoDemasiadoGrandeException` si existen; `MigradorAdjuntosTests` se queda en `Core/`. Usar `git mv` sin tocar namespaces ni `using`. Pendiente aparte: el punto de control A (ver «Puntos de control pendientes») y, cuando se decida, el CI (ver «Fuera del plan»). No hacer push sin que se pida.
 
 ## Decisiones vigentes
 - Ningún modelo expone setters públicos ni la UI bindea la entidad: la edición va por el búfer del editor y EF escribe por campo, para proteger las reglas de negocio.
