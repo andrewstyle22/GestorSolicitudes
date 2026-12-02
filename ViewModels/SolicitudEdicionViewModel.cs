@@ -6,6 +6,7 @@ using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GestorSolicitudes.Helpers;
+using GestorSolicitudes.Infrastructure;
 using GestorSolicitudes.Models;
 
 /// <summary>
@@ -13,6 +14,8 @@ using GestorSolicitudes.Models;
 /// </summary>
 public sealed partial class SolicitudEdicionViewModel : ObservableValidator
 {
+    private readonly Reloj reloj;
+
     [ObservableProperty]
     [CustomValidation(typeof(SolicitudEdicionViewModel), nameof(ValidarObligatorio))]
     [MaxLength(Solicitud.LongitudMaximaIdentificacion)]
@@ -95,9 +98,9 @@ public sealed partial class SolicitudEdicionViewModel : ObservableValidator
     public IReadOnlyList<EnumItem> EstadosDisponibles => this.estadosDisponibles;
 
     [ObservableProperty]
-    private DateTime fechaSolicitud = DateTime.Today;
+    private DateTime fechaSolicitud;
 
-    private DateTime fechaSolicitudAnterior = DateTime.Today;
+    private DateTime fechaSolicitudAnterior;
 
     private bool fueReabierta;
 
@@ -220,13 +223,21 @@ public sealed partial class SolicitudEdicionViewModel : ObservableValidator
         nameof(AdjuntoCarta),
     ];
 
-    public SolicitudEdicionViewModel()
-        : this(new Solicitud(string.Empty, string.Empty))
+    public SolicitudEdicionViewModel(Reloj? reloj = null)
+        : this(new Solicitud(string.Empty, string.Empty, reloj?.Proveedor), reloj)
     {
     }
 
     public SolicitudEdicionViewModel(Solicitud solicitud)
+        : this(solicitud, null)
     {
+    }
+
+    public SolicitudEdicionViewModel(Solicitud solicitud, Reloj? reloj)
+    {
+        this.reloj = reloj ?? new Reloj();
+        this.fechaSolicitud = this.reloj.Hoy;
+        this.fechaSolicitudAnterior = this.reloj.Hoy;
         this.EventosEdicion.CollectionChanged += this.OnEventosCambiados;
         this.CargarDesde(solicitud);
     }
@@ -488,7 +499,7 @@ public sealed partial class SolicitudEdicionViewModel : ObservableValidator
 
         foreach (Evento evento in solicitud.Eventos)
         {
-            var edicion = new EventoViewModel();
+            var edicion = new EventoViewModel(this.reloj);
             edicion.CargarDesde(evento);
             edicion.PropertyChanged += this.OnEventoCambiado;
             this.EventosEdicion.Add(edicion);

@@ -2,11 +2,20 @@ namespace GestorSolicitudes.Tests;
 
 using System.ComponentModel.DataAnnotations;
 using GestorSolicitudes.Helpers;
+using GestorSolicitudes.Infrastructure;
 using GestorSolicitudes.Models;
 using GestorSolicitudes.ViewModels;
 
 public class SolicitudEdicionTests
 {
+    [Fact]
+    public void Constructor_ConRelojFijo_UsaSuFechaPorDefecto()
+    {
+        var editor = new SolicitudEdicionViewModel(new Reloj(new RelojFijo(2026, 3, 10)));
+
+        Assert.Equal(new DateTime(2026, 3, 10), editor.FechaSolicitud);
+    }
+
     [Fact]
     public void Validacion_SinEmpresaOPuesto_MarcaLosDosCamposConElMensajeDeFaltanDatos()
     {
