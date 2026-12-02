@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Plan en curso: `02-DOCS/plan-refactor-helpers.md` (leer solo la sección en curso). Los planes completados (reorganización en carpetas incluida), las revisiones de clean code y la auditoría Ponytail se retiraron; su historial está en git.
+Plan en curso: `02-DOCS/plan-refactor-time.md` (leer solo la sección en curso). Los planes completados (reorganización en carpetas y Helpers incluidos), las revisiones de clean code y la auditoría Ponytail se retiraron; su historial está en git.
 
 ## Etapas Ponytail
 - ✅ A: guardado, navegación, errores y atajos (A.0–A.11).
@@ -41,8 +41,19 @@ Plan en curso: `02-DOCS/plan-refactor-helpers.md` (leer solo la sección en curs
 
 El plan `02-DOCS/plan-refactor-helpers.md` queda terminado. Pendiente aparte: el punto de control A (ver «Puntos de control pendientes») y, cuando se decida, el CI (ver «Fuera del plan»).
 
+## Etapas Reloj
+- ✅ T0: preparación (T0.1).
+- ⬜ T1: el reloj centralizado (T1.1).
+- ⬜ T2: `Solicitud` con `TimeProvider` (T2.1).
+- ⬜ T3: helpers con la fecha explícita (T3.1).
+- ⬜ T4: ViewModels con el reloj (T4.1).
+- ⬜ T5: vigilancia de fechas (T5.1).
+- ⬜ T6: cierre (T6.1–T6.2).
+
+El plan `02-DOCS/plan-refactor-time.md` está en curso. Sustituye el pendiente de `DateTime.Today` que había en «Fuera del plan».
+
 ## Siguiente paso concreto
-Ninguno del plan. Si se retoma el proyecto: decidir el CI (`dotnet-desktop.yml` duplicado) y el punto de control A, o empezar uno de los puntos de «Fuera del plan».
+T1.1: crear `Infrastructure/Reloj` y su test. Después, T2.1 (`Solicitud`), T3.1 (helpers), T4.1 (ViewModels), T5.1 (vigilancia) y T6 (cierre).
 
 ## Decisiones vigentes
 - Ningún modelo expone setters públicos ni la UI bindea la entidad: la edición va por el búfer del editor y EF escribe por campo, para proteger las reglas de negocio.
@@ -89,6 +100,7 @@ Ninguno del plan. Si se retoma el proyecto: decidir el CI (`dotnet-desktop.yml` 
 - Helpers: el canario de H3.1 comprueba que `Infrastructure` contiene sus nueve tipos y que `FicherosDeCodigo()` la lee, así que su regla ya no lleva `WithoutRequiringPositiveResults()` y una mudanza no puede dejar una regla vacía.
 - Helpers: los tests de la capa van a `GestorSolicitudes.Tests/Infrastructure/`; la carpeta de soporte de los tests que se llamaba igual se divide en `Support/` (`DialogoFalso`, `TestDb`, `ViewModelTestExtensions`) y `Architecture/` (`ArquitecturaTests`).
 - El exe autocontenido se configura solo en `Properties/PublishProfiles/PublicacionExeUnico.pubxml`: si `SelfContained` queda en el `PropertyGroup` global, el build infiere `win-x64` y los tests MSIL avisan MSB3270.
+- Plan del reloj: `Reloj` (`Infrastructure`) envuelve `System.TimeProvider` y devuelve `DateTimeKind.Unspecified`; `Solicitud` recibe un `TimeProvider` opcional no mapeado para conservar `DiasProceso` y `SeguimientoPendiente` como propiedades; se mantiene `DateTime` (sin `DateOnly`) porque SQLite y `DatePicker` lo usan; `RegistroErrores` conserva `DateTime.Now` como excepción documentada y los tests nuevos usan `RelojFijo`.
 
 ## Reglas de cada commit
 - `dotnet test` en verde (avisos son errores) y `dotnet format --verify-no-changes`.
@@ -100,6 +112,7 @@ Ninguno del plan. Si se retoma el proyecto: decidir el CI (`dotnet-desktop.yml` 
 
 ## Puntos de control pendientes
 - Punto de control A (migración y apertura, sin pérdida de rutas ni ficheros y un solo tope de 2 MB): sin registro de ejecución.
+- Punto de control del reloj (T4.1): crear una candidatura, añadir un evento, cerrar y reabrir en Windows; las fechas deben ser hoy y una base existente no debe cambiar.
 - `TreatWarningsAsErrors`: no dejar miembros sin usar entre commits.
 
 ## Fuera del plan
@@ -110,7 +123,6 @@ Ninguno del plan. Si se retoma el proyecto: decidir el CI (`dotnet-desktop.yml` 
 - La preferencia del separador CSV se guarda aunque se cancele.
 - Endurecimiento de los workflows del CI (`permissions: contents: read`, `persist-credentials: false`, acciones fijadas por SHA, versión fija de `dotnet-sonarscanner`, `SONAR_TOKEN` solo por entorno, SDK de `global.json` alineado), después de decidir si se borra `dotnet-desktop.yml` (duplicado de `sonarcloud.yml`); si se borra, revisar la protección de rama en GitHub.
 - `DialogosNulos` es el valor por defecto del constructor de `MainViewModel` y escribe un `Debug.WriteLine`; lo correcto es hacer el servicio obligatorio y mover `DialogosNulos` a los tests (hay unos 149 `new MainViewModel(` en los tests: usar un helper).
-- `DateTime.Today` (20 usos en producción): refactor aparte, solo del reloj (`TimeProvider` o un reloj estático); hay que decidir cómo llega a `DiasProceso` y `SeguimientoPendiente`.
 - `Paginador.PuedeIrAInicio` y `PuedeRetroceder` son la misma expresión: derivar una de la otra.
 - `MainViewModel` tiene más de 1400 líneas. Una clase `partial` no lo resuelve; candidatos a extraer: `EmbudoViewModel`, paginación, flujo de guardado y reapertura, exportación CSV y documentos.
 - Mejora de la migración de adjuntos.
