@@ -8,7 +8,7 @@ public class EstadisticasSolicitudTests
     [Fact]
     public void Calcular_SinSolicitudesDevuelveCerosYValoresNulos()
     {
-        ResumenEstadisticas resumen = EstadisticasSolicitud.Calcular(Array.Empty<Solicitud>());
+        ResumenEstadisticas resumen = EstadisticasSolicitud.Calcular(Array.Empty<Solicitud>(), DateTime.Today);
 
         Assert.Equal(0, resumen.Total);
         Assert.Equal(0, resumen.Abiertas);
@@ -33,7 +33,7 @@ public class EstadisticasSolicitudTests
             new SolicitudBuilder().ConFechaSolicitud(baseFecha).ConEstado(EstadoSolicitud.Rechazada).Construir(),
         };
 
-        ResumenEstadisticas resumen = EstadisticasSolicitud.Calcular(solicitudes);
+        ResumenEstadisticas resumen = EstadisticasSolicitud.Calcular(solicitudes, DateTime.Today);
 
         Assert.Equal(6, resumen.Total);
         Assert.Equal(4, resumen.Abiertas);
@@ -44,14 +44,15 @@ public class EstadisticasSolicitudTests
     [Fact]
     public void Calcular_CuentaSeguimientosVencidos()
     {
+        var hoy = new DateTime(2026, 1, 10);
         var solicitudes = new List<Solicitud>
         {
-            new SolicitudBuilder().ConEstado(EstadoSolicitud.Enviada).ConFechaSolicitud(DateTime.Today.AddDays(-10)).ConProximoSeguimiento(DateTime.Today.AddDays(-1)).Construir(),
-            new SolicitudBuilder().ConEstado(EstadoSolicitud.Enviada).ConProximoSeguimiento(DateTime.Today.AddDays(3)).Construir(),
-            new SolicitudBuilder().ConEstado(EstadoSolicitud.Rechazada).ConFechaSolicitud(DateTime.Today.AddDays(-10)).ConProximoSeguimiento(DateTime.Today.AddDays(-1)).Construir(),
+            new SolicitudBuilder().ConEstado(EstadoSolicitud.Enviada).ConFechaSolicitud(hoy.AddDays(-10)).ConProximoSeguimiento(hoy.AddDays(-1)).Construir(),
+            new SolicitudBuilder().ConEstado(EstadoSolicitud.Enviada).ConFechaSolicitud(hoy.AddDays(-10)).ConProximoSeguimiento(hoy.AddDays(3)).Construir(),
+            new SolicitudBuilder().ConEstado(EstadoSolicitud.Rechazada).ConFechaSolicitud(hoy.AddDays(-10)).ConProximoSeguimiento(hoy.AddDays(-1)).Construir(),
         };
 
-        Assert.Equal(1, EstadisticasSolicitud.Calcular(solicitudes).SeguimientosPendientes);
+        Assert.Equal(1, EstadisticasSolicitud.Calcular(solicitudes, hoy).SeguimientosPendientes);
     }
 
     [Fact]
@@ -65,7 +66,7 @@ public class EstadisticasSolicitudTests
             new SolicitudBuilder().ConFechaSolicitud(baseFecha).Construir(),
         };
 
-        ResumenEstadisticas resumen = EstadisticasSolicitud.Calcular(solicitudes);
+        ResumenEstadisticas resumen = EstadisticasSolicitud.Calcular(solicitudes, DateTime.Today);
 
         // 2 de 3 tienen respuesta → 2/3, sin redondear a texto.
         Assert.Equal(2.0 / 3.0, resumen.TasaRespuesta!.Value, precision: 10);
@@ -83,7 +84,7 @@ public class EstadisticasSolicitudTests
             new SolicitudBuilder().ConFechaSolicitud(baseFecha).ConFechaPrimeraRespuesta(baseFecha.AddDays(5)).Construir(),
         };
 
-        ResumenEstadisticas resumen = EstadisticasSolicitud.Calcular(solicitudes);
+        ResumenEstadisticas resumen = EstadisticasSolicitud.Calcular(solicitudes, DateTime.Today);
 
         Assert.Equal(1.0, resumen.TasaRespuesta!.Value, precision: 10);
         Assert.Equal(3.5, resumen.MediaDiasRespuesta!.Value, precision: 10);

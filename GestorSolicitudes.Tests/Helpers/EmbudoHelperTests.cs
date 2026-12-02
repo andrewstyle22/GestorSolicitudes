@@ -51,6 +51,18 @@ public class EmbudoHelperTests
     }
 
     [Fact]
+    public void CalcularPeriodos_UsaLaFechaQueRecibeYNoLaDelSistema()
+    {
+        List<DateTime> meses = EmbudoHelper.CalcularPeriodos(
+            GranularidadEmbudo.Mes,
+            0,
+            new DateTime(2026, 3, 15));
+
+        Assert.Equal(12, meses.Count);
+        Assert.Equal(new DateTime(2026, 3, 1), meses[^1]);
+    }
+
+    [Fact]
     public void EmbudoPeriodo_AlturasSonPorcentajeDelMaximo()
     {
         var mes = new EmbudoPeriodo("Enero", 2, 4, 6, 8);

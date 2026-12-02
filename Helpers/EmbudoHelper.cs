@@ -20,9 +20,10 @@ public static class EmbudoHelper
         IReadOnlyList<Solicitud> solicitudes,
         GranularidadEmbudo granularidad,
         int desplazamiento,
-        CultureInfo cultura)
+        CultureInfo cultura,
+        DateTime hoy)
     {
-        List<DateTime> periodos = CalcularPeriodos(granularidad, desplazamiento);
+        List<DateTime> periodos = CalcularPeriodos(granularidad, desplazamiento, hoy);
 
         double[] enviadas = new double[periodos.Count];
         double[] respondidas = new double[periodos.Count];
@@ -58,12 +59,12 @@ public static class EmbudoHelper
     /// Los 12 periodos que terminan en el actual, de más antiguo a más reciente.
     /// <paramref name="desplazamiento"/> los retrasa ese número de periodos.
     /// </summary>
-    public static List<DateTime> CalcularPeriodos(GranularidadEmbudo granularidad, int desplazamiento)
+    public static List<DateTime> CalcularPeriodos(GranularidadEmbudo granularidad, int desplazamiento, DateTime hoy)
     {
         // Retroceder un periodo es meterse en el que contiene el día anterior: sirve igual
         // para el mes (el día anterior ya es del mes pasado), para la semana (domingo) y
         // para el día. Por eso no hace falta un "periodo anterior" aparte.
-        DateTime fin = SiguientePeriodo(InicioDePeriodo(DateTime.Today, granularidad), granularidad);
+        DateTime fin = SiguientePeriodo(InicioDePeriodo(hoy, granularidad), granularidad);
 
         var periodos = new List<DateTime>(PeriodosDelEmbudo);
         for (int i = 0; i < desplazamiento + PeriodosDelEmbudo; i++)

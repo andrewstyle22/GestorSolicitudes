@@ -53,7 +53,7 @@ public class ViewModelEmbudoTests
         Assert.Equal(12, vm.PeriodosEmbudo.Count);
         Assert.Equal(GranularidadesEsperadas, vm.GranularidadesEmbudo.Select(g => g.Descripcion));
 
-        List<DateTime> semanas = EmbudoHelper.CalcularPeriodos(GranularidadEmbudo.Semana, 0);
+        List<DateTime> semanas = EmbudoHelper.CalcularPeriodos(GranularidadEmbudo.Semana, 0, DateTime.Today);
         Assert.Equal(EmbudoHelper.InicioDePeriodo(DateTime.Today, GranularidadEmbudo.Semana), semanas[^1]);
         Assert.All(semanas, s => Assert.Equal(DayOfWeek.Monday, s.DayOfWeek));
         Assert.Equal(TimeSpan.FromDays(7), semanas[^1] - semanas[^2]);
@@ -69,7 +69,7 @@ public class ViewModelEmbudoTests
         vm.GranularidadGrafica = GranularidadEmbudo.Dia;
 
         Assert.Equal(12, vm.PeriodosEmbudo.Count);
-        List<DateTime> dias = EmbudoHelper.CalcularPeriodos(GranularidadEmbudo.Dia, 0);
+        List<DateTime> dias = EmbudoHelper.CalcularPeriodos(GranularidadEmbudo.Dia, 0, DateTime.Today);
         Assert.Equal(12, dias.Count);
         Assert.Equal(DateTime.Today, dias[^1]);
         Assert.Equal(DateTime.Today.AddDays(-11), dias[0]);
@@ -193,7 +193,7 @@ public class ViewModelEmbudoTests
         Assert.True(vm.PuedeAvanzarPeriodo);
 
         DateTime estaSemana = EmbudoHelper.InicioDePeriodo(DateTime.Today, GranularidadEmbudo.Semana);
-        Assert.Equal(estaSemana.AddDays(-7), EmbudoHelper.CalcularPeriodos(GranularidadEmbudo.Semana, 1)[^1]);
+        Assert.Equal(estaSemana.AddDays(-7), EmbudoHelper.CalcularPeriodos(GranularidadEmbudo.Semana, 1, DateTime.Today)[^1]);
 
         vm.PeriodoSiguienteCommand.Execute(null);
 
@@ -262,7 +262,7 @@ public class ViewModelEmbudoTests
 
         // Se para en la semana de la primera solicitud: más atrás el embudo iría a cero.
         DateTime suelo = EmbudoHelper.InicioDePeriodo(DateTime.Today.AddDays(-10), GranularidadEmbudo.Semana);
-        Assert.Equal(suelo, EmbudoHelper.CalcularPeriodos(GranularidadEmbudo.Semana, vm.DesplazamientoPeriodo)[^1]);
+        Assert.Equal(suelo, EmbudoHelper.CalcularPeriodos(GranularidadEmbudo.Semana, vm.DesplazamientoPeriodo, DateTime.Today)[^1]);
         Assert.False(vm.PuedeRetrocederPeriodo);
     }
 }

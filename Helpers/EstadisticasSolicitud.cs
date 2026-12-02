@@ -15,7 +15,7 @@ public sealed record ResumenEstadisticas(
 /// <summary>Cálculo puro de las estadísticas de la cabecera.</summary>
 public static class EstadisticasSolicitud
 {
-    public static ResumenEstadisticas Calcular(IReadOnlyList<Solicitud> solicitudes)
+    public static ResumenEstadisticas Calcular(IReadOnlyList<Solicitud> solicitudes, DateTime hoy)
     {
         int total = solicitudes.Count;
         int conRespuesta = solicitudes.Count(s => s.HuboRespuesta);
@@ -31,7 +31,7 @@ public static class EstadisticasSolicitud
         int abiertas = solicitudes.Count(s => s.EstaAbierta);
         int enEntrevista = solicitudes.Count(s => s.Estado.EsEntrevista());
         int ofertas = solicitudes.Count(s => s.Estado.EsOferta());
-        int seguimientosPendientes = solicitudes.Count(s => s.SeguimientoPendiente);
+        int seguimientosPendientes = solicitudes.Count(s => s.SeguimientoPendienteEn(hoy));
 
         return new ResumenEstadisticas(
             total,

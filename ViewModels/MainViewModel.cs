@@ -534,7 +534,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         DateTime? primera = this.db.Solicitudes.Min(s => (DateTime?)s.FechaSolicitud);
 
         this.PuedeRetrocederPeriodo = primera is not DateTime suelo
-            || EmbudoHelper.CalcularPeriodos(this.GranularidadGrafica, this.DesplazamientoPeriodo + 1)[^1]
+            || EmbudoHelper.CalcularPeriodos(this.GranularidadGrafica, this.DesplazamientoPeriodo + 1, DateTime.Today)[^1]
                 >= EmbudoHelper.InicioDePeriodo(suelo, this.GranularidadGrafica);
     }
 
@@ -663,7 +663,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// </remarks>
     private void ActualizarEstadisticas(IReadOnlyList<Solicitud> solicitudes)
     {
-        ResumenEstadisticas resumen = EstadisticasSolicitud.Calcular(solicitudes);
+        ResumenEstadisticas resumen = EstadisticasSolicitud.Calcular(solicitudes, DateTime.Today);
 
         this.TotalSolicitudes = resumen.Total;
         this.ProcesosAbiertos = resumen.Abiertas;
@@ -717,7 +717,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             todas,
             this.GranularidadGrafica,
             this.DesplazamientoPeriodo,
-            Localizacion.CulturaActual);
+            Localizacion.CulturaActual,
+            DateTime.Today);
     }
 
     /// <summary>Seguimientos vencidos de candidaturas abiertas. Lo usa el icono de la bandeja.</summary>
