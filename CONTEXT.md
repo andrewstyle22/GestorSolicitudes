@@ -43,7 +43,7 @@ El plan `02-DOCS/plan-refactor-helpers.md` queda terminado. Pendiente aparte: el
 
 ## Etapas Reloj
 - ✅ T0: preparación (T0.1).
-- ⬜ T1: el reloj centralizado (T1.1).
+- ✅ T1: el reloj centralizado (T1.1).
 - ⬜ T2: `Solicitud` con `TimeProvider` (T2.1).
 - ⬜ T3: helpers con la fecha explícita (T3.1).
 - ⬜ T4: ViewModels con el reloj (T4.1).
@@ -53,7 +53,7 @@ El plan `02-DOCS/plan-refactor-helpers.md` queda terminado. Pendiente aparte: el
 El plan `02-DOCS/plan-refactor-time.md` está en curso. Sustituye el pendiente de `DateTime.Today` que había en «Fuera del plan».
 
 ## Siguiente paso concreto
-T1.1: crear `Infrastructure/Reloj` y su test. Después, T2.1 (`Solicitud`), T3.1 (helpers), T4.1 (ViewModels), T5.1 (vigilancia) y T6 (cierre).
+T2.1: inyectar `TimeProvider` en `Solicitud`. Después, T3.1 (helpers), T4.1 (ViewModels), T5.1 (vigilancia) y T6 (cierre).
 
 ## Decisiones vigentes
 - Ningún modelo expone setters públicos ni la UI bindea la entidad: la edición va por el búfer del editor y EF escribe por campo, para proteger las reglas de negocio.
