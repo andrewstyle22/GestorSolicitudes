@@ -10,7 +10,7 @@ public class RelojTests
     {
         var reloj = new Reloj(new RelojFijo(2026, 12, 2));
 
-        Assert.Equal(new DateTime(2026, 12, 2), reloj.Hoy);
+        Assert.Equal(new DateTime(2026, 12, 2, 0, 0, 0, DateTimeKind.Unspecified), reloj.Hoy);
         Assert.Equal(TimeSpan.Zero, reloj.Hoy.TimeOfDay);
         Assert.Equal(DateTimeKind.Unspecified, reloj.Hoy.Kind);
     }

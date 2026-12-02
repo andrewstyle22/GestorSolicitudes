@@ -44,7 +44,7 @@ El plan `02-DOCS/plan-refactor-helpers.md` queda terminado. Pendiente aparte: el
 ## Etapas Reloj
 - ✅ T0: preparación (T0.1).
 - ✅ T1: el reloj centralizado (T1.1).
-- ⬜ T2: `Solicitud` con `TimeProvider` (T2.1).
+- ✅ T2: `Solicitud` con `TimeProvider` (T2.1).
 - ⬜ T3: helpers con la fecha explícita (T3.1).
 - ⬜ T4: ViewModels con el reloj (T4.1).
 - ⬜ T5: vigilancia de fechas (T5.1).
@@ -53,7 +53,7 @@ El plan `02-DOCS/plan-refactor-helpers.md` queda terminado. Pendiente aparte: el
 El plan `02-DOCS/plan-refactor-time.md` está en curso. Sustituye el pendiente de `DateTime.Today` que había en «Fuera del plan».
 
 ## Siguiente paso concreto
-T2.1: inyectar `TimeProvider` en `Solicitud`. Después, T3.1 (helpers), T4.1 (ViewModels), T5.1 (vigilancia) y T6 (cierre).
+T3.1: pasar la fecha explícita a `EmbudoHelper` y `EstadisticasSolicitud`. Después, T4.1 (ViewModels), T5.1 (vigilancia) y T6 (cierre).
 
 ## Decisiones vigentes
 - Ningún modelo expone setters públicos ni la UI bindea la entidad: la edición va por el búfer del editor y EF escribe por campo, para proteger las reglas de negocio.
@@ -101,6 +101,7 @@ T2.1: inyectar `TimeProvider` en `Solicitud`. Después, T3.1 (helpers), T4.1 (Vi
 - Helpers: los tests de la capa van a `GestorSolicitudes.Tests/Infrastructure/`; la carpeta de soporte de los tests que se llamaba igual se divide en `Support/` (`DialogoFalso`, `TestDb`, `ViewModelTestExtensions`) y `Architecture/` (`ArquitecturaTests`).
 - El exe autocontenido se configura solo en `Properties/PublishProfiles/PublicacionExeUnico.pubxml`: si `SelfContained` queda en el `PropertyGroup` global, el build infiere `win-x64` y los tests MSIL avisan MSB3270.
 - Plan del reloj: `Reloj` (`Infrastructure`) envuelve `System.TimeProvider` y devuelve `DateTimeKind.Unspecified`; `Solicitud` recibe un `TimeProvider` opcional no mapeado para conservar `DiasProceso` y `SeguimientoPendiente` como propiedades; se mantiene `DateTime` (sin `DateOnly`) porque SQLite y `DatePicker` lo usan; `RegistroErrores` conserva `DateTime.Now` como excepción documentada y los tests nuevos usan `RelojFijo`.
+- `Solicitud` guarda su `TimeProvider` en un campo no mapeado (el constructor de EF usa el del sistema) y calcula `Hoy` con `DateTimeKind.Unspecified`; `SeguimientoPendienteEn(DateTime)` permite a los helpers usar la fecha del reloj sin depender de `Infrastructure`, y `CrearCopia` conserva el proveedor.
 
 ## Reglas de cada commit
 - `dotnet test` en verde (avisos son errores) y `dotnet format --verify-no-changes`.
