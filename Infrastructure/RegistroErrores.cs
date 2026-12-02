@@ -37,6 +37,7 @@ public static class RegistroErrores
         }
     }
 
+    // Excepción deliberada: la marca del log es la hora local del sistema, no el día del reloj.
     private static string Entrada(Exception excepcion, string contexto) =>
         string.Join(
             Environment.NewLine,

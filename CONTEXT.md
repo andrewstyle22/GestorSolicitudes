@@ -47,13 +47,13 @@ El plan `02-DOCS/plan-refactor-helpers.md` queda terminado. Pendiente aparte: el
 - ✅ T2: `Solicitud` con `TimeProvider` (T2.1).
 - ✅ T3: helpers con la fecha explícita (T3.1).
 - ✅ T4: ViewModels con el reloj (T4.1).
-- ⬜ T5: vigilancia de fechas (T5.1).
+- ✅ T5: vigilancia de fechas (T5.1).
 - ⬜ T6: cierre (T6.1–T6.2).
 
 El plan `02-DOCS/plan-refactor-time.md` está en curso. Sustituye el pendiente de `DateTime.Today` que había en «Fuera del plan».
 
 ## Siguiente paso concreto
-T5.1: prohibir por test las fechas sin reloj en producción; después, T6 (cierre).
+T6.1: documentar el reloj y las fechas; después, T6.2 (grafo y sonarcloud-gate).
 
 ## Decisiones vigentes
 - Ningún modelo expone setters públicos ni la UI bindea la entidad: la edición va por el búfer del editor y EF escribe por campo, para proteger las reglas de negocio.
@@ -61,6 +61,7 @@ T5.1: prohibir por test las fechas sin reloj en producción; después, T6 (cierr
 - Cerrado → abierto solo por `Reabrir`; «Oferta aceptada» puede corregirse a otro cierre, pero «Oferta rechazada por mí» no pasa a «Oferta aceptada»; el motivo es obligatorio en los tres cierres negativos, para impedir transiciones inválidas.
 - `ResolverCambiosPendientes` mira también `ChangeTracker.HasChanges()`: un guardado fallido deja la entidad sucia y debe avisar.
 - `RegistroErrores` nunca lanza y se recorta a 1 MB, para que un fallo al registrar no tumbe la aplicación.
+- Ninguna fecha de producción sale de `DateTime.Today`/`Now`/`UtcNow`: un test textual lo prohíbe y solo exime `Reloj` y `RegistroErrores`, para que el orden del día tenga un único origen.
 - Los documentos van en `DocumentosSolicitud` como BLOB sin navegación: se leen solo al abrir y el contenido pendiente vive en el editor, para no cargarlos al listar ni perderlos si falla Guardar.
 - `Solicitud` no expone `TieneCv`/`TieneCarta`: el nombre del documento se consulta en `NombreOriginalCv`/`NombreOriginalCarta` y la interfaz activa el botón con `AdjuntoCv`/`AdjuntoCarta` del editor, para no duplicar la regla.
 - El límite de 2 MB es invariante del almacén: se aplica al adjuntar, migrar y abrir, para tener un solo tope.
