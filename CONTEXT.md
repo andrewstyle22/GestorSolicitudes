@@ -49,7 +49,7 @@ El plan `02-DOCS/plan-refactor-helpers.md` queda terminado. Pendiente aparte: el
 - ✅ T4: ViewModels con el reloj (T4.1).
 - ✅ T5: vigilancia de fechas (T5.1).
 - ✅ T6.1: documentación del reloj (README, AGENTS y decisión).
-- ⬜ T6.2: actualizar el grafo y pasada final de sonarcloud-gate.
+- ✅ T6.2: actualizar el grafo y pasada final de sonarcloud-gate.
 
 El plan `02-DOCS/plan-refactor-time.md` está en curso: solo queda T6.2. Solo `Reloj` y la marca de `RegistroErrores` pueden leer la hora del sistema (`DateTime.Today`/`Now`/`UtcNow`); el resto recibe el día.
 
