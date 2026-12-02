@@ -8,10 +8,17 @@ using GestorSolicitudes.Models;
 /// </summary>
 internal sealed class SolicitudBuilder
 {
-    private readonly Solicitud solicitud = new(string.Empty, string.Empty);
+    private readonly TimeProvider reloj;
+    private readonly Solicitud solicitud;
     private string empresa = string.Empty;
     private string puesto = string.Empty;
     private DatosOferta oferta = new(null, null, Origen.AplicacionDirecta, null, Modalidad.SinIndicar, null, null);
+
+    public SolicitudBuilder(TimeProvider? reloj = null)
+    {
+        this.reloj = reloj ?? TimeProvider.System;
+        this.solicitud = new(string.Empty, string.Empty, this.reloj);
+    }
 
     public SolicitudBuilder ConEmpresa(string empresa)
     {
@@ -139,7 +146,7 @@ internal sealed class SolicitudBuilder
 
     public Solicitud Construir()
     {
-        var resultado = new Solicitud(this.empresa, this.puesto);
+        var resultado = new Solicitud(this.empresa, this.puesto, this.reloj);
         resultado.ActualizarOferta(this.oferta);
         resultado.ActualizarCondiciones(
             this.solicitud.SalarioMin,

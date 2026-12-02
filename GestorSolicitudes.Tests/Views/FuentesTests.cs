@@ -361,6 +361,33 @@ public partial class FuentesTests
     }
 
     [Fact]
+    public void LasFechasSeCreanConElReloj()
+    {
+        // Regla textual: no distingue comentarios ni cadenas y no ve constructores partidos en
+        // varias líneas. Basta para que todo «hoy» siga saliendo de Reloj salvo el registro.
+        string[] exentos = ["Reloj.cs", "RegistroErrores.cs"];
+        string[] relojes = ["DateTime.Today", "DateTime.Now", "DateTime.UtcNow"];
+
+        Assert.Contains(FicherosDeCodigo(), f => Path.GetFileName(f) == "Reloj.cs");
+
+        foreach (string fichero in FicherosDeCodigo().Where(f => !exentos.Contains(Path.GetFileName(f))))
+        {
+            string texto = File.ReadAllText(fichero);
+            foreach (string reloj in relojes)
+            {
+                Assert.False(
+                    texto.Contains(reloj, StringComparison.Ordinal),
+                    $"{Path.GetFileName(fichero)} usa {reloj}: el día sale de Reloj.");
+            }
+
+            foreach (string linea in texto.Split('\n').Where(l => l.Contains("new DateTime(", StringComparison.Ordinal)))
+            {
+                Assert.Contains("DateTimeKind", linea);
+            }
+        }
+    }
+
+    [Fact]
     public void LosFicherosDeCodigoIncluyenTodasLasCapas()
     {
         // Canario: si una mudanza deja una carpeta fuera, las reglas de fuentes pasarían vacías.

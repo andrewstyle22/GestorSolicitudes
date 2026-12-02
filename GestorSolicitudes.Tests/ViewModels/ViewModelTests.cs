@@ -2,6 +2,7 @@ namespace GestorSolicitudes.Tests;
 
 using System.Globalization;
 using GestorSolicitudes.Helpers;
+using GestorSolicitudes.Infrastructure;
 using GestorSolicitudes.Models;
 using GestorSolicitudes.ViewModels;
 using Microsoft.EntityFrameworkCore;
@@ -35,6 +36,20 @@ public class ViewModelTests
         Assert.Empty(vm.Solicitudes);
         Assert.Equal(DateTime.Today, vm.Editor!.FechaSolicitud);
         Assert.Equal(EstadoSolicitud.Enviada, vm.Editor.Estado);
+    }
+
+    [Fact]
+    public void Nueva_YAnadirEvento_UsanElRelojInyectado()
+    {
+        using var db = TestDb.NuevoContexto();
+        using var vm = new MainViewModel(db, reloj: new Reloj(new RelojFijo(2026, 3, 10)));
+
+        vm.NuevaCommand.Execute(null);
+        vm.AnadirEventoCommand.Execute(null);
+
+        var hoy = new DateTime(2026, 3, 10);
+        Assert.Equal(hoy, vm.Editor!.FechaSolicitud);
+        Assert.Equal(hoy, Assert.Single(vm.Editor.EventosEdicion).Fecha);
     }
 
     [Fact]

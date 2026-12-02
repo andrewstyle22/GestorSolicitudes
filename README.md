@@ -224,6 +224,7 @@ Infrastructure/InstanciaUnica.cs → mutex de copia única y aviso a la ventana 
 Infrastructure/RegistroErrores.cs → registro de errores no controlados en %APPDATA%\...\errores.log, recortado a 1 MB
 Infrastructure/PreferenciaIdioma.cs → idioma guardado en %APPDATA%\...\idioma.txt (o el del sistema)
 Infrastructure/PreferenciaCsv.cs → separador del CSV guardado en %APPDATA%\...\csv.txt
+Infrastructure/Reloj.cs → el «hoy» de toda la aplicación (envuelve TimeProvider)
 Infrastructure/AdjuntosHelper.cs → límite de 2 MB y carpeta de los adjuntos antiguos que usa la migración
 Infrastructure/LectorAdjuntos.cs → lee un documento respetando el límite de 2 MB antes de reservar memoria
 Infrastructure/DocumentoDemasiadoGrandeException.cs → error del documento que supera el límite
@@ -361,6 +362,14 @@ dotnet ef database update
 ```
 
 y cambia `EnsureCreated()` por `db.Database.Migrate()` en `App.xaml.cs`.
+
+**Las fechas salen de un solo reloj.** Todo «hoy» de la aplicación sale de `Reloj`
+(`Infrastructure`), que envuelve `System.TimeProvider`; `Solicitud` recibe su proveedor en el
+constructor, los ViewModels un `Reloj` opcional y los helpers la fecha por parámetro. Las fechas se
+guardan con `DateTimeKind.Unspecified`, que es lo que esperan SQLite y el `DatePicker`. Solo
+`RegistroErrores` usa la hora local del sistema, porque la marca del log no es una fecha de negocio.
+Las decisiones y los límites están en
+[`02-DOCS/decisiones/reloj-y-fechas.md`](02-DOCS/decisiones/reloj-y-fechas.md).
 
 **Los diálogos pasan por `IDialogoService`.** El ViewModel no toca WPF: pide avisos,
 confirmaciones, elegir fichero y abrir enlaces a la interfaz (`IDialogoService`, en `ViewModels`),

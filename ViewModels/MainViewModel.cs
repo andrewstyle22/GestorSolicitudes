@@ -23,6 +23,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly Action<Idioma> cambiarIdioma;
     private readonly string rutaPreferenciaCsv;
     private readonly string carpetaTemporales;
+    private readonly Reloj reloj;
     private bool actualizandoIdioma;
 
     // Constructor con base de datos, preferencias y servicios propios: los tests usan una base
@@ -35,14 +36,20 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         IDialogoService? dialogo = null,
         Action<Idioma>? cambiarIdioma = null,
         string? rutaPreferenciaCsv = null,
-        string? carpetaTemporales = null)
+        string? carpetaTemporales = null,
+        Reloj? reloj = null)
     {
         this.db = db;
+        this.reloj = reloj ?? new Reloj();
         this.ColumnasVm = new ColumnasViewModel(rutaColumnas);
         this.dialogo = dialogo ?? new DialogosNulos();
         this.cambiarIdioma = cambiarIdioma ?? (_ => { });
         this.rutaPreferenciaCsv = rutaPreferenciaCsv ?? PreferenciaCsv.Ruta;
         this.carpetaTemporales = carpetaTemporales ?? TemporalesAdjuntos.Carpeta;
+
+        // Asignación directa al campo: el valor por defecto de los calendarios, antes de la primera recarga.
+        this.fechaDesde = this.reloj.Hoy;
+        this.fechaHasta = this.reloj.Hoy;
 
         this.CargarTextosLocalizados();
 
@@ -301,10 +308,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     // Rango de fechas de la solicitud. Se aplica al pulsar Buscar, no al elegir cada fecha:
     // los calendarios muestran hoy, pero el filtro arranca en «sin rango».
     [ObservableProperty]
-    private DateTime? fechaDesde = DateTime.Today;
+    private DateTime? fechaDesde;
 
     [ObservableProperty]
-    private DateTime? fechaHasta = DateTime.Today;
+    private DateTime? fechaHasta;
 
     private DateTime? desdeAplicada;
     private DateTime? hastaAplicada;
@@ -328,8 +335,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void LimpiarFechas()
     {
-        this.FechaDesde = DateTime.Today;
-        this.FechaHasta = DateTime.Today;
+        this.FechaDesde = this.reloj.Hoy;
+        this.FechaHasta = this.reloj.Hoy;
         this.desdeAplicada = null;
         this.hastaAplicada = null;
         this.Recargar();
@@ -338,14 +345,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void DesdeHoy()
     {
-        this.FechaDesde = DateTime.Today;
+        this.FechaDesde = this.reloj.Hoy;
         this.PanelDesdeAbierto = false;
     }
 
     [RelayCommand]
     private void HastaHoy()
     {
-        this.FechaHasta = DateTime.Today;
+        this.FechaHasta = this.reloj.Hoy;
         this.PanelHastaAbierto = false;
     }
 
@@ -422,7 +429,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private void Abrir(Solicitud? value)
     {
         this.solicitudAbierta = value;
-        this.Editor = value is null ? null : new SolicitudEdicionViewModel(value);
+        this.Editor = value is null ? null : new SolicitudEdicionViewModel(value, this.reloj);
         this.OnPropertyChanged(nameof(this.TieneEdicion));
     }
 
@@ -534,7 +541,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         DateTime? primera = this.db.Solicitudes.Min(s => (DateTime?)s.FechaSolicitud);
 
         this.PuedeRetrocederPeriodo = primera is not DateTime suelo
-            || EmbudoHelper.CalcularPeriodos(this.GranularidadGrafica, this.DesplazamientoPeriodo + 1)[^1]
+            || EmbudoHelper.CalcularPeriodos(this.GranularidadGrafica, this.DesplazamientoPeriodo + 1, this.reloj.Hoy)[^1]
                 >= EmbudoHelper.InicioDePeriodo(suelo, this.GranularidadGrafica);
     }
 
@@ -611,7 +618,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         if (this.SoloConSeguimientoPendiente)
         {
-            lista = lista.Where(s => s.SeguimientoPendiente).ToList();
+            lista = lista.Where(s => s.SeguimientoPendienteEn(this.reloj.Hoy)).ToList();
         }
 
         if (this.SoloReabiertas)
@@ -663,7 +670,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// </remarks>
     private void ActualizarEstadisticas(IReadOnlyList<Solicitud> solicitudes)
     {
-        ResumenEstadisticas resumen = EstadisticasSolicitud.Calcular(solicitudes);
+        ResumenEstadisticas resumen = EstadisticasSolicitud.Calcular(solicitudes, this.reloj.Hoy);
 
         this.TotalSolicitudes = resumen.Total;
         this.ProcesosAbiertos = resumen.Abiertas;
@@ -717,13 +724,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             todas,
             this.GranularidadGrafica,
             this.DesplazamientoPeriodo,
-            Localizacion.CulturaActual);
+            Localizacion.CulturaActual,
+            this.reloj.Hoy);
     }
 
     /// <summary>Seguimientos vencidos de candidaturas abiertas. Lo usa el icono de la bandeja.</summary>
     internal List<SeguimientoVencido> SeguimientosVencidosAhora()
     {
-        DateTime hoy = DateTime.Today;
+        DateTime hoy = this.reloj.Hoy;
         return this.db.Solicitudes
             .AsNoTracking()
             .Where(s => s.ProximoSeguimiento != null && s.ProximoSeguimiento.Value.Date <= hoy)
@@ -887,7 +895,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
 
         this.SolicitudSeleccionada = null;
-        this.Abrir(new Solicitud(string.Empty, string.Empty));
+        this.Abrir(new Solicitud(string.Empty, string.Empty, this.reloj.Proveedor));
     }
 
     /// <summary>
@@ -1347,9 +1355,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
-        edicion.EventosEdicion.Add(new EventoViewModel
+        edicion.EventosEdicion.Add(new EventoViewModel(this.reloj)
         {
-            Fecha = DateTime.Today,
             Tipo = TipoEvento.Nota,
         });
     }
@@ -1381,7 +1388,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         string? destino = this.dialogo.ElegirDestino(
             Localizacion.Texto("Dialogo.ExportarCandidaturas"),
             "CSV (*.csv)|*.csv",
-            $"solicitudes-{DateTime.Today:yyyy-MM-dd}.csv");
+            $"solicitudes-{this.reloj.Hoy:yyyy-MM-dd}.csv");
 
         if (destino is null)
         {

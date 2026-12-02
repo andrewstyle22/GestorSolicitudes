@@ -2,6 +2,7 @@ namespace GestorSolicitudes.ViewModels;
 
 using System.ComponentModel.DataAnnotations;
 using CommunityToolkit.Mvvm.ComponentModel;
+using GestorSolicitudes.Infrastructure;
 using GestorSolicitudes.Models;
 
 /// <summary>
@@ -9,8 +10,10 @@ using GestorSolicitudes.Models;
 /// </summary>
 public sealed partial class EventoViewModel : ObservableValidator
 {
+    public EventoViewModel(Reloj? reloj = null) => this.fecha = (reloj ?? new Reloj()).Hoy;
+
     [ObservableProperty]
-    private DateTime fecha = DateTime.Today;
+    private DateTime fecha;
 
     [ObservableProperty]
     private TipoEvento tipo = TipoEvento.Nota;

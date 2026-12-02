@@ -90,7 +90,7 @@ public class ArquitecturaTests
                 .AndShould().NotDependOnAny(CapaVistas));
 
     [Fact]
-    public void LaInfraestructuraContieneSusNueveTipos()
+    public void LaInfraestructuraContieneSusTipos()
     {
         // Canario: si una mudanza deja la capa vacía, las reglas de arriba pasarían sin
         // comparar nada y ArchUnitNET no avisaría.
@@ -105,6 +105,7 @@ public class ArquitecturaTests
             "DocumentoHelper",
             "LectorAdjuntos",
             "TemporalesAdjuntos",
+            "Reloj",
         ];
 
         Assert.All(esperados, tipo => Assert.Contains(tipo, CapaInfraestructura.Select(t => t.Name)));

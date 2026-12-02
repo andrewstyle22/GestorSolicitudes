@@ -102,7 +102,11 @@ public partial class App : Application
         }
 
         this.db = contexto;
-        this.viewModel = new MainViewModel(contexto, dialogo: this.dialogo, cambiarIdioma: Localizacion.Cambiar);
+        this.viewModel = new MainViewModel(
+            contexto,
+            dialogo: this.dialogo,
+            cambiarIdioma: Localizacion.Cambiar,
+            reloj: new Reloj());
 
         // Creamos la ventana aquí en lugar de con StartupUri: así el fallo de arriba
         // aborta de verdad el arranque y no dependemos de resolver una URI de recurso.

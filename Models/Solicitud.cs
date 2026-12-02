@@ -26,14 +26,19 @@ public class Solicitud
 
     private const int LongitudMaximaNombreOriginalAdjunto = 260;
 
+    private readonly TimeProvider reloj;
+
     private Solicitud()
     {
+        this.reloj = TimeProvider.System;
     }
 
-    public Solicitud(string empresa, string puesto)
+    public Solicitud(string empresa, string puesto, TimeProvider? reloj = null)
     {
         this.Empresa = empresa;
         this.Puesto = puesto;
+        this.reloj = reloj ?? TimeProvider.System;
+        this.FechaSolicitud = this.Hoy;
     }
 
     /// <summary>
@@ -44,7 +49,7 @@ public class Solicitud
     /// </summary>
     public Solicitud CrearCopia()
     {
-        var copia = new Solicitud(this.Empresa, this.Puesto);
+        var copia = new Solicitud(this.Empresa, this.Puesto, this.reloj);
 
         copia.ActualizarOferta(new DatosOferta(
             EnlaceOferta: null,
@@ -181,7 +186,7 @@ public class Solicitud
     // --- Fechas clave ---
     private DateTime? fechaReapertura = null;
 
-    public DateTime FechaSolicitud { get; private set; } = DateTime.Today;
+    public DateTime FechaSolicitud { get; private set; }
 
     public DateTime? FechaPrimeraRespuesta { get; private set; }
 
@@ -227,9 +232,11 @@ public class Solicitud
         this.ProximoSeguimiento = proximoSeguimiento;
     }
 
+    private DateTime Hoy => DateTime.SpecifyKind(this.reloj.GetLocalNow().Date, DateTimeKind.Unspecified);
+
     private void ExigirFechasPosteriores(DateTime fechaSolicitud, DateTime? fechaEntrevista, DateTime? proximoSeguimiento)
     {
-        DateTime hoy = DateTime.Today;
+        DateTime hoy = this.Hoy;
         bool incoherente = fechaEntrevista < fechaSolicitud
             || proximoSeguimiento < fechaSolicitud
 
@@ -300,7 +307,7 @@ public class Solicitud
             motivo = null;
         }
 
-        DateTime hoy = DateTime.Today;
+        DateTime hoy = this.Hoy;
         if (esTransicion && estado.EstaCerrada())
         {
             fechaCierre ??= hoy;
@@ -352,7 +359,7 @@ public class Solicitud
             throw new ArgumentException("La reapertura exige una nota.", nameof(nota));
         }
 
-        DateTime hoy = DateTime.Today;
+        DateTime hoy = this.Hoy;
         string cierreAnterior = this.DescribirCierre();
         string? notaRecortada = Recortar(nota, LongitudMaximaNotaReapertura, "La nota de la reapertura");
 
@@ -479,7 +486,7 @@ public class Solicitud
 
     // --- Calculadas (no se guardan en base de datos) ---
     [NotMapped]
-    public int DiasDesdeSolicitud => (int)(DateTime.Today - this.FechaSolicitud.Date).TotalDays;
+    public int DiasDesdeSolicitud => (int)(this.Hoy - this.FechaSolicitud.Date).TotalDays;
 
     /// <summary>
     /// Gets días desde el envío, o desde la última reapertura, mientras el proceso sigue
@@ -492,7 +499,7 @@ public class Solicitud
         get
         {
             DateTime referencia = this.FechaReapertura ?? this.FechaSolicitud;
-            DateTime fin = this.EstaAbierta ? DateTime.Today : this.FechaCierre ?? DateTime.Today;
+            DateTime fin = this.EstaAbierta ? this.Hoy : this.FechaCierre ?? this.Hoy;
             return (int)(fin.Date - referencia.Date).TotalDays;
         }
     }
@@ -512,9 +519,12 @@ public class Solicitud
     public bool HuboRespuesta => this.FechaPrimeraRespuesta.HasValue;
 
     [NotMapped]
-    public bool SeguimientoPendiente => this.EstaAbierta
+    public bool SeguimientoPendiente => this.SeguimientoPendienteEn(this.Hoy);
+
+    /// <summary>Indica si el seguimiento está vencido a la fecha indicada (la del reloj de la app).</summary>
+    public bool SeguimientoPendienteEn(DateTime hoy) => this.EstaAbierta
         && this.ProximoSeguimiento.HasValue
-        && this.ProximoSeguimiento.Value.Date <= DateTime.Today;
+        && this.ProximoSeguimiento.Value.Date <= hoy.Date;
 
     public override string ToString() => $"{this.Empresa} — {this.Puesto}";
 }

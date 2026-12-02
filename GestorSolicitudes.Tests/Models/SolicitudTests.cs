@@ -12,6 +12,29 @@ public class SolicitudTests
     }
 
     [Fact]
+    public void RelojInyectado_MarcaHoyEnLasFechasDelModelo()
+    {
+        var reloj = new RelojFijo(2026, 3, 10);
+        var solicitud = new SolicitudBuilder(reloj)
+            .ConFechaSolicitud(reloj.Hoy.AddDays(-4))
+            .ConProximoSeguimiento(reloj.Hoy.AddDays(-1))
+            .Construir();
+
+        Assert.Equal(4, solicitud.DiasDesdeSolicitud);
+        Assert.True(solicitud.SeguimientoPendiente);
+
+        solicitud.CambiarEstado(EstadoSolicitud.Rechazada, MotivoRechazo.NoIndicado, null);
+
+        Assert.Equal(reloj.Hoy, solicitud.FechaCierre);
+        Assert.Contains(solicitud.Eventos, e => e.Tipo == TipoEvento.Rechazo && e.Fecha == reloj.Hoy);
+
+        solicitud.Reabrir(EstadoSolicitud.Enviada, "Nueva oportunidad");
+
+        Assert.Equal(reloj.Hoy, solicitud.FechaReapertura);
+        Assert.Equal(reloj.Hoy.AddDays(7), solicitud.ProximoSeguimiento);
+    }
+
+    [Fact]
     public void DiasProceso_AbiertaCoincideConDiasDesdeSolicitud()
     {
         var solicitud = new SolicitudBuilder()
