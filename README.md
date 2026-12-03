@@ -97,7 +97,8 @@ moverlo o borrarlo. El contenido se lee solo al abrir el documento y se copia a
 borran junto con la candidatura, o si cancelas una candidatura nueva sin llegar a guardarla. Al
 sustituir o quitar uno, el cambio no se aplica hasta que guardas: si cancelas, la candidatura sigue
 teniendo su documento. Las bases de versiones anteriores, que guardaban ficheros en
-`%APPDATA%\GestorSolicitudes\adjuntos`, se migran solas en el primer arranque.
+`%APPDATA%\GestorSolicitudes\adjuntos`, se migran solas en el primer arranque si el fichero no supera
+los 2 MB; los mayores quedan pendientes, con un aviso y sin borrar el original.
 
 ## Detalles que quizá no se vean a simple vista
 
@@ -196,66 +197,98 @@ el `.csproj` quita los usings implícitos de WinForms y de `System.Drawing` con 
 
 ## Estructura
 
-Los ficheros `.cs` viven en la raíz del proyecto; **la capa la marca el namespace**, no la carpeta:
-`GestorSolicitudes.Models`, `.Data`, `.Helpers`, `.Converters` → `.ViewModels` → `.Views`. Las carpetas
-con contenido son `Views/` (las XAML), `Resources/` (el icono), `GestorSolicitudes.Tests/`, `02-DOCS/`
-(revisiones y decisiones de diseño) y `.opencode/skills/` (instrucciones para los agentes).
-Lo vigila ArchUnitNET: las capas solo dependen hacia abajo, así que un helper nuevo va en `.Helpers` y
-un `using` a `Views` dentro de un ViewModel tumba el CI.
+Las capas están en su carpeta y el namespace coincide con ella en producción: `Models/`, `Data/`,
+`Helpers/`, `Infrastructure/`, `Converters/` → `ViewModels/` → `Views/`. En la raíz solo quedan
+`App.xaml(.cs)`, `InternalsVisibleTo.cs` y el Núcleo (`CulturaApp.cs`, `Localizacion.cs`,
+`ManejadorErrores.cs`, `MigradorAdjuntos.cs`), que es el único que construye Vistas. Las carpetas con
+contenido son además `Resources/` (el icono), `GestorSolicitudes.Tests/` (con una carpeta por capa),
+`02-DOCS/` (revisiones y decisiones de diseño) y `.opencode/skills/` (instrucciones para los agentes).
+Lo vigila ArchUnitNET: las capas solo dependen hacia abajo, así que una utilidad pura nueva va en
+`Helpers/`, lo que toca disco, procesos, preferencias o registro va en `Infrastructure/`, y un `using`
+a `Views` dentro de un ViewModel tumba el CI.
 
 ```
-Solicitud.cs, Evento.cs, DatosOferta.cs, Adjunto.cs, Enumeraciones.cs → modelo, datos de oferta, enums con [Description] y el adjunto que pinta la vista
-DocumentosSolicitud.cs → CV y carta de cada candidatura en la base de datos (una fila por candidatura)
-EstadoSolicitudExtensiones.cs → estados cerrados y motivos de cierre permitidos por estado
-AppDbContext.cs → SQLite: EnsureCreated, DbSets y mapeo del modelo
-EsquemaDb.cs → ALTER TABLE de las columnas nuevas en bases creadas por versiones antiguas
-InstanciaUnica.cs → mutex de copia única y aviso a la ventana ya abierta
-RegistroErrores.cs → registro de errores no controlados en %APPDATA%\...\errores.log, recortado a 1 MB
-Traducciones.cs → diccionarios es/en/de y Texto (en Helpers, para que los helpers traduzcan)
+Models/Solicitud.cs, Models/Evento.cs, Models/DatosOferta.cs, Models/Enumeraciones.cs → modelo, datos de oferta y enums con [Description]
+Models/DocumentosSolicitud.cs → CV y carta de cada candidatura en la base de datos (una fila por candidatura)
+Models/EstadoSolicitudExtensiones.cs → estados cerrados y motivos de cierre permitidos por estado
+Models/EmbudoPeriodo.cs → periodo del embudo
+Data/AppDbContext.cs → SQLite: EnsureCreated, DbSets y mapeo del modelo
+Data/EsquemaDb.cs → ALTER TABLE de las columnas nuevas en bases creadas por versiones antiguas
 Localizacion.cs → fachada del idioma: idioma activo, textos y cambio de idioma
 CulturaApp.cs → cultura del hilo, lenguaje de WPF y recursos de texto al aplicar un idioma
-PreferenciaIdioma.cs → idioma guardado en %APPDATA%\...\idioma.txt (o el del sistema)
-PreferenciaCsv.cs → separador del CSV guardado en %APPDATA%\...\csv.txt
-EnumHelper.cs → enum → texto traducido (cae a [Description] si falta la clave)
-Convertidores.cs, ColoresEstado.cs → enum → texto, null → Visibility, estado → color, interés → estrellas
-
-AdjuntosHelper.cs → límite de 2 MB y carpeta de los adjuntos antiguos que usa la migración
-LectorAdjuntos.cs → lee un documento respetando el límite de 2 MB antes de reservar memoria
-DocumentoDemasiadoGrandeException.cs → error del documento que supera el límite
-TemporalesAdjuntos.cs → copia los documentos a %TEMP% para el visor y limpia la carpeta al arrancar y al cerrar
-DocumentoHelper.cs → extrae el texto de DOCX/ODT para el visor de adjuntos
-ColumnasHelper.cs → lee/escribe las columnas visibles en %APPDATA%\...\columnas.txt
-Paginador.cs → recorte puro de una lista a la página actual (rango y flechas)
-TextoHelper.cs → escapa los campos del CSV y normaliza el texto de la búsqueda (minúsculas sin tildes)
-CsvExportador.cs → exportación CSV pura (cabecera + filas)
-EmbudoHelper.cs, EmbudoPeriodo.cs → lógica del embudo (máximo, periodos, rangos, conteos)
-EstadisticasSolicitud.cs → cabecera de estadísticas (total, abiertas, tasa, media)
-Enlaces.cs → validación de los enlaces que se abren (solo http y https)
-
-ColumnaItem.cs, ColumnasViewModel.cs → columna ocultable y su preferencia guardada (namespace ViewModels)
-IDialogoService.cs → lo que el ViewModel le pide al usuario: avisos, confirmar, ficheros, enlaces
-SolicitudEdicionViewModel.cs → búfer de la solicitud abierta: copia al abrir, valida y vuelca con AplicarA
-EventoViewModel.cs → hito editable del búfer (fecha, tipo y descripción)
-MainViewModel.cs → filtros, CRUD, métricas, embudo, adjuntos, historial, duplicar, exportación y columnas
-                 (sin WPF: habla con IDialogoService)
-
-DialogoService.cs, DialogosNulos.cs → implementación WPF y versión silenciosa de IDialogoService
-App.xaml, App.xaml.cs → tema, estilos compartidos, arranque, cultura y preferencias
-MigradorAdjuntos.cs → pasa al arranque los adjuntos en disco de versiones anteriores a la base de datos
 ManejadorErrores.cs → registra la excepción y avisa al usuario con la ruta del registro
+MigradorAdjuntos.cs → pasa al arranque los adjuntos en disco de versiones anteriores a la base de datos
+InternalsVisibleTo.cs → metadato del ensamblado para los tests
+
+Infrastructure/InstanciaUnica.cs → mutex de copia única y aviso a la ventana ya abierta
+Infrastructure/RegistroErrores.cs → registro de errores no controlados en %APPDATA%\...\errores.log, recortado a 1 MB
+Infrastructure/PreferenciaIdioma.cs → idioma guardado en %APPDATA%\...\idioma.txt (o el del sistema)
+Infrastructure/PreferenciaCsv.cs → separador del CSV guardado en %APPDATA%\...\csv.txt
+Infrastructure/Reloj.cs → el «hoy» de toda la aplicación (envuelve TimeProvider)
+Infrastructure/AdjuntosHelper.cs → límite de 2 MB y carpeta de los adjuntos antiguos que usa la migración
+Infrastructure/LectorAdjuntos.cs → lee un documento respetando el límite de 2 MB antes de reservar memoria
+Infrastructure/DocumentoDemasiadoGrandeException.cs → error del documento que supera el límite
+Infrastructure/TemporalesAdjuntos.cs → copia los documentos a %TEMP% para el visor y limpia la carpeta al arrancar y al cerrar
+Infrastructure/DocumentoHelper.cs → extrae el texto de DOCX/ODT para el visor de adjuntos
+
+Helpers/Traducciones.cs → diccionarios es/en/de y Texto (en Helpers, para que los helpers traduzcan)
+Helpers/EnumHelper.cs → enum → texto traducido (cae a [Description] si falta la clave)
+Helpers/ColumnasHelper.cs → lee/escribe las columnas visibles en %APPDATA%\...\columnas.txt
+Helpers/Paginador.cs → recorte puro de una lista a la página actual (rango y flechas)
+Helpers/TextoHelper.cs → escapa los campos del CSV y normaliza el texto de la búsqueda (minúsculas sin tildes)
+Helpers/CsvExportador.cs → exportación CSV pura (cabecera + filas)
+Helpers/EmbudoHelper.cs → lógica del embudo (máximo, periodos, rangos, conteos)
+Helpers/EstadisticasSolicitud.cs → cabecera de estadísticas (total, abiertas, tasa, media)
+Helpers/Enlaces.cs → validación de los enlaces que se abren (solo http y https, sin credenciales embebidas)
+Converters/Convertidores.cs, Converters/ColoresEstado.cs → enum → texto, null → Visibility, estado → color, interés → estrellas
+
+ViewModels/Adjunto.cs → adjunto que pinta la vista (no es una entidad)
+ViewModels/ColumnaItem.cs, ViewModels/ColumnasViewModel.cs → columna ocultable y su preferencia guardada
+ViewModels/IDialogoService.cs → lo que el ViewModel le pide al usuario: avisos, confirmar, ficheros, enlaces
+ViewModels/SolicitudEdicionViewModel.cs → búfer de la solicitud abierta: copia al abrir, valida y vuelca con AplicarA
+ViewModels/EventoViewModel.cs → hito editable del búfer (fecha, tipo y descripción)
+ViewModels/MainViewModel.cs → filtros, CRUD, métricas, embudo, adjuntos, historial, duplicar, exportación y columnas
+                               (sin WPF: habla con IDialogoService)
+
+Views/DialogoService.cs, ViewModels/DialogosNulos.cs → implementación WPF y versión silenciosa de IDialogoService
+App.xaml, App.xaml.cs → tema, estilos compartidos, arranque, cultura y preferencias
 Views/MainWindow.xaml(.cs) → lista maestra + panel de detalle + gráfica + bandeja
 Views/CabeceraMetricas.xaml(.cs) → cabecera de métricas
-Views/PestanaOferta.xaml(.cs), PestanaSeguimiento.xaml(.cs), PestanaAdjuntos.xaml(.cs) → pestañas del detalle
+Views/PestanaOferta.xaml(.cs), Views/PestanaSeguimiento.xaml(.cs), Views/PestanaAdjuntos.xaml(.cs) → pestañas del detalle
 Views/FilaAdjunto.xaml(.cs) → fila de un adjunto (CV o carta): etiqueta, nombre y botones
 Views/VentanaRequisitos.xaml(.cs) → ventana de lectura de los requisitos
 Views/VentanaSeparadorCsv.xaml(.cs) → ventana modal para elegir el separador del CSV
 Views/VisorAdjuntoWindow.xaml(.cs) → visor de PDF/DOCX/ODT sin abrir el programa externo
 Resources/appicon.ico → icono de la ventana, del ejecutable y de la bandeja
-GestorSolicitudes.Tests/ → xUnit: modelo, helpers, localización, contexto SQLite, estilos de las
-                           ventanas y lógica del ViewModel
+GestorSolicitudes.Tests/ → xUnit: modelo, helpers, infraestructura, localización, contexto SQLite, estilos de las ventanas
+                           y lógica del ViewModel; carpetas Models/, Data/, Helpers/, Infrastructure/, ViewModels/,
+                           Views/, Core/, Architecture/ y Support/
 02-DOCS/ → revisiones y decisiones de diseño
 .opencode/skills/ → skills del repo: tests-obligatorios y sonarcloud-gate
 ```
+
+## Modelo de amenaza
+
+Aplicación local de un solo usuario: no hay servidor ni red. La frontera de confianza es la cuenta de
+Windows que la ejecuta.
+
+- **Dónde viven los datos.** La base (`solicitudes.db`, con los documentos en BLOB), el registro de
+  errores y las preferencias están en `%APPDATA%\GestorSolicitudes`, con las ACL que hereda el perfil;
+  no se endurecen. Ese directorio es *Roaming*: con un perfil móvil, el CV y la carta se replican al
+  servidor de perfiles y salen del equipo. Si eso importa, no uses perfil móvil; mover los datos a
+  `%LOCALAPPDATA%` queda fuera de alcance.
+- **El registro no es para compartir.** `errores.log` incluye rutas absolutas y, en los fallos de EF,
+  el SQL. Revisa lo que envías antes de pegarlo en un informe.
+- **Temporales.** Abrir un documento deja una copia sin cifrar en `%TEMP%\GestorSolicitudes\adjuntos`
+  mientras el visor la usa; se borra al cerrar y al arrancar. Una segunda copia de la app no borra la
+  carpeta de la primera.
+- **Lo que sí se mitiga.** Los documentos se limitan a 2 MB al adjuntar, al migrar y al abrir; la
+  migración solo lee y borra ficheros dentro de la carpeta `adjuntos`; el visor no vuelca tipos
+  desconocidos; el CSV neutraliza fórmulas; los enlaces solo se abren si son `http`/`https` sin
+  credenciales y al shell se le pasa la forma canónica.
+- **Fuera del modelo.** Un enlace o unión de directorio dentro de `adjuntos`: `EstaDentro` compara
+  rutas como texto. También quedan fuera un proceso del mismo usuario, las ACL explícitas y el
+  endurecimiento del CI.
 
 ## Decisiones que conviene conocer antes de tocarlo
 
@@ -267,7 +300,8 @@ multiventana, el patrón correcto pasa a ser un contexto por operación con `IDb
 
 **Los documentos viven en la base de datos.** `DocumentosSolicitud` guarda el CV y la carta como
 BLOB, en una fila por candidatura y sin navegación desde `Solicitud`; `Solicitud` solo conserva el
-nombre original, y `TieneCv`/`TieneCarta` salen de él. La fila se lee solo al abrir el documento y el
+nombre original. La interfaz muestra el nombre y activa el botón a partir de `AdjuntoCv` y
+`AdjuntoCarta` del editor, sin cargar los bytes. La fila se lee solo al abrir el documento y el
 contenido pendiente vive en el editor hasta que *Guardar* lo escribe. El límite de 2 MB mantiene la
 base y sus copias manejables; `MigradorAdjuntos` pasa al arranque los ficheros de versiones anteriores
 y el visor trabaja sobre una copia temporal que se borra al cerrar.
@@ -289,8 +323,7 @@ EF accede a sus propiedades por campo (`UsePropertyAccessMode(Field)`).
 parámetros es privado para EF. Los setters de sus propiedades son privados y los cambios pasan por
 métodos de negocio (`ActualizarOferta`, `ActualizarCondiciones`, `CambiarEstado`, entre otros), que
 aplican las validaciones y longitudes admitidas. `Solicitud.CrearCopia()` centraliza la duplicación de
-la parte reutilizable de una oferta. El plan completo y el estado de cada etapa están en
-[`02-DOCS/plan-refactor-edicion.md`](02-DOCS/plan-refactor-edicion.md).
+la parte reutilizable de una oferta. El historial de las refactorizaciones está en git; las decisiones de diseño, en `02-DOCS/decisiones/`.
 
 **Estados y reapertura.** Una candidatura cerrada solo vuelve a abrirse con `Solicitud.Reabrir`,
 nunca por el combo de estado. `CambiarEstado` rechaza el paso de cerrado a abierto, exige un motivo
@@ -329,6 +362,14 @@ dotnet ef database update
 ```
 
 y cambia `EnsureCreated()` por `db.Database.Migrate()` en `App.xaml.cs`.
+
+**Las fechas salen de un solo reloj.** Todo «hoy» de la aplicación sale de `Reloj`
+(`Infrastructure`), que envuelve `System.TimeProvider`; `Solicitud` recibe su proveedor en el
+constructor, los ViewModels un `Reloj` opcional y los helpers la fecha por parámetro. Las fechas se
+guardan con `DateTimeKind.Unspecified`, que es lo que esperan SQLite y el `DatePicker`. Solo
+`RegistroErrores` usa la hora local del sistema, porque la marca del log no es una fecha de negocio.
+Las decisiones y los límites están en
+[`02-DOCS/decisiones/reloj-y-fechas.md`](02-DOCS/decisiones/reloj-y-fechas.md).
 
 **Los diálogos pasan por `IDialogoService`.** El ViewModel no toca WPF: pide avisos,
 confirmaciones, elegir fichero y abrir enlaces a la interfaz (`IDialogoService`, en `ViewModels`),

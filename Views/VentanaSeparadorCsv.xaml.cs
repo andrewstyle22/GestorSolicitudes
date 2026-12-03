@@ -2,7 +2,7 @@ namespace GestorSolicitudes.Views;
 
 using System.Diagnostics.CodeAnalysis;
 using System.Windows;
-using GestorSolicitudes.Helpers;
+using GestorSolicitudes.Infrastructure;
 
 // Ventana modal para elegir el separador del CSV: tres opciones y la última elección marcada.
 [ExcludeFromCodeCoverage] // Code-behind de diálogo: la UI no es automatizable.

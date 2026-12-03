@@ -185,6 +185,8 @@ publish/
 # Note: Comment the next line if you want to checkin your web deploy settings,
 # but database connection strings (with potential passwords) will be unencrypted
 *.pubxml
+# Perfil versionado para generar el exe único; los demás los genera Visual Studio.
+!Properties/PublishProfiles/PublicacionExeUnico.pubxml
 *.publishproj
 
 # Microsoft Azure Web App publish settings. Comment the next line if you want to
@@ -362,3 +364,6 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 
+# Graphify (grafo de conocimiento generado)
+graphify-out/
+graphify.js
