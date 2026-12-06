@@ -5,8 +5,8 @@ a quién, cuándo, qué te contestaron y cuándo toca volver a insistir.
 
 ## Stack
 
-- **.NET 8** + **WPF** (MVVM)
-- **Entity Framework Core 8** sobre **SQLite** (fichero local, sin servidor)
+- **.NET 10** + **WPF** (MVVM)
+- **Entity Framework Core 10** sobre **SQLite** (fichero local, sin servidor)
 - **CommunityToolkit.Mvvm** para `ObservableObject` y `RelayCommand` por generadores de código
 - **Hardcodet.NotifyIcon.Wpf** para el icono y los avisos de la bandeja del sistema
 - Barras WPF nativas para la gráfica de embudo (mensual, semanal o diaria; sin dependencia de gráficos)

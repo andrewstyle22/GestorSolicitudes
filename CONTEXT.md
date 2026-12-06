@@ -3,9 +3,10 @@
 Sin plan en curso. Los planes completados (Ponytail, seguridad, reorganización en carpetas, Helpers y reloj), las revisiones de clean code y las auditorías se retiraron; su historial está en git y las decisiones de diseño, en `02-DOCS/decisiones/`.
 
 ## Siguiente paso concreto
-Sin pasos pendientes. Lo que queda está en «Puntos de control pendientes» y «Fuera del plan».
+Copia de seguridad de la base: un botón que copie `solicitudes.db` con `SqliteConnection.BackupDatabase` al destino que elija el usuario.
 
 ## Decisiones vigentes
+- Runtime: .NET 10 LTS (TFM `net10.0-windows10.0.19041`) y EF Core 10, porque .NET 8 salió de soporte el 10-nov-2026 y el SDK ya era 10.
 - Ningún modelo expone setters públicos ni la UI bindea la entidad: la edición va por el búfer del editor y EF escribe por campo, para proteger las reglas de negocio.
 - `AplicarEventos` empareja por `Original`, no por posición ni `Id`, para conservar los hitos al reordenar.
 - Cerrado → abierto solo por `Reabrir`; «Oferta aceptada» puede corregirse a otro cierre, pero «Oferta rechazada por mí» no pasa a «Oferta aceptada»; el motivo es obligatorio en los tres cierres negativos, para impedir transiciones inválidas.

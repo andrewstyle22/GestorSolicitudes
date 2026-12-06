@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Aplicación WPF en .NET 8 (C#) escrita íntegramente en español: comentarios, mensajes de commit, textos de UI. No escribas en inglés salvo que se pida. Stack: MVVM con EF Core + SQLite y xUnit, nada más — no hay ASP.NET, ni TypeScript, ni Node.js; no los propongas.
+Aplicación WPF en .NET 10 (C#) escrita íntegramente en español: comentarios, mensajes de commit, textos de UI. No escribas en inglés salvo que se pida. Stack: MVVM con EF Core + SQLite y xUnit, nada más — no hay ASP.NET, ni TypeScript, ni Node.js; no los propongas.
 
 Referencia completa: `README.md` (features, decisiones de diseño, lecciones aprendidas). Léelo antes de tocar código; este fichero solo resume lo que no se adivina.
 
@@ -8,7 +8,7 @@ Referencia completa: `README.md` (features, decisiones de diseño, lecciones apr
 
 - Compilar + tests: `dotnet test`
 - Formato (lo exige el CI): `dotnet format GestorSolicitudes.slnx --verify-no-changes` — deja el código ya formateado con `dotnet format`
-- Ejecutar: `dotnet run` (solo Windows; TFM `net8.0-windows10.0.19041`)
+- Ejecutar: `dotnet run` (solo Windows; TFM `net10.0-windows10.0.19041`)
 - La solución usa el formato nuevo `.slnx`, no `.sln`
 
 ## Arquitectura (obligatoria: la vigila ArchUnitNET)
