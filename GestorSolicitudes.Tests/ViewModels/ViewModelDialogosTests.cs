@@ -1080,7 +1080,7 @@ public class ViewModelDialogosTests
 
         vm.ExportarCsvCommand.Execute(null);
 
-        Assert.Empty(dialogo.DestinosCsvPedidos);
+        Assert.Empty(dialogo.DestinosPedidos);
         Assert.Empty(dialogo.Informes);
         Assert.False(File.Exists(rutaPreferencia));
     }

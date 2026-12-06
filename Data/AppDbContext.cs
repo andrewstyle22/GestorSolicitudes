@@ -40,6 +40,9 @@ public class AppDbContext : DbContext
         this.rutaBaseDatos = rutaBaseDatos;
     }
 
+    /// <summary>Ruta del fichero de este contexto; la de los tests es temporal.</summary>
+    internal string Ruta => this.rutaBaseDatos;
+
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
         var carpeta = Path.GetDirectoryName(this.rutaBaseDatos);

@@ -24,7 +24,7 @@ internal sealed class DialogoFalso : IDialogoService
 
     public List<char> SeparadoresCsvPedidos { get; } = [];
 
-    public List<string> DestinosCsvPedidos { get; } = [];
+    public List<string> DestinosPedidos { get; } = [];
 
     public bool RespuestaConfirmar { get; set; }
 
@@ -62,7 +62,7 @@ internal sealed class DialogoFalso : IDialogoService
 
     public string? ElegirDestino(string titulo, string filtro, string nombrePropuesto)
     {
-        this.DestinosCsvPedidos.Add(nombrePropuesto);
+        this.DestinosPedidos.Add(nombrePropuesto);
         return this.DestinoElegido;
     }
 

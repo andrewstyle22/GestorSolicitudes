@@ -161,6 +161,9 @@ los 2 MB; los mayores quedan pendientes, con un aviso y sin borrar el original.
   retorno de carro llevan un apóstrofo delante para que la hoja de cálculo no los trate como
   fórmulas. No incluye todos los campos: faltan `Requisitos`, `Origen`, `ContactoTelefono` y los
   nombres de los documentos.
+- **Copia de seguridad** (botón de la cabecera): guarda la base entera —candidaturas, historial y
+  documentos— en el fichero `.db` que elijas. Antes pregunta qué hacer con los cambios sin guardar,
+  para que la copia incluya lo último, y usa el respaldo de SQLite, así que no hay que cerrar la app.
 - La fila de filtros lleva el **buscador** a la izquierda, con el texto *Buscar...* mientras está
   vacío, y el grupo *Columnas*, *Estados* y las dos casillas pegado al borde derecho. El botón
   *Columnas* abre una lista con casillas para mostrar u ocultar *Días*, *1ª respuesta*, *Entrevista*,
@@ -214,6 +217,7 @@ Models/EstadoSolicitudExtensiones.cs → estados cerrados y motivos de cierre pe
 Models/EmbudoPeriodo.cs → periodo del embudo
 Data/AppDbContext.cs → SQLite: EnsureCreated, DbSets y mapeo del modelo
 Data/EsquemaDb.cs → ALTER TABLE de las columnas nuevas en bases creadas por versiones antiguas
+Data/CopiaSeguridadDb.cs → copia de la base con el respaldo de SQLite para el botón de la cabecera
 Localizacion.cs → fachada del idioma: idioma activo, textos y cambio de idioma
 CulturaApp.cs → cultura del hilo, lenguaje de WPF y recursos de texto al aplicar un idioma
 ManejadorErrores.cs → registra la excepción y avisa al usuario con la ruta del registro

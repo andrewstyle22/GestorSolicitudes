@@ -1409,6 +1409,45 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
+    /// Copia la base entera (candidaturas y documentos) al fichero que elija el usuario. Primero
+    /// resuelve lo editado: una copia hecha antes de guardar no llevaría los últimos cambios.
+    /// </summary>
+    [RelayCommand]
+    private void CopiaSeguridad()
+    {
+        if (!this.ResolverCambiosPendientes())
+        {
+            return;
+        }
+
+        string? destino = this.dialogo.ElegirDestino(
+            Localizacion.Texto("Titulo.CopiaSeguridad"),
+            "SQLite (*.db)|*.db",
+            $"solicitudes-{this.reloj.Hoy:yyyy-MM-dd}.db");
+
+        if (destino is null)
+        {
+            return;
+        }
+
+        try
+        {
+            CopiaSeguridadDb.Copiar(this.db.Ruta, destino);
+        }
+        catch (Exception ex)
+        {
+            this.dialogo.Error(
+                string.Format(Localizacion.Texto("Mensaje.NoSePudoCopiarBase"), ex.Message),
+                Localizacion.Texto(Traducciones.ClaveError));
+            return;
+        }
+
+        this.dialogo.Informar(
+            string.Format(Localizacion.Texto("Mensaje.CopiaSeguridadGuardada"), destino),
+            Localizacion.Texto("Titulo.CopiaSeguridad"));
+    }
+
+    /// <summary>
     /// Escribe el CSV. Devuelve <c>false</c> y el fallo en <paramref name="error"/> si no se pudo
     /// escribir, para que el comando avise sin lanzar.
     /// </summary>
