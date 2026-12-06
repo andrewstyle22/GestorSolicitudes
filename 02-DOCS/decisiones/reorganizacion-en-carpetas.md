@@ -105,7 +105,6 @@ GestorSolicitudes/
 │  ├─ Adjunto.cs
 │  ├─ ColumnaItem.cs
 │  ├─ ColumnasViewModel.cs
-│  ├─ DialogosNulos.cs
 │  ├─ EventoViewModel.cs
 │  ├─ IDialogoService.cs
 │  ├─ MainViewModel.cs
@@ -163,7 +162,6 @@ GestorSolicitudes/
 │  │  └─ TextoYCsvTests.cs
 │  ├─ ViewModels/
 │  │  ├─ ColumnasTests.cs
-│  │  ├─ DialogosNulosTests.cs
 │  │  ├─ EstadisticasConsultaTests.cs
 │  │  ├─ EventoViewModelTests.cs
 │  │  ├─ SolicitudEdicionTests.cs
@@ -222,14 +220,15 @@ GestorSolicitudes/
 | `Data/` | `AppDbContext`, `EsquemaDb` | SQLite y esquema. |
 | `Helpers/` | `AdjuntosHelper`, `ColumnasHelper`, `CsvExportador`, `DocumentoDemasiadoGrandeException`, `DocumentoHelper`, `EmbudoHelper`, `Enlaces`, `EnumHelper`, `EstadisticasSolicitud`, `InstanciaUnica`, `LectorAdjuntos`, `Paginador`, `PreferenciaCsv`, `PreferenciaIdioma`, `RegistroErrores`, `TemporalesAdjuntos`, `TextoHelper`, `Traducciones` | Utilidades puras o de infraestructura sin diálogos ni Vistas. |
 | `Converters/` | `ColoresEstado`, `Convertidores` | Conversores WPF. |
-| `ViewModels/` | `Adjunto`, `ColumnaItem`, `ColumnasViewModel`, `DialogosNulos`, `EventoViewModel`, `IDialogoService`, `MainViewModel`, `SolicitudEdicionViewModel` | Estado de la UI y contrato de diálogos. |
+| `ViewModels/` | `Adjunto`, `ColumnaItem`, `ColumnasViewModel`, `EventoViewModel`, `IDialogoService`, `MainViewModel`, `SolicitudEdicionViewModel` | Estado de la UI y contrato de diálogos. |
 | `Views/` | Los XAML y sus code-behind, más `DialogoService` | La implementación WPF de `IDialogoService`. |
 
 Decisiones que no cambian con la mudanza:
 
 - `Adjunto` se queda en `ViewModels`: es una proyección para la fila de la vista, no una
   entidad de base de datos.
-- `IDialogoService` y `DialogosNulos` se quedan en `ViewModels`; `DialogoService` en `Views`.
+- `IDialogoService` se queda en `ViewModels`; `DialogoService` en `Views`; `DialogosNulos` es
+  solo de los tests.
 - `Traducciones` se queda en `Helpers` para que los helpers puedan traducir; `Localizacion` y
   `CulturaApp` siguen en el Núcleo.
 - `EsquemaDb` va a `Data`; `InstanciaUnica` y `RegistroErrores` a `Helpers`.

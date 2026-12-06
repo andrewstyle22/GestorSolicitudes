@@ -2,9 +2,6 @@
 
 Sin plan en curso. Los planes completados (Ponytail, seguridad, reorganización en carpetas, Helpers y reloj), las revisiones de clean code y las auditorías se retiraron; su historial está en git y las decisiones de diseño, en `02-DOCS/decisiones/`.
 
-## Siguiente paso concreto
-`IDialogoService` obligatorio (punto 4): pendiente de decidir con el usuario.
-
 ## Decisiones vigentes
 - Ordenación: el `DataGrid` marca la flecha, pero ordena el ViewModel sobre la lista filtrada entera y repagina; ordenar en el control solo habría reordenado la página visible.
 - Copia de seguridad: `CopiaSeguridadDb` usa `BackupDatabase` en vez de copiar el fichero, y el comando resuelve antes los cambios sin guardar, para que la copia incluya lo último.
@@ -25,6 +22,7 @@ Sin plan en curso. Los planes completados (Ponytail, seguridad, reorganización 
 - La migración reutiliza `LectorAdjuntos.Leer`, para compartir tope de tamaño y `FileShare.Read`.
 - `InstanciaUnica` se crea antes de abrir la base: la segunda copia avisa y se cierra, para mantener una sola sesión.
 - Ninguna fecha anterior a `FechaSolicitud`; `AplicarFechas` va después de `AplicarRespuesta` y `AplicarEstado`, para no pisar la primera respuesta.
+- `IDialogoService` es obligatorio en `MainViewModel`; `DialogosNulos` es solo de los tests y `MainViewModelDePrueba.Crear` lo pone por defecto, para que producción no pueda quedarse sin avisos.
 - `Paginar` repone la selección con `SeleccionarSinAviso`, para que la fila resaltada no contradiga la selección.
 - La reapertura exige nota (300 caracteres, solo en el hito), no admite «Sin respuesta» como destino y respeta el seguimiento editado; `FechaReapertura` alimenta `DiasProceso`, insignia y borde, para no confundir reapertura con un estado.
 - Respuesta de la empresa: cuentan los abiertos salvo Enviada y Sin respuesta, más Descartado y las dos ofertas; «Retirada por mí» no, porque la decide el usuario.
@@ -66,7 +64,6 @@ Sin plan en curso. Los planes completados (Ponytail, seguridad, reorganización 
 - Seguimiento `FechaReapertura + 7` puede caer en el pasado.
 - Hitos como valores únicos traducidos al mostrar.
 - La preferencia del separador CSV se guarda aunque se cancele.
-- `DialogosNulos` es el valor por defecto del constructor de `MainViewModel` y escribe un `Debug.WriteLine`; lo correcto es hacer el servicio obligatorio y mover `DialogosNulos` a los tests (hay unos 149 `new MainViewModel(` en los tests: usar un helper).
 - `Paginador.PuedeIrAInicio` y `PuedeRetroceder` son la misma expresión: derivar una de la otra.
 - `MainViewModel` tiene más de 1400 líneas. Una clase `partial` no lo resuelve; candidatos a extraer: `EmbudoViewModel`, paginación, flujo de guardado y reapertura, exportación CSV y documentos.
 - Los tests existentes usan `DateTime.Today` unas 100 veces y las candidaturas cargadas de la base calculan con el reloj del sistema, no con el inyectado; solo afecta a los tests que usan `RelojFijo`.

@@ -1,7 +1,6 @@
 namespace GestorSolicitudes.Tests;
 
 using System.IO;
-using GestorSolicitudes.ViewModels;
 
 public class ViewModelCsvTests
 {
@@ -12,7 +11,7 @@ public class ViewModelCsvTests
         using var db = TestDb.NuevoContexto();
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir());
         db.SaveChanges();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         string ruta = Path.Combine(TestDb.NuevaCarpeta(), "salida.csv");
 
         bool escrito = vm.TryEscribirCsv(ruta, out Exception? error);
@@ -28,7 +27,7 @@ public class ViewModelCsvTests
     public void EscribirCsv_EnRutaInvalidaDevuelveElFalloEnVezDeLanzarlo()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         string ruta = Path.Combine(TestDb.NuevaCarpeta(), "no", "existe", "salida.csv");
 
         Assert.False(vm.TryEscribirCsv(ruta, out Exception? error));
@@ -44,7 +43,7 @@ public class ViewModelCsvTests
         db.SaveChanges();
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Nueva").ConPuesto("Dev").ConFechaSolicitud(fecha).Construir());
         db.SaveChanges();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         string[] filas = vm.ConstruirCsv().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
 
@@ -62,7 +61,7 @@ public class ViewModelCsvTests
             DestinoElegido = Path.Combine(TestDb.NuevaCarpeta(), "salida.csv"),
             SeparadorCsvElegido = ';',
         };
-        using var vm = new MainViewModel(
+        using var vm = MainViewModelDePrueba.Crear(
             db,
             dialogo: dialogo,
             rutaPreferenciaCsv: Path.Combine(TestDb.NuevaCarpeta(), "csv.txt"));

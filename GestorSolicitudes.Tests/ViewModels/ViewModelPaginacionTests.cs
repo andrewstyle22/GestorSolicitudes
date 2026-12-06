@@ -24,7 +24,7 @@ public class ViewModelPaginacionTests
         }
 
         db.SaveChanges();
-        return (db, new MainViewModel(db));
+        return (db, MainViewModelDePrueba.Crear(db));
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public class ViewModelPaginacionTests
     public void Paginacion_SinResultsMuestraCeroDeCeroYNoDejaSaltarDePagina()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         Assert.Empty(vm.Solicitudes);
         Assert.Equal(0, vm.Pagina.TotalPaginas);

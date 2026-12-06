@@ -254,7 +254,7 @@ ViewModels/EventoViewModel.cs → hito editable del búfer (fecha, tipo y descri
 ViewModels/MainViewModel.cs → filtros, CRUD, métricas, embudo, adjuntos, historial, duplicar, exportación y columnas
                                (sin WPF: habla con IDialogoService)
 
-Views/DialogoService.cs, ViewModels/DialogosNulos.cs → implementación WPF y versión silenciosa de IDialogoService
+Views/DialogoService.cs → implementación WPF de IDialogoService (la silenciosa vive en los tests, como valor por defecto de MainViewModelDePrueba)
 App.xaml, App.xaml.cs → tema, estilos compartidos, arranque, cultura y preferencias
 Views/MainWindow.xaml(.cs) → lista maestra + panel de detalle + gráfica + bandeja
 Views/CabeceraMetricas.xaml(.cs) → cabecera de métricas

@@ -13,7 +13,7 @@ public class ViewModelCopiaSeguridadTests
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir());
         db.SaveChanges();
         var dialogo = new DialogoFalso();
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         string destino = Path.Combine(TestDb.NuevaCarpeta(), "copia.db");
         dialogo.DestinoElegido = destino;
 
@@ -31,7 +31,7 @@ public class ViewModelCopiaSeguridadTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso { DestinoElegido = null };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
 
         vm.CopiaSeguridadCommand.Execute(null);
 
@@ -44,7 +44,7 @@ public class ViewModelCopiaSeguridadTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso { DestinoElegido = TestDb.NuevaCarpeta() };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
 
         vm.CopiaSeguridadCommand.Execute(null);
 
@@ -57,7 +57,7 @@ public class ViewModelCopiaSeguridadTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso { RespuestaPreguntarGuardar = ResultadoGuardar.Cancelar };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
         vm.RellenarObligatorios("ACME", "Dev");
         string destino = Path.Combine(TestDb.NuevaCarpeta(), "copia.db");

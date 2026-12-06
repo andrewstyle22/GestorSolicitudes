@@ -105,7 +105,7 @@ public class ColumnasTests
     public void Columnas_SinPreferenciaSonLasSeisVisibles()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db, RutaTemporal());
+        using var vm = MainViewModelDePrueba.Crear(db, RutaTemporal());
 
         Assert.Equal(
             ["Dias", "PrimeraRespuesta", "Entrevista", "Seguimiento", "Interes", "Portal"],
@@ -120,7 +120,7 @@ public class ColumnasTests
         ColumnasHelper.GuardarEn(ruta, ["Dias", "Portal"]);
 
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db, ruta);
+        using var vm = MainViewModelDePrueba.Crear(db, ruta);
 
         Assert.Equal(
             [true, false, false, false, false, true],
@@ -131,7 +131,7 @@ public class ColumnasTests
     public void Columnas_CadaClaveTieneSuTextoEnElDiccionario()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db, RutaTemporal());
+        using var vm = MainViewModelDePrueba.Crear(db, RutaTemporal());
 
         // La clave guardada es a la vez el x:Name de la columna y el sufijo de Columna.*:
         // si una se queda atrás, el botón mostraría la clave en crudo.
@@ -143,7 +143,7 @@ public class ColumnasTests
     {
         string ruta = RutaTemporal();
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db, ruta);
+        using var vm = MainViewModelDePrueba.Crear(db, ruta);
         int avisos = 0;
         vm.ColumnasVm.ColumnaVisibilidadCambiada += () => avisos++;
 
@@ -161,7 +161,7 @@ public class ColumnasTests
     public void PanelColumnasAbierto_EmpiezaCerradoYAbreAlPedirlo()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db, RutaTemporal());
+        using var vm = MainViewModelDePrueba.Crear(db, RutaTemporal());
 
         Assert.False(vm.ColumnasVm.PanelColumnasAbierto);
 

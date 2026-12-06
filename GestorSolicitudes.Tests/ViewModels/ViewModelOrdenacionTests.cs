@@ -2,7 +2,6 @@ namespace GestorSolicitudes.Tests;
 
 using GestorSolicitudes.Data;
 using GestorSolicitudes.Models;
-using GestorSolicitudes.ViewModels;
 
 public class ViewModelOrdenacionTests
 {
@@ -11,7 +10,8 @@ public class ViewModelOrdenacionTests
     {
         using var db = TestDb.NuevoContexto();
         Anadir(db, "Zeta", "Alfa", "Mega", "Beta");
-        using var vm = new MainViewModel(db) { TamanoPagina = 2 };
+        using var vm = MainViewModelDePrueba.Crear(db);
+        vm.TamanoPagina = 2;
 
         vm.Ordenar(nameof(Solicitud.Empresa), descendente: false);
 
@@ -23,7 +23,8 @@ public class ViewModelOrdenacionTests
     {
         using var db = TestDb.NuevoContexto();
         Anadir(db, "Alfa", "Beta", "Mega", "Zeta");
-        using var vm = new MainViewModel(db) { TamanoPagina = 2 };
+        using var vm = MainViewModelDePrueba.Crear(db);
+        vm.TamanoPagina = 2;
 
         vm.Ordenar(nameof(Solicitud.Empresa), descendente: true);
 
@@ -35,7 +36,8 @@ public class ViewModelOrdenacionTests
     {
         using var db = TestDb.NuevoContexto();
         Anadir(db, "Zeta", "Alfa", "Mega", "Beta");
-        using var vm = new MainViewModel(db) { TamanoPagina = 2 };
+        using var vm = MainViewModelDePrueba.Crear(db);
+        vm.TamanoPagina = 2;
         vm.Ordenar(nameof(Solicitud.Empresa), descendente: false);
 
         vm.IrAdelanteCommand.Execute(null);

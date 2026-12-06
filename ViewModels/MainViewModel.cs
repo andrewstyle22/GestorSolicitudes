@@ -28,12 +28,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     // Constructor con base de datos, preferencias y servicios propios: los tests usan una base
     // temporal, no tocan la preferencia real de %APPDATA% y observan los avisos con un falso.
-    // Sin servicio, los diálogos se ignoran (DialogosNulos). Sin cambiarIdioma, cambiar la
-    // propiedad no toca la cultura global: en producción se pasa Localizacion.Cambiar.
+    // Sin cambiarIdioma, cambiar la propiedad no toca la cultura global: en producción se pasa
+    // Localizacion.Cambiar.
     internal MainViewModel(
         AppDbContext db,
+        IDialogoService dialogo,
         string? rutaColumnas = null,
-        IDialogoService? dialogo = null,
         Action<Idioma>? cambiarIdioma = null,
         string? rutaPreferenciaCsv = null,
         string? carpetaTemporales = null,
@@ -42,7 +42,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         this.db = db;
         this.reloj = reloj ?? new Reloj();
         this.ColumnasVm = new ColumnasViewModel(rutaColumnas);
-        this.dialogo = dialogo ?? new DialogosNulos();
+        this.dialogo = dialogo;
         this.cambiarIdioma = cambiarIdioma ?? (_ => { });
         this.rutaPreferenciaCsv = rutaPreferenciaCsv ?? PreferenciaCsv.Ruta;
         this.carpetaTemporales = carpetaTemporales ?? TemporalesAdjuntos.Carpeta;

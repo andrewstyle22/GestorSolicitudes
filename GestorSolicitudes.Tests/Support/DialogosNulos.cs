@@ -1,15 +1,13 @@
-namespace GestorSolicitudes.ViewModels;
+namespace GestorSolicitudes.Tests;
+
+using GestorSolicitudes.ViewModels;
 
 /// <summary>
-/// Implementación que no muestra nada. Es el valor por defecto del constructor de MainViewModel:
-/// los tests que no comprueban diálogos no tienen que montar un falso, y si algún día se
-/// construyera sin servicio, la app calla en vez de reventar.
+/// Diálogos que no muestran nada y devuelven la respuesta neutra: el valor por defecto de
+/// <see cref="MainViewModelDePrueba.Crear"/>, para los tests que no comprueban avisos.
 /// </summary>
 internal sealed class DialogosNulos : IDialogoService
 {
-    public DialogosNulos() =>
-        System.Diagnostics.Debug.WriteLine("MainViewModel sin IDialogoService: los avisos no se mostrarán.");
-
     public bool Confirmar(string mensaje, string titulo) => false;
 
     public ResultadoGuardar PreguntarGuardar(string mensaje, string titulo) => ResultadoGuardar.Cancelar;
