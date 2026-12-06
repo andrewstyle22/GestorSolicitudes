@@ -1029,6 +1029,35 @@ public class ViewModelDialogosTests
     }
 
     [Fact]
+    public void Eliminar_SinFilaAbierta_NoPideConfirmacionNiBorra()
+    {
+        using var db = TestDb.NuevoContexto();
+        var dialogo = new DialogoFalso { RespuestaConfirmar = true };
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
+
+        vm.EliminarCommand.Execute(null);
+
+        Assert.Empty(dialogo.Confirmaciones);
+        Assert.Empty(db.Solicitudes);
+    }
+
+    [Fact]
+    public void Eliminar_ConBorradorSinGuardar_NoPideConfirmacionNiBorra()
+    {
+        using var db = TestDb.NuevoContexto();
+        var dialogo = new DialogoFalso { RespuestaConfirmar = true };
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
+        vm.NuevaCommand.Execute(null);
+        vm.RellenarObligatorios("ACME", "Dev");
+
+        vm.EliminarCommand.Execute(null);
+
+        Assert.Empty(dialogo.Confirmaciones);
+        Assert.Empty(db.Solicitudes);
+        Assert.NotNull(vm.Editor);
+    }
+
+    [Fact]
     public void ExportarCsv_ConDestinoEscribeEInforma()
     {
         using var db = TestDb.NuevoContexto();
@@ -1142,6 +1171,19 @@ public class ViewModelDialogosTests
         vm.AbrirEnlaceCommand.Execute(null);
 
         Assert.Empty(dialogo.EnlacesAbiertos);
+    }
+
+    [Fact]
+    public void AbrirEnlace_SinEditor_NoLlamaAlNavegador()
+    {
+        using var db = TestDb.NuevoContexto();
+        var dialogo = new DialogoFalso();
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
+
+        vm.AbrirEnlaceCommand.Execute(null);
+
+        Assert.Empty(dialogo.EnlacesAbiertos);
+        Assert.Empty(dialogo.Avisos);
     }
 
     [Fact]

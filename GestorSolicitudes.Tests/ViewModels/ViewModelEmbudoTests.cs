@@ -265,4 +265,84 @@ public class ViewModelEmbudoTests
         Assert.Equal(suelo, EmbudoHelper.CalcularPeriodos(GranularidadEmbudo.Semana, vm.DesplazamientoPeriodo, DateTime.Today)[^1]);
         Assert.False(vm.PuedeRetrocederPeriodo);
     }
+
+    [Fact]
+    public void ConfigurarGrafica_DosVeces_OcultaElEmbudoSinRecalcularlo()
+    {
+        using var db = TestDb.NuevoContexto();
+        using var vm = MainViewModelDePrueba.Crear(db);
+        vm.ConfigurarGraficaCommand.Execute(null);
+
+        vm.ConfigurarGraficaCommand.Execute(null);
+
+        Assert.False(vm.VerGrafica);
+    }
+
+    [Fact]
+    public void CuandoCambiaIdioma_ConGraficaVisible_RefrescaElEmbudo()
+    {
+        using var db = TestDb.NuevoContexto();
+        using var vm = MainViewModelDePrueba.Crear(db);
+        vm.VerGrafica = true;
+
+        vm.CuandoCambiaIdioma(null, Idioma.Castellano);
+
+        Assert.Equal(12, vm.PeriodosEmbudo.Count);
+    }
+
+    [Fact]
+    public void CuandoCambiaIdioma_ConFiltroDeEstado_ConservaElFiltro()
+    {
+        using var db = TestDb.NuevoContexto();
+        using var vm = MainViewModelDePrueba.Crear(db);
+        db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Enviada").ConPuesto("A").ConEstado(EstadoSolicitud.Enviada).Construir());
+        db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Rechazada").ConPuesto("B").ConEstado(EstadoSolicitud.Rechazada).Construir());
+        db.SaveChanges();
+        vm.Recargar();
+        vm.EstadoFiltroItem = vm.EstadosFiltro.First(i => Equals(i.Valor, EstadoSolicitud.Enviada));
+
+        vm.CuandoCambiaIdioma(null, Idioma.Castellano);
+
+        Assert.Equal(EstadoSolicitud.Enviada, vm.EstadoFiltroItem!.Valor);
+        Assert.Equal("Enviada", Assert.Single(vm.Solicitudes).Empresa);
+    }
+
+    [Fact]
+    public void CuandoCambiaIdioma_ConElFiltroEnNull_ReponeTodosLosEstados()
+    {
+        using var db = TestDb.NuevoContexto();
+        using var vm = MainViewModelDePrueba.Crear(db);
+        vm.EstadoFiltroItem = null;
+
+        vm.CuandoCambiaIdioma(null, Idioma.Castellano);
+
+        Assert.NotNull(vm.EstadoFiltroItem);
+        Assert.Null(vm.EstadoFiltroItem.Valor);
+    }
+
+    [Fact]
+    public void CuandoCambiaIdioma_ConUnFiltroQueYaNoExiste_ReponeTodosLosEstados()
+    {
+        using var db = TestDb.NuevoContexto();
+        using var vm = MainViewModelDePrueba.Crear(db);
+        vm.EstadoFiltroItem = new EnumItem((EstadoSolicitud)999, "Fantasma");
+
+        vm.CuandoCambiaIdioma(null, Idioma.Castellano);
+
+        Assert.Null(vm.EstadoFiltroItem!.Valor);
+    }
+
+    [Fact]
+    public void RefrescarItemGranularidad_SinElItemEnLaLista_CaeAlPrimero()
+    {
+        using var db = TestDb.NuevoContexto();
+        using var vm = MainViewModelDePrueba.Crear(db);
+        vm.GranularidadesEmbudo = [vm.GranularidadesEmbudo[0]];
+        vm.GranularidadGrafica = GranularidadEmbudo.Dia;
+
+        vm.RefrescarItemGranularidad();
+
+        Assert.Same(vm.GranularidadesEmbudo[0], vm.GranularidadEmbudoItem);
+        Assert.Equal(GranularidadEmbudo.Mes, vm.GranularidadGrafica);
+    }
 }

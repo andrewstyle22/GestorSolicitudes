@@ -336,6 +336,26 @@ public class ViewModelTests
     }
 
     [Fact]
+    public void SeleccionarLaMismaFilaOtraVez_NoPreguntaPorCambios()
+    {
+        using var db = TestDb.NuevoContexto();
+        var dialogo = new DialogoFalso();
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
+        var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
+        db.Solicitudes.Add(solicitud);
+        db.SaveChanges();
+        vm.Recargar();
+        vm.SolicitudSeleccionada = solicitud;
+
+        // El DataGrid manda null al recargar; al volver a pedir la misma fila ya abierta no hay aviso.
+        vm.SolicitudSeleccionada = null;
+        vm.SolicitudSeleccionada = solicitud;
+
+        Assert.Empty(dialogo.PreguntasGuardar);
+        Assert.NotNull(vm.Editor);
+    }
+
+    [Fact]
     public void FiltroSoloAbiertas_ExcluyeLasCerradas()
     {
         using var db = TestDb.NuevoContexto();
@@ -947,6 +967,41 @@ public class ViewModelTests
 
         Solicitud sola = Assert.Single(vm.Solicitudes);
         Assert.Equal("Enviada", sola.Empresa);
+    }
+
+    [Fact]
+    public void Guardar_SinEditor_AvisaQueFaltanDatos()
+    {
+        using var db = TestDb.NuevoContexto();
+        var dialogo = new DialogoFalso();
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
+        var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
+        db.Solicitudes.Add(solicitud);
+        db.SaveChanges();
+        vm.Recargar();
+        vm.SolicitudSeleccionada = solicitud;
+        vm.Editor = null;
+
+        vm.GuardarCommand.Execute(null);
+
+        Assert.Single(dialogo.Avisos);
+    }
+
+    [Fact]
+    public void EstadoFiltro_EnNull_MuestraTodosLosEstados()
+    {
+        using var db = TestDb.NuevoContexto();
+        using var vm = MainViewModelDePrueba.Crear(db);
+        db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Enviada").ConPuesto("A").ConEstado(EstadoSolicitud.Enviada).Construir());
+        db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Rechazada").ConPuesto("B").ConEstado(EstadoSolicitud.Rechazada).Construir());
+        db.SaveChanges();
+        vm.Recargar();
+        vm.EstadoFiltroItem = vm.EstadosFiltro.First(i => Equals(i.Valor, EstadoSolicitud.Enviada));
+        Assert.Single(vm.Solicitudes);
+
+        vm.EstadoFiltroItem = null;
+
+        Assert.Equal(2, vm.Solicitudes.Count);
     }
 
     // Mismo formato que la cabecera, con la cultura del idioma activo: los tests comparan el

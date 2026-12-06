@@ -1001,32 +1001,31 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return false;
         }
 
-        if (!this.AplicarCambiosDelEditor(solicitud))
+        // Validar ya ha comprobado que hay un editor válido.
+        SolicitudEdicionViewModel edicionAbierta = this.Editor!;
+        if (!this.AplicarCambiosDelEditor(solicitud, edicionAbierta))
         {
             return false;
         }
 
         bool esNueva = this.PrepararNueva(solicitud);
 
-        if (!this.Persistir(esNueva ? solicitud : null, esNueva ? this.Editor : null))
+        if (!this.Persistir(esNueva ? solicitud : null, esNueva ? edicionAbierta : null))
         {
             // La entidad ya tiene los efectos de CambiarEstado y Reabrir: recargar el búfer
             // evita que el reintento los repita o los pise con los valores antiguos.
-            if (this.Editor is SolicitudEdicionViewModel recargado)
-            {
-                // El contenido de un documento solo llega a la base al guardar, y una
-                // candidatura nueva no tiene fila donde esperar: sin conservarlo, el
-                // reintento guardaría el nombre sin el fichero.
-                byte[]? cvPendiente = recargado.CvContenido;
-                byte[]? cartaPendiente = recargado.CartaContenido;
-                recargado.CargarDesde(solicitud);
-                recargado.CvContenido = cvPendiente;
-                recargado.CartaContenido = cartaPendiente;
+            // El contenido de un documento solo llega a la base al guardar, y una
+            // candidatura nueva no tiene fila donde esperar: sin conservarlo, el
+            // reintento guardaría el nombre sin el fichero.
+            byte[]? cvPendiente = edicionAbierta.CvContenido;
+            byte[]? cartaPendiente = edicionAbierta.CartaContenido;
+            edicionAbierta.CargarDesde(solicitud);
+            edicionAbierta.CvContenido = cvPendiente;
+            edicionAbierta.CartaContenido = cartaPendiente;
 
-                // La entidad sigue modificada en el contexto: el búfer recargado también tiene
-                // cambios pendientes y salir de la candidatura debe avisar.
-                recargado.ConservarCambios();
-            }
+            // La entidad sigue modificada en el contexto: el búfer recargado también tiene
+            // cambios pendientes y salir de la candidatura debe avisar.
+            edicionAbierta.ConservarCambios();
 
             return false;
         }
@@ -1080,13 +1079,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    private bool AplicarCambiosDelEditor(Solicitud solicitud)
+    private bool AplicarCambiosDelEditor(Solicitud solicitud, SolicitudEdicionViewModel edicionSolicitud)
     {
-        if (this.Editor is not SolicitudEdicionViewModel edicionSolicitud)
-        {
-            return true;
-        }
-
         // La entidad manda: tras un guardado fallido ya está reabierta y el reintento
         // no debe repetir Reabrir ni pisar sus efectos con el búfer antiguo.
         bool reaperturaPendiente = solicitud.Estado.EstaCerrada() && !edicionSolicitud.Estado.EstaCerrada();
@@ -1167,7 +1161,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         string motivoCierre = solicitud.MotivoRechazo is MotivoRechazo motivo
             ? EnumHelper.Descripcion(motivo)
             : Localizacion.Texto("Mensaje.SinMotivoCierre");
-        string nota = edicion.NotaReapertura?.Trim() ?? string.Empty;
+        // La validación de la reapertura exige nota, así que aquí no es null.
+        string nota = edicion.NotaReapertura!.Trim();
         string claveMensaje = solicitud.Estado == EstadoSolicitud.OfertaAceptada
             ? "Mensaje.ConfirmarReaperturaOfertaAceptada"
             : "Mensaje.ConfirmarReapertura";
@@ -1292,15 +1287,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// Tira los cambios del búfer y desengancha lo que EF tenía en seguimiento, para que la
     /// próxima consulta vuelva a leer de la base.
     /// </summary>
-    private void DescartarCambios()
-    {
-        if (this.solicitudAbierta is null || this.Editor is null)
-        {
-            return;
-        }
-
-        this.db.ChangeTracker.Clear();
-    }
+    private void DescartarCambios() => this.db.ChangeTracker.Clear();
 
     [RelayCommand]
     private void Eliminar()

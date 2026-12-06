@@ -489,6 +489,75 @@ public class ViewModelAdjuntosTests
     }
 
     [Fact]
+    public void QuitarCarta_TrasAdjuntar_LimpiaElContenidoYElNombre()
+    {
+        using var db = TestDb.NuevoContexto();
+        string origen = Path.Combine(TestDb.NuevaCarpeta(), "carta.pdf");
+        File.WriteAllText(origen, "carta");
+        var dialogo = new DialogoFalso { FicheroElegido = origen };
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
+        vm.NuevaCommand.Execute(null);
+        vm.AdjuntarCartaCommand.Execute(null);
+
+        vm.QuitarCartaCommand.Execute(null);
+
+        Assert.Null(vm.Editor!.CartaContenido);
+        Assert.Null(vm.Editor.NombreOriginalCarta);
+    }
+
+    [Fact]
+    public void AbrirAdjunto_ConTipoNulo_NoHaceNada()
+    {
+        using var db = TestDb.NuevoContexto();
+        var dialogo = new DialogoFalso();
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
+        vm.NuevaCommand.Execute(null);
+
+        vm.AbrirAdjuntoCommand.Execute(null);
+
+        Assert.Empty(dialogo.Informes);
+        Assert.Empty(dialogo.AdjuntosAbiertos);
+    }
+
+    [Fact]
+    public void AbrirAdjunto_ConEditorSinSolicitudAbierta_InformaSinDocumento()
+    {
+        using var db = TestDb.NuevoContexto();
+        var dialogo = new DialogoFalso();
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
+        vm.Editor = new SolicitudEdicionViewModel(
+            new SolicitudBuilder().ConNombreOriginalCv("cv.pdf").Construir());
+
+        vm.AbrirAdjuntoCommand.Execute(TipoAdjunto.Cv);
+
+        Assert.Single(dialogo.Informes);
+        Assert.Empty(dialogo.AdjuntosAbiertos);
+    }
+
+    [Fact]
+    public void Guardar_SinTocarElCv_ConservaElDocumentoGuardado()
+    {
+        using var db = TestDb.NuevoContexto();
+        using var vm = MainViewModelDePrueba.Crear(db);
+        var solicitud = new SolicitudBuilder()
+            .ConEmpresa("ACME")
+            .ConPuesto("Dev")
+            .ConNombreOriginalCv("cv.pdf")
+            .Construir();
+        db.Solicitudes.Add(solicitud);
+        db.SaveChanges();
+        GuardarDocumentos(db, solicitud.Id, [1], null);
+        vm.Recargar();
+        vm.SolicitudSeleccionada = solicitud;
+
+        vm.Editor!.Puesto = "Otro";
+        vm.GuardarCommand.Execute(null);
+
+        Assert.Equal([1], db.Set<DocumentosSolicitud>().Single().Cv);
+        Assert.Equal("cv.pdf", db.Solicitudes.Single().NombreOriginalCv);
+    }
+
+    [Fact]
     public void AdjuntoCv_SinFicheroMuestraElTextoDeSinAdjuntar()
     {
         using var db = TestDb.NuevoContexto();
