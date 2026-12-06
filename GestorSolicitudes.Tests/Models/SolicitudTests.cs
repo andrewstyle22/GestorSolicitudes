@@ -4,6 +4,27 @@ using GestorSolicitudes.Models;
 
 public class SolicitudTests
 {
+    private static readonly MotivoRechazo[] MotivosDescartado =
+    {
+        MotivoRechazo.Salario,
+        MotivoRechazo.ExperienciaInsuficiente,
+        MotivoRechazo.SeleccionaronOtroCandidato,
+        MotivoRechazo.CulturalFit,
+        MotivoRechazo.PuestoCanceladoOPausado,
+        MotivoRechazo.Otro,
+        MotivoRechazo.NoIndicado,
+    };
+
+    private static readonly MotivoRechazo[] MotivosRetiradaYOfertaRechazada =
+    {
+        MotivoRechazo.Salario,
+        MotivoRechazo.AceptoOtraOferta,
+        MotivoRechazo.ModalidadOUbicacion,
+        MotivoRechazo.YaNoMeInteresa,
+        MotivoRechazo.Otro,
+        MotivoRechazo.NoIndicado,
+    };
+
     [Fact]
     public void DiasDesdeSolicitud_CalculaDiasBien()
     {
@@ -1131,16 +1152,7 @@ public class SolicitudTests
     public void MotivosPermitidos_DescartadoSonLosDeLaEmpresa()
     {
         Assert.Equal(
-            new[]
-            {
-                MotivoRechazo.Salario,
-                MotivoRechazo.ExperienciaInsuficiente,
-                MotivoRechazo.SeleccionaronOtroCandidato,
-                MotivoRechazo.CulturalFit,
-                MotivoRechazo.PuestoCanceladoOPausado,
-                MotivoRechazo.Otro,
-                MotivoRechazo.NoIndicado,
-            },
+            MotivosDescartado,
             EstadoSolicitud.Rechazada.MotivosPermitidos());
     }
 
@@ -1150,15 +1162,7 @@ public class SolicitudTests
     public void MotivosPermitidos_RetiradaYOfertaRechazadaSonLosPropios(EstadoSolicitud estado)
     {
         Assert.Equal(
-            new[]
-            {
-                MotivoRechazo.Salario,
-                MotivoRechazo.AceptoOtraOferta,
-                MotivoRechazo.ModalidadOUbicacion,
-                MotivoRechazo.YaNoMeInteresa,
-                MotivoRechazo.Otro,
-                MotivoRechazo.NoIndicado,
-            },
+            MotivosRetiradaYOfertaRechazada,
             estado.MotivosPermitidos());
     }
 

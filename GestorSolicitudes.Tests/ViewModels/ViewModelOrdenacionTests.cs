@@ -5,6 +5,10 @@ using GestorSolicitudes.Models;
 
 public class ViewModelOrdenacionTests
 {
+    private static readonly string[] EsperadoAscendente = { "Alfa", "Beta" };
+    private static readonly string[] EsperadoDescendente = { "Zeta", "Mega" };
+    private static readonly string[] EsperadaSegundaPagina = { "Mega", "Zeta" };
+
     [Fact]
     public void Ordenar_PorEmpresa_OrdenaLaListaEnteraAntesDePaginar()
     {
@@ -15,7 +19,7 @@ public class ViewModelOrdenacionTests
 
         vm.Ordenar(nameof(Solicitud.Empresa), descendente: false);
 
-        Assert.Equal(new[] { "Alfa", "Beta" }, vm.Solicitudes.Select(s => s.Empresa));
+        Assert.Equal(EsperadoAscendente, vm.Solicitudes.Select(s => s.Empresa));
     }
 
     [Fact]
@@ -28,7 +32,7 @@ public class ViewModelOrdenacionTests
 
         vm.Ordenar(nameof(Solicitud.Empresa), descendente: true);
 
-        Assert.Equal(new[] { "Zeta", "Mega" }, vm.Solicitudes.Select(s => s.Empresa));
+        Assert.Equal(EsperadoDescendente, vm.Solicitudes.Select(s => s.Empresa));
     }
 
     [Fact]
@@ -42,7 +46,7 @@ public class ViewModelOrdenacionTests
 
         vm.IrAdelanteCommand.Execute(null);
 
-        Assert.Equal(new[] { "Mega", "Zeta" }, vm.Solicitudes.Select(s => s.Empresa));
+        Assert.Equal(EsperadaSegundaPagina, vm.Solicitudes.Select(s => s.Empresa));
     }
 
     private static void Anadir(AppDbContext db, params string[] empresas)
