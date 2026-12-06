@@ -512,9 +512,11 @@
                     </Grid>
 
                     <!-- Tabla -->
-                    <DataGrid Grid.Row="1"
+                    <DataGrid x:Name="Tabla"
+                              Grid.Row="1"
                               ItemsSource="{Binding Solicitudes}"
                               SelectedItem="{Binding SolicitudSeleccionada, Mode=TwoWay}"
+                              Sorting="Tabla_Sorting"
                               AutoGenerateColumns="False"
                               IsReadOnly="True"
                               HeadersVisibility="Column"

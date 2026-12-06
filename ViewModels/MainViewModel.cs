@@ -262,6 +262,41 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         this.OnPropertyChanged(nameof(this.RangoPagina));
     }
 
+    // Orden elegido en la cabecera de la tabla; null es el orden por defecto (envío reciente).
+    private string? campoOrden;
+    private bool ordenDescendente;
+
+    /// <summary>
+    /// Ordena la lista filtrada entera y vuelve a paginar. El campo es el nombre de la propiedad
+    /// que muestra la columna; lo llama la ventana desde el evento de ordenación del DataGrid.
+    /// </summary>
+    internal void Ordenar(string campo, bool descendente)
+    {
+        this.campoOrden = campo;
+        this.ordenDescendente = descendente;
+        this.Recargar();
+    }
+
+    /// <summary>
+    /// Aplica el orden de la cabecera sobre las filas filtradas, antes de recortar la página: así
+    /// ordenar no se limita a las filas que se ven.
+    /// </summary>
+    private List<Solicitud> OrdenarLista(List<Solicitud> lista) => this.campoOrden switch
+    {
+        nameof(Solicitud.Empresa) => this.Dirigir(lista, s => s.Empresa),
+        nameof(Solicitud.Puesto) => this.Dirigir(lista, s => s.Puesto),
+        nameof(Solicitud.FechaSolicitud) => this.Dirigir(lista, s => s.FechaSolicitud),
+        nameof(Solicitud.FechaPrimeraRespuesta) => this.Dirigir(lista, s => s.FechaPrimeraRespuesta),
+        nameof(Solicitud.FechaEntrevista) => this.Dirigir(lista, s => s.FechaEntrevista),
+        nameof(Solicitud.ProximoSeguimiento) => this.Dirigir(lista, s => s.ProximoSeguimiento),
+        nameof(Solicitud.Interes) => this.Dirigir(lista, s => s.Interes),
+        nameof(Solicitud.Portal) => this.Dirigir(lista, s => s.Portal),
+        _ => lista,
+    };
+
+    private List<Solicitud> Dirigir<T>(List<Solicitud> lista, Func<Solicitud, T> clave) =>
+        (this.ordenDescendente ? lista.OrderByDescending(clave) : lista.OrderBy(clave)).ToList();
+
     // ---------------------------------------------------------------- Filtros
     [ObservableProperty]
     private string textoBusqueda = string.Empty;
@@ -643,7 +678,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             lista = lista.Where(s => s.FechaSolicitud <= hasta).ToList();
         }
 
-        this.Paginar(lista, pagina);
+        this.Paginar(this.OrdenarLista(lista), pagina);
         this.ActualizarLimitesEmbudo();
     }
 
