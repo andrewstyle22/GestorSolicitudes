@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Aplicación WPF en .NET 10 (C#) escrita íntegramente en español: comentarios, mensajes de commit, textos de UI. No escribas en inglés salvo que se pida. Stack: MVVM con EF Core + SQLite y xUnit, nada más — no hay ASP.NET, ni TypeScript, ni Node.js; no los propongas.
+Aplicación WPF en .NET 10 (C#) con el código, los comentarios y los mensajes de commit en español; la interfaz se traduce a español, inglés y alemán. No escribas en inglés salvo que se pida. Stack: MVVM con CommunityToolkit.Mvvm, EF Core + SQLite, el icono de bandeja de Hardcodet y xUnit — no hay ASP.NET, ni TypeScript, ni Node.js; no los propongas.
 
 Referencia completa: `README.md` (features, decisiones de diseño, lecciones aprendidas). Léelo antes de tocar código; este fichero solo resume lo que no se adivina.
 
@@ -85,7 +85,7 @@ Ninguna auditoría debe «arreglar» lo siguiente sin una razón nueva:
 
 ## Tests
 
-- xUnit + ArchUnitNET. Nunca toques `%APPDATA%` ni `%TEMP%`: usa los helpers de `Infrastructure/TestDb.cs` (`NuevaRuta()`, `NuevaCarpeta()`, `NuevoContexto()`) con SQLite temporal, y las sobrecargas con ruta de `RegistroErrores` y `TemporalesAdjuntos`.
+- xUnit + ArchUnitNET. Nunca toques `%APPDATA%` ni `%TEMP%`: usa los helpers de `GestorSolicitudes.Tests/Support/TestDb.cs` (`NuevaRuta()`, `NuevaCarpeta()`, `NuevoContexto()`) con SQLite temporal, y las sobrecargas con ruta de `RegistroErrores` y `TemporalesAdjuntos`.
 - Todo cambio de función (crear/editar/eliminar) obliga a su test: carga la skill `tests-obligatorios` (`.opencode/skills/`) y deja `dotnet test` en verde.
 - Tests que dependen del dispatcher WPF usan `[StaFact]` (Xunit.StaFact).
 - Los tests ven miembros `internal` vía `InternalsVisibleTo("GestorSolicitudes.Tests")`.
@@ -95,6 +95,4 @@ Ninguna auditoría debe «arreglar» lo siguiente sin una razón nueva:
 
 - **`tests-obligatorios`**: obligatoria al crear, editar o borrar una función. Deja `dotnet test` en verde.
 - **`sonarcloud-gate`**: obligatoria antes de commitear, subir o abrir un PR con cambios de código, aunque la tarea no mencione Sonar. Resume las condiciones del gate y los patrones que ya lo han tumbado (S2930, S6444, S6966, S1117, S1192, S3267...). No esperes a que SonarCloud marque el issue en el PR.
-- **`security-audit`**: la de Cloudflare (https://github.com/cloudflare/security-audit-skill), copiada en `.opencode/skills/security-audit`. Solo para auditorías de seguridad explícitas o preguntas de seguridad; no la ejecutes por tu cuenta. Necesita `node` (solo para sus validadores `.cjs`, no es stack del proyecto). Los dos validadores están parcheados en local para Windows (no tienen `O_NOFOLLOW` ni `O_NONBLOCK`): si actualizas con `npx skills add`, vuelve a aplicar el respaldo `win32` de `readFileWithinLimit` o los validadores rechazarán toda entrada.
-
 - **`graphify`**: la de [Graphify](https://github.com/Graphify-Labs/graphify), en `.opencode/skills/graphify` (CLI aparte: `uv tool install graphifyy`, Python, no es stack del proyecto). Con `graphify-out/graph.json` construido, pregunta al grafo (`graphify query|path|explain`) antes de buscar a mano y actualízalo con `graphify update .` al cambiar código; no lo construyas por tu cuenta. Reinstalar con `graphify install --project --platform opencode` vuelve a añadir un bloque en inglés al final: sustitúyelo por esta línea.

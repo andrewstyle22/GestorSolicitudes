@@ -51,7 +51,7 @@ xUnit sobre el código que admite pruebas sin abrir ventanas: validaciones y mod
 helpers (enum → texto, CSV, adjuntos, columnas visibles), la localización (cobertura y paridad de claves
 entre los tres idiomas), el `AppDbContext` contra una base SQLite temporal,
 la verificación de columnas del arranque y la lógica del ViewModel (filtros, métricas, estadísticas,
-embudo, paginación, adjuntos, diálogos y CSV).
+embudo, paginación, ordenación, adjuntos, diálogos, copia de seguridad y CSV).
 Los tests construyen las candidaturas con `SolicitudBuilder` y el helper `RellenarObligatorios`, y
 cubren el búfer de edición (`SolicitudEdicionViewModel`) y la ida y vuelta del historial con
 `Include` al guardar.
@@ -93,7 +93,8 @@ el campo "día de la entrevista" te da la próxima de un vistazo y el historial 
 *Adjuntar* se guardan **dentro de la base de datos**, no como ficheros sueltos, con el nombre original
 que elegiste y un máximo de **2 MB** por documento; el original ya no hace falta, así que puedes
 moverlo o borrarlo. El contenido se lee solo al abrir el documento y se copia a
-`%TEMP%\GestorSolicitudes\adjuntos` para el visor; esa carpeta se vacía al arrancar y al cerrar. Se
+`%TEMP%\GestorSolicitudes\adjuntos` para el visor; esa carpeta la vacía la copia principal al arrancar
+y al cerrar. Se
 borran junto con la candidatura, o si cancelas una candidatura nueva sin llegar a guardarla. Al
 sustituir o quitar uno, el cambio no se aplica hasta que guardas: si cancelas, la candidatura sigue
 teniendo su documento. Las bases de versiones anteriores, que guardaban ficheros en
@@ -154,14 +155,14 @@ los 2 MB; los mayores quedan pendientes, con un aviso y sin borrar el original.
   para no tener que hacer scroll de quince bloques seguidos: *Empresa* y *Puesto* quedan siempre a la
   vista arriba y los botones de *Eliminar/Duplicar/Cancelar/Guardar* abajo. La pestaña activa se
   conserva mientras la app sigue abierta; al arrancar se abre en *Oferta*.
-- **Exportar CSV** pregunta el separador (`;`, `,` o tabulador) y lo recuerda en
+- **Exportar CSV** (menú *Guardar* de la cabecera) pregunta el separador (`;`, `,` o tabulador) y lo recuerda en
   `%APPDATA%\GestorSolicitudes\csv.txt`; escribe UTF-8 con BOM, así que Excel en español abre el
   fichero en columnas directamente sin el asistente de importación. Incluye el motivo de cierre
   (traducido) y la fecha de reapertura. Los textos que empiezan por `=`, `+`, `-`, `@`, tabulador o
   retorno de carro llevan un apóstrofo delante para que la hoja de cálculo no los trate como
   fórmulas. No incluye todos los campos: faltan `Requisitos`, `Origen`, `ContactoTelefono` y los
   nombres de los documentos.
-- **Copia de seguridad** (botón de la cabecera): guarda la base entera —candidaturas, historial y
+- **Copia de seguridad** (menú *Guardar* de la cabecera): guarda la base entera —candidaturas, historial y
   documentos— en el fichero `.db` que elijas. Antes pregunta qué hacer con los cambios sin guardar,
   para que la copia incluya lo último, y usa el respaldo de SQLite, así que no hay que cerrar la app.
 - La fila de filtros lleva el **buscador** a la izquierda, con el texto *Buscar...* mientras está
@@ -205,7 +206,7 @@ Las capas están en su carpeta y el namespace coincide con ella en producción: 
 `App.xaml(.cs)`, `InternalsVisibleTo.cs` y el Núcleo (`CulturaApp.cs`, `Localizacion.cs`,
 `ManejadorErrores.cs`, `MigradorAdjuntos.cs`), que es el único que construye Vistas. Las carpetas con
 contenido son además `Resources/` (el icono), `GestorSolicitudes.Tests/` (con una carpeta por capa),
-`02-DOCS/` (revisiones y decisiones de diseño) y `.opencode/skills/` (instrucciones para los agentes).
+`02-DOCS/` (decisiones de diseño) y `.opencode/skills/` (instrucciones para los agentes).
 Lo vigila ArchUnitNET: las capas solo dependen hacia abajo, así que una utilidad pura nueva va en
 `Helpers/`, lo que toca disco, procesos, preferencias o registro va en `Infrastructure/`, y un `using`
 a `Views` dentro de un ViewModel tumba el CI.
@@ -217,7 +218,7 @@ Models/EstadoSolicitudExtensiones.cs → estados cerrados y motivos de cierre pe
 Models/EmbudoPeriodo.cs → periodo del embudo
 Data/AppDbContext.cs → SQLite: EnsureCreated, DbSets y mapeo del modelo
 Data/EsquemaDb.cs → ALTER TABLE de las columnas nuevas en bases creadas por versiones antiguas
-Data/CopiaSeguridadDb.cs → copia de la base con el respaldo de SQLite para el botón de la cabecera
+Data/CopiaSeguridadDb.cs → copia de la base con el respaldo de SQLite para el menú Guardar de la cabecera
 Localizacion.cs → fachada del idioma: idioma activo, textos y cambio de idioma
 CulturaApp.cs → cultura del hilo, lenguaje de WPF y recursos de texto al aplicar un idioma
 ManejadorErrores.cs → registra la excepción y avisa al usuario con la ruta del registro
@@ -267,8 +268,8 @@ Resources/appicon.ico → icono de la ventana, del ejecutable y de la bandeja
 GestorSolicitudes.Tests/ → xUnit: modelo, helpers, infraestructura, localización, contexto SQLite, estilos de las ventanas
                            y lógica del ViewModel; carpetas Models/, Data/, Helpers/, Infrastructure/, ViewModels/,
                            Views/, Core/, Architecture/ y Support/
-02-DOCS/ → revisiones y decisiones de diseño
-.opencode/skills/ → skills del repo: tests-obligatorios y sonarcloud-gate
+02-DOCS/ → decisiones de diseño
+.opencode/skills/ → skills del repo: tests-obligatorios, sonarcloud-gate y graphify
 ```
 
 ## Modelo de amenaza
