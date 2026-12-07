@@ -1394,9 +1394,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         edicion.EliminarEvento(evento);
     }
 
+    /// <summary>Popup del menú Guardar (copia de seguridad y exportación CSV). Solo estado de UI.</summary>
+    [ObservableProperty]
+    private bool panelGuardarAbierto;
+
     [RelayCommand]
     private void ExportarCsv()
     {
+        this.PanelGuardarAbierto = false;
         char actual = PreferenciaCsv.LeerDe(this.rutaPreferenciaCsv) ?? PreferenciaCsv.PorDefecto;
         char? separador = this.dialogo.ElegirSeparadorCsv(actual);
 
@@ -1437,6 +1442,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void CopiaSeguridad()
     {
+        this.PanelGuardarAbierto = false;
+
         if (!this.ResolverCambiosPendientes())
         {
             return;

@@ -1115,6 +1115,19 @@ public class ViewModelDialogosTests
     }
 
     [Fact]
+    public void ExportarCsv_CierraElMenuGuardar()
+    {
+        using var db = TestDb.NuevoContexto();
+        var dialogo = new DialogoFalso { SeparadorCsvElegido = null };
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo, rutaPreferenciaCsv: RutaPreferenciaCsv());
+        vm.PanelGuardarAbierto = true;
+
+        vm.ExportarCsvCommand.Execute(null);
+
+        Assert.False(vm.PanelGuardarAbierto);
+    }
+
+    [Fact]
     public void ExportarCsv_CuandoSeCancela_NoEscribeNiInforma()
     {
         using var db = TestDb.NuevoContexto();

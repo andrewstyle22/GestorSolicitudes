@@ -69,4 +69,17 @@ public class ViewModelCopiaSeguridadTests
         Assert.Empty(dialogo.DestinosPedidos);
         Assert.False(File.Exists(destino));
     }
+
+    [Fact]
+    public void CopiaSeguridad_CierraElMenuGuardar()
+    {
+        using var db = TestDb.NuevoContexto();
+        var dialogo = new DialogoFalso { DestinoElegido = null };
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
+        vm.PanelGuardarAbierto = true;
+
+        vm.CopiaSeguridadCommand.Execute(null);
+
+        Assert.False(vm.PanelGuardarAbierto);
+    }
 }
