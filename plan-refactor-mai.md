@@ -233,9 +233,9 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 - Mantener actualización al guardar o borrar.
 
 **Criterios:**
-- [ ] El embudo deja de mezclar estado de tabla y cálculo gráfico.
-- [ ] Los tests de periodos y conteos siguen pasando.
-- [ ] El tamaño de `MainViewModel` baja sin cambiar binding.
+- [x] El embudo deja de mezclar estado de tabla y cálculo gráfico en `EmbudoViewModel`.
+- [x] Los tests de periodos y conteos siguen pasando.
+- [x] `MainViewModel` conserva los bindings delegando el estado y los comandos del embudo.
 
 **Estimación:** M.
 

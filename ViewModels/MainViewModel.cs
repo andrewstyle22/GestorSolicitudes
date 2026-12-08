@@ -24,6 +24,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly string rutaPreferenciaCsv;
     private readonly string carpetaTemporales;
     private readonly Reloj reloj;
+    private readonly EmbudoViewModel embudoVm;
     private bool actualizandoIdioma;
 
     // Constructor con base de datos, preferencias y servicios propios: los tests usan una base
@@ -41,6 +42,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         this.db = db;
         this.reloj = reloj ?? new Reloj();
+        this.embudoVm = new EmbudoViewModel(db, this.reloj);
+        this.embudoVm.PropertyChanged += (_, e) => this.OnPropertyChanged(e.PropertyName);
         this.ColumnasVm = new ColumnasViewModel(rutaColumnas);
         this.dialogo = dialogo;
         this.cambiarIdioma = cambiarIdioma ?? (_ => { });
@@ -55,7 +58,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         // Asignación directa al campo para no disparar la recarga dos veces.
         this.estadoFiltroItem = this.EstadosFiltro[0];
-        this.granularidadEmbudoItem = this.GranularidadesEmbudo[0];
+        this.embudoVm.GranularidadEmbudoItem = this.GranularidadesEmbudo[0];
 
         Localizacion.IdiomaCambiado += this.CuandoCambiaIdioma;
 
@@ -86,8 +89,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private IReadOnlyList<EnumItem> tiposEvento = Array.Empty<EnumItem>();
 
     /// <summary>Gets mes / semana / día para el desplegable de la gráfica.</summary>
-    [ObservableProperty]
-    private IReadOnlyList<EnumItem> granularidadesEmbudo = Array.Empty<EnumItem>();
+    public IReadOnlyList<EnumItem> GranularidadesEmbudo
+    {
+        get => this.embudoVm.GranularidadesEmbudo;
+        set => this.embudoVm.GranularidadesEmbudo = value;
+    }
 
     /// <summary>Gets vías de contacto (aplicación directa, recruiter, referido...), para el desplegable.</summary>
     [ObservableProperty]
@@ -172,11 +178,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
             // El título de la gráfica se arma en el ViewModel con el texto de la granularidad.
             this.OnPropertyChanged(nameof(this.TituloGrafica));
-
-            if (this.VerGrafica)
-            {
-                this.ActualizarEmbudo();
-            }
+            this.embudoVm.RecargarSiVisible();
         }
         finally
         {
@@ -485,133 +487,48 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private string mediaDiasRespuesta = "—";
 
     // ---------------------------------------------------------------- Gráfica de embudo
-    [ObservableProperty]
-    private bool verGrafica;
+    public bool VerGrafica
+    {
+        get => this.embudoVm.VerGrafica;
+        set => this.embudoVm.VerGrafica = value;
+    }
 
-    /// <summary>Filas del embudo (una por mes, semana o día) con las cuatro series ya escaladas a porcentaje.</summary>
-    [ObservableProperty]
-    private IReadOnlyList<EmbudoPeriodo> periodosEmbudo = [];
+    public IReadOnlyList<EmbudoPeriodo> PeriodosEmbudo => this.embudoVm.PeriodosEmbudo;
 
-    /// <summary>Cada cuánto agrupa las barras: mes, semana o día.</summary>
-    [ObservableProperty]
-    private GranularidadEmbudo granularidadGrafica = GranularidadEmbudo.Mes;
+    public GranularidadEmbudo GranularidadGrafica
+    {
+        get => this.embudoVm.GranularidadGrafica;
+        set => this.embudoVm.GranularidadGrafica = value;
+    }
 
-    private EnumItem? granularidadEmbudoItem;
-
-    /// <summary>
-    /// Item del desplegable de granularidad. El ComboBox va por SelectedItem y no por
-    /// SelectedValue porque, al cambiar de idioma, la lista se reconstruye con objetos nuevos
-    /// y SelectedValue se quedaría sin nada seleccionado. Por eso la propiedad está escrita a
-    /// mano y no con [ObservableProperty]: EnumItem es un record, así que el item nuevo es igual
-    /// al viejo y el setter generado se saltaría la asignación.
-    /// </summary>
     public EnumItem? GranularidadEmbudoItem
     {
-        get => this.granularidadEmbudoItem;
-        set
-        {
-            this.granularidadEmbudoItem = value;
-            this.OnPropertyChanged();
-
-            // El null que el ComboBox puede mandar a mitad de la actualización no cambia nada.
-            if (value?.Valor is GranularidadEmbudo granularidad)
-            {
-                this.GranularidadGrafica = granularidad;
-            }
-        }
+        get => this.embudoVm.GranularidadEmbudoItem;
+        set => this.embudoVm.GranularidadEmbudoItem = value;
     }
 
-    /// <summary>
-    /// Reencuentra en la lista actual el item de la granularidad elegida. Sin esto, tras
-    /// cambiar de idioma el desplegable se queda vacío, como se quedaba el filtro de estados.
-    /// </summary>
-    internal void RefrescarItemGranularidad()
+    public int DesplazamientoPeriodo
     {
-        GranularidadEmbudo granularidad = this.GranularidadGrafica;
-        this.GranularidadEmbudoItem = this.GranularidadesEmbudo.FirstOrDefault(i => Equals(i.Valor, granularidad))
-            ?? this.GranularidadesEmbudo[0];
+        get => this.embudoVm.DesplazamientoPeriodo;
+        set => this.embudoVm.DesplazamientoPeriodo = value;
     }
 
-    /// <summary>
-    /// Cuántos periodos se retrocede desde el actual (0 = el que contiene hoy). Hacia atrás
-    /// el tope es la primera solicitud; hacia delante no hay ninguno, porque el futuro no
-    /// tiene datos.
-    /// </summary>
-    [ObservableProperty]
-    private int desplazamientoPeriodo;
+    public bool PuedeAvanzarPeriodo => this.embudoVm.PuedeAvanzarPeriodo;
 
-    /// <summary>Deshabilita la flecha de avanzar cuando ya se está en el periodo actual.</summary>
-    [ObservableProperty]
-    private bool puedeAvanzarPeriodo;
+    public bool PuedeRetrocederPeriodo => this.embudoVm.PuedeRetrocederPeriodo;
 
-    /// <summary>Deshabilita la flecha de retroceder cuando la ventana ya llega a la primera solicitud.</summary>
-    [ObservableProperty]
-    private bool puedeRetrocederPeriodo = true;
+    public string TituloGrafica => this.embudoVm.TituloGrafica;
 
-    partial void OnGranularidadGraficaChanged(GranularidadEmbudo value)
-    {
-        this.OnPropertyChanged(nameof(this.TituloGrafica));
-
-        // El suelo se mide en periodos, así que también cambia al cambiar de granularidad.
-        this.ActualizarLimitesEmbudo();
-
-        // El desplazamiento se conserva: si estabas tres meses atrás, al pasar a semanas
-        // sigues tres semanas atrás, que es el mismo instante de la historia.
-        this.RecargarEmbudoSiVisible();
-    }
-
-    partial void OnDesplazamientoPeriodoChanged(int value)
-    {
-        this.PuedeAvanzarPeriodo = value > 0;
-        this.ActualizarLimitesEmbudo();
-        this.RecargarEmbudoSiVisible();
-    }
-
-    /// <summary>
-    /// Recalcula si la ventana puede retroceder otro periodo. El suelo es la primera
-    /// solicitud; con la base vacía no hay suelo conocido y se deja ir hacia atrás.
-    /// </summary>
-    private void ActualizarLimitesEmbudo()
-    {
-        DateTime? primera = this.db.Solicitudes.Min(s => (DateTime?)s.FechaSolicitud);
-
-        this.PuedeRetrocederPeriodo = primera is not DateTime suelo
-            || EmbudoHelper.CalcularPeriodos(this.GranularidadGrafica, this.DesplazamientoPeriodo + 1, this.reloj.Hoy)[^1]
-                >= EmbudoHelper.InicioDePeriodo(suelo, this.GranularidadGrafica);
-    }
-
-    /// <summary>Título de la gráfica, que nombra la granularidad activa (se repinta al cambiar de idioma).</summary>
-    public string TituloGrafica => string.Format(
-        Localizacion.CulturaActual,
-        Localizacion.Texto("Grafica.Titulo"),
-        TextoTitulo(this.GranularidadGrafica));
-
-    /// <summary>
-    /// Texto de la granularidad que completa el título. Se elige por valor del enum, no por
-    /// su número: las claves son TituloMes, TituloSemana y TituloDia.
-    /// </summary>
-    private static string TextoTitulo(GranularidadEmbudo granularidad) => granularidad switch
-    {
-        GranularidadEmbudo.Semana => Localizacion.Texto("Grafica.TituloSemana"),
-        GranularidadEmbudo.Dia => Localizacion.Texto("Grafica.TituloDia"),
-        _ => Localizacion.Texto("Grafica.TituloMes"),
-    };
+    internal void RefrescarItemGranularidad() => this.embudoVm.RefrescarItemGranularidad();
 
     [RelayCommand]
-    private void PeriodoAnterior()
-    {
-        if (this.PuedeRetrocederPeriodo)
-        {
-            this.DesplazamientoPeriodo++;
-        }
-    }
+    private void PeriodoAnterior() => this.embudoVm.PeriodoAnterior();
 
     [RelayCommand]
-    private void PeriodoSiguiente() => this.DesplazamientoPeriodo = Math.Max(0, this.DesplazamientoPeriodo - 1);
+    private void PeriodoSiguiente() => this.embudoVm.PeriodoSiguiente();
 
-    /// <summary>Vuelve al periodo actual (el único que se puede alcanzar hacia delante).</summary>
     [RelayCommand]
-    private void IrAHoy() => this.DesplazamientoPeriodo = 0;
+    private void IrAHoy() => this.embudoVm.IrAHoy();
 
     // ---------------------------------------------------------------- Carga
 
@@ -679,7 +596,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
 
         this.Paginar(this.OrdenarLista(lista), pagina);
-        this.ActualizarLimitesEmbudo();
+        this.embudoVm.ActualizarLimites();
     }
 
     /// <summary>
@@ -728,40 +645,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     // ---------------------------------------------------------------- Comandos
     [RelayCommand]
-    private void ConfigurarGrafica()
-    {
-        this.VerGrafica = !this.VerGrafica;
-        if (this.VerGrafica)
-        {
-            this.ActualizarEmbudo();
-        }
-    }
+    private void ConfigurarGrafica() => this.embudoVm.ConfigurarGrafica();
 
-    /// <summary>Si el panel de la gráfica está abierto, la refresca con los datos actuales.</summary>
-    private void RecargarEmbudoSiVisible()
-    {
-        if (this.VerGrafica)
-        {
-            this.ActualizarEmbudo();
-        }
-    }
-
-    /// <summary>
-    /// Embudo enviadas → respondidas → entrevistas → ofertas de los últimos 12 periodos
-    /// (meses, semanas o días según elijamos). Se apoya en el historial (Eventos) para
-    /// fechar cada hito con precisión.
-    /// </summary>
-    private void ActualizarEmbudo()
-    {
-        List<Solicitud> todas = this.db.Solicitudes.Include(s => s.Eventos).ToList();
-
-        this.PeriodosEmbudo = EmbudoHelper.Calcular(
-            todas,
-            this.GranularidadGrafica,
-            this.DesplazamientoPeriodo,
-            Localizacion.CulturaActual,
-            this.reloj.Hoy);
-    }
+    private void RecargarEmbudoSiVisible() => this.embudoVm.RecargarSiVisible();
 
     /// <summary>Seguimientos vencidos de candidaturas abiertas. Lo usa el icono de la bandeja.</summary>
     internal List<SeguimientoVencido> SeguimientosVencidosAhora()

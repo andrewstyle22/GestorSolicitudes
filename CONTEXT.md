@@ -69,7 +69,7 @@ Plan activo: `plan-refactor-mai.md`. Los planes completados (Ponytail, seguridad
 - Hitos como valores únicos traducidos al mostrar.
 - La preferencia del separador CSV se guarda aunque se cancele.
 - `Paginador.PuedeIrAInicio` y `PuedeRetroceder` son la misma expresión: derivar una de la otra.
-- `MainViewModel` tiene más de 1400 líneas. Una clase `partial` no lo resuelve; candidatos a extraer: `EmbudoViewModel`, paginación, flujo de guardado y reapertura, exportación CSV y documentos.
+- El embudo ya vive en `EmbudoViewModel`; `MainViewModel` conserva sus bindings como fachada. El flujo de guardado y reapertura, CSV y documentos siguen pendientes de extracción.
 - Los tests existentes usan `DateTime.Today` unas 100 veces y las candidaturas cargadas de la base calculan con el reloj del sistema, no con el inyectado; solo afecta a los tests que usan `RelojFijo`.
 - Mejora de la migración de adjuntos.
 - Probar a mano el desplegable de motivos al pasar de «Descartado» a «Retirada».
