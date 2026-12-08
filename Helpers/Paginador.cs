@@ -54,7 +54,7 @@ public sealed record ResultadoPagina<T>(
     public bool PuedeIrAInicio => this.PaginaActual > 1;
 
     /// <summary>Gets si se puede retroceder una página.</summary>
-    public bool PuedeRetroceder => this.PaginaActual > 1;
+    public bool PuedeRetroceder => this.PuedeIrAInicio;
 
     /// <summary>Gets si se puede avanzar una página.</summary>
     public bool PuedeAvanzar => this.PaginaActual < this.TotalPaginas;

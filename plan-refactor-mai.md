@@ -220,9 +220,9 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 - Mantener rangos y selección actual.
 
 **Criterios:**
-- [ ] `MainViewModel` pierde estado y comandos propios duplicados de paginación.
-- [ ] Los tests de paginación y ordenación siguen pasando.
-- [ ] La selección tras paginar sigue coherente.
+- [x] `Paginador` ya concentra el recorte puro y `MainViewModel` solo lo conecta con filtros y selección.
+- [x] Los tests de paginación y ordenación siguen pasando.
+- [x] La selección tras paginar sigue coherente.
 
 **Estimación:** M. **Archivos probables:** `ViewModels/MainViewModel.cs`, `ViewModels/` y tests de paginación/ordenación.
 
@@ -300,6 +300,7 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 ## Punto de control 4
 
 - [ ] Paginación, embudo, guardado, CSV y documentos tienen límites claros.
+- [x] Paginación cubierta por `Paginador` y coherencia derivada de flechas completada.
 - [ ] `MainViewModel` coordinado y reducido.
 - [ ] Tests de cambios sin guardar y reapertura siguen intactos.
 

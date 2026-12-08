@@ -57,6 +57,7 @@ Plan activo: `plan-refactor-mai.md`. Los planes completados (Ponytail, seguridad
 - Punto de control A (migración y apertura, sin pérdida de rutas ni ficheros y un solo tope de 2 MB): sin registro de ejecución.
 - Punto de control B (baseline y esquema general): completado el 8-dic-2026. 765 tests verdes, cobertura net10 95,78 % líneas / 90,05 % ramas; `Evento` y su tabla entran en el guardián de esquema.
 - Punto de control C (historial): completado el 8-dic-2026. El borrado de hitos persistidos exige confirmación por `IDialogoService`; cancelar conserva el búfer y confirmar espera a Guardar.
+- Punto de control D (paginación): completado el 8-dic-2026. `Paginador` concentra el recorte y `PuedeRetroceder` deriva de `PuedeIrAInicio`.
 
 ## Fuera del plan
 - Decidir qué hacer con `graphify-out/`: está en `.gitignore` pero sigue versionado (`git rm -r --cached graphify-out/` para dejar de versionarlo, o quitarlo del `.gitignore`).
