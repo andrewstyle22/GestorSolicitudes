@@ -189,10 +189,10 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 - Conservar cancelación sin mutar entidad ni borrador.
 
 **Criterios:**
-- [ ] Borrar hito muestra confirmación.
-- [ ] Cancelar no cambia el búfer.
-- [ ] Confirmar mantiene baja hasta Guardar.
-- [ ] Nuevo hito sin persistir no intenta borrar una fila EF.
+- [x] Borrar hito persistido muestra confirmación.
+- [x] Cancelar no cambia el búfer.
+- [x] Confirmar mantiene baja hasta Guardar.
+- [x] Nuevo hito sin persistir no pide confirmación ni intenta borrar una fila EF.
 
 **Verificación:**
 - Tests de diálogo, editor y persistencia.
@@ -205,7 +205,7 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 
 - [ ] Reapertura persistente o estrategia equivalente aprobada.
 - [ ] Resumen determinista por fecha.
-- [ ] Eliminación de hitos confirmada.
+- [x] Eliminación de hitos confirmada.
 - [ ] Suite completa verde.
 
 ---

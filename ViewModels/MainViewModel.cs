@@ -1391,6 +1391,15 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
+        if (evento.Original is Evento original
+            && original.Id != 0
+            && !this.dialogo.Confirmar(
+                Localizacion.Texto("Mensaje.ConfirmarEliminarEvento"),
+                Localizacion.Texto("Titulo.Confirmar")))
+        {
+            return;
+        }
+
         edicion.EliminarEvento(evento);
     }
 

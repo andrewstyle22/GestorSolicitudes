@@ -64,7 +64,8 @@ public class ViewModelAdjuntosTests
     public void EliminarEvento_QuitaDeLaListaYRecuerdaElPersistidoParaBorrar()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = MainViewModelDePrueba.Crear(db);
+        var dialogo = new DialogoFalso { RespuestaConfirmar = true };
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         solicitud.AgregarEvento(new Evento(DateTime.Today.AddDays(-1), TipoEvento.SolicitudEnviada, string.Empty));
         solicitud.AgregarEvento(new Evento(DateTime.Today, TipoEvento.Nota, string.Empty));
@@ -84,6 +85,28 @@ public class ViewModelAdjuntosTests
         Assert.Contains(persistido, vm.Editor.EventosEliminados);
         Assert.Contains(persistido, solicitud.Eventos);
         Assert.Equal(EntityState.Unchanged, db.Entry(persistido).State);
+        Assert.Single(dialogo.Confirmaciones);
+    }
+
+    [Fact]
+    public void EliminarEvento_CancelarConfirmacion_ConservaElHito()
+    {
+        using var db = TestDb.NuevoContexto();
+        var dialogo = new DialogoFalso { RespuestaConfirmar = false };
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
+        var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
+        solicitud.AgregarEvento(new Evento(DateTime.Today, TipoEvento.Nota, "No borrar"));
+        db.Solicitudes.Add(solicitud);
+        db.SaveChanges();
+        vm.Recargar();
+        vm.SolicitudSeleccionada = solicitud;
+        EventoViewModel copia = Assert.Single(vm.Editor!.EventosEdicion);
+
+        vm.EliminarEventoCommand.Execute(copia);
+
+        Assert.Contains(copia, vm.Editor.EventosEdicion);
+        Assert.Empty(vm.Editor.EventosEliminados);
+        Assert.Single(dialogo.Confirmaciones);
     }
 
     [Fact]
@@ -109,7 +132,8 @@ public class ViewModelAdjuntosTests
     public void Guardar_ConUnEventoQuitadoYOtroAnadido_DejaSoloElNuevoEnLaBase()
     {
         using var db = TestDb.NuevoContexto(out string ruta);
-        using var vm = MainViewModelDePrueba.Crear(db);
+        var dialogo = new DialogoFalso { RespuestaConfirmar = true };
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         solicitud.AgregarEvento(new Evento(
             new DateTime(2026, 1, 10),
