@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Sin plan en curso. Los planes completados (Ponytail, seguridad, reorganización en carpetas, Helpers y reloj), las revisiones de clean code y las auditorías se retiraron; su historial está en git y las decisiones de diseño, en `02-DOCS/decisiones/`.
+Plan activo: `plan-refactor-mai.md`. Los planes completados (Ponytail, seguridad, reorganización en carpetas, Helpers y reloj), las revisiones de clean code y las auditorías se retiraron; su historial está en git y las decisiones de diseño, en `02-DOCS/decisiones/`.
 
 ## Decisiones vigentes
 - Ordenación: el `DataGrid` marca la flecha, pero ordena el ViewModel sobre la lista filtrada entera y repagina; ordenar en el control solo habría reordenado la página visible.
@@ -55,6 +55,7 @@ Sin plan en curso. Los planes completados (Ponytail, seguridad, reorganización 
 
 ## Puntos de control pendientes
 - Punto de control A (migración y apertura, sin pérdida de rutas ni ficheros y un solo tope de 2 MB): sin registro de ejecución.
+- Punto de control B (baseline y esquema general): completado el 8-dic-2026. 765 tests verdes, cobertura net10 95,78 % líneas / 90,05 % ramas; `Evento` y su tabla entran en el guardián de esquema.
 
 ## Fuera del plan
 - Decidir qué hacer con `graphify-out/`: está en `.gitignore` pero sigue versionado (`git rm -r --cached graphify-out/` para dejar de versionarlo, o quitarlo del `.gitignore`).

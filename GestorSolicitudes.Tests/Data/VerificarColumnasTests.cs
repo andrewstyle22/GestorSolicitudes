@@ -13,6 +13,7 @@ public class VerificarColumnasTests
     private const string ColumnaSolicitudAnteriorId = "SolicitudAnteriorId";
     private const string TablaSolicitudes = "Solicitudes";
     private const string TablaDocumentos = "DocumentosSolicitud";
+    private const string TablaEventos = "Eventos";
 
     [Fact]
     public void VerificarColumnas_AñadeLasColumnasNuevasAUnaBaseVieja()
@@ -141,6 +142,28 @@ public class VerificarColumnasTests
         {
             Assert.Contains(esperada, columnasDocumentos);
         }
+
+        var columnasEventos = LeerColumnas(ruta, TablaEventos);
+        foreach (string esperada in ColumnasDelModelo<Evento>(TablaEventos))
+        {
+            Assert.Contains(esperada, columnasEventos);
+        }
+    }
+
+    [Fact]
+    public void VerificarColumnas_CreaLaTablaDeEventosEnUnaBaseVieja()
+    {
+        string ruta = CrearTablaSolicitudesVieja();
+
+        EsquemaDb.VerificarColumnasFaltantes(ruta);
+
+        using var conexion = new SqliteConnection($"Data Source={ruta}");
+        conexion.Open();
+
+        using var crear = conexion.CreateCommand();
+        crear.CommandText = "SELECT name FROM sqlite_master WHERE type = 'table' AND name = $tabla;";
+        crear.Parameters.AddWithValue("$tabla", TablaEventos);
+        Assert.Equal(TablaEventos, crear.ExecuteScalar());
     }
 
     private static HashSet<string> LeerColumnas(string ruta, string tabla)
