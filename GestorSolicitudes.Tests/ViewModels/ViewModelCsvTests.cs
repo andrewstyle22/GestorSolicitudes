@@ -38,7 +38,7 @@ public class ViewModelCsvTests
     public void ConstruirCsv_ConLaMismaFechaDesempataPorIdDescendente()
     {
         using var db = TestDb.NuevoContexto();
-        var fecha = new DateTime(2024, 5, 1);
+        var fecha = new DateTime(2024, 5, 1, 0, 0, 0, DateTimeKind.Unspecified);
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Antigua").ConPuesto("Dev").ConFechaSolicitud(fecha).Construir());
         db.SaveChanges();
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Nueva").ConPuesto("Dev").ConFechaSolicitud(fecha).Construir());

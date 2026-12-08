@@ -11,7 +11,7 @@ public class CsvExportadorTests
         var solicitud = new SolicitudBuilder()
             .ConEmpresa("ACME")
             .ConPuesto("Dev")
-            .ConFechaSolicitud(new DateTime(2024, 5, 1))
+            .ConFechaSolicitud(new DateTime(2024, 5, 1, 0, 0, 0, DateTimeKind.Unspecified))
             .ConPortal("LinkedIn")
             .ConEstado(EstadoSolicitud.Enviada)
             .ConEnlaceOferta("https://www.linkedin.com/jobs/view/abc")
@@ -31,7 +31,7 @@ public class CsvExportadorTests
         var solicitud = new SolicitudBuilder()
             .ConEstado(EstadoSolicitud.Rechazada)
             .ConMotivoRechazo(MotivoRechazo.SeleccionaronOtroCandidato)
-            .ConFechaCierre(new DateTime(2024, 6, 1))
+            .ConFechaCierre(new DateTime(2024, 6, 1, 0, 0, 0, DateTimeKind.Unspecified))
             .Construir();
         solicitud.Reabrir(EstadoSolicitud.EnRevision, "Retomo el proceso");
         solicitud.CambiarEstado(EstadoSolicitud.Rechazada, MotivoRechazo.CulturalFit, null);

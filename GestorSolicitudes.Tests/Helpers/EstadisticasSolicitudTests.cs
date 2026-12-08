@@ -22,7 +22,7 @@ public class EstadisticasSolicitudTests
     [Fact]
     public void Calcular_CuentaCadaEstadoEnSuGrupo()
     {
-        var baseFecha = new DateTime(2026, 1, 10);
+        var baseFecha = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
         var solicitudes = new List<Solicitud>
         {
             new SolicitudBuilder().ConFechaSolicitud(baseFecha).ConEstado(EstadoSolicitud.Enviada).Construir(),
@@ -44,7 +44,7 @@ public class EstadisticasSolicitudTests
     [Fact]
     public void Calcular_CuentaSeguimientosVencidos()
     {
-        var hoy = new DateTime(2026, 1, 10);
+        var hoy = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
         var solicitudes = new List<Solicitud>
         {
             new SolicitudBuilder().ConEstado(EstadoSolicitud.Enviada).ConFechaSolicitud(hoy.AddDays(-10)).ConProximoSeguimiento(hoy.AddDays(-1)).Construir(),
@@ -58,7 +58,7 @@ public class EstadisticasSolicitudTests
     [Fact]
     public void Calcular_CalculaTasaYMediaDeRespuesta()
     {
-        var baseFecha = new DateTime(2026, 1, 10);
+        var baseFecha = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
         var solicitudes = new List<Solicitud>
         {
             new SolicitudBuilder().ConFechaSolicitud(baseFecha).ConFechaPrimeraRespuesta(baseFecha.AddDays(2)).Construir(),
@@ -77,7 +77,7 @@ public class EstadisticasSolicitudTests
     [Fact]
     public void Calcular_MediaConDecimalesNoSeRedondea()
     {
-        var baseFecha = new DateTime(2026, 1, 10);
+        var baseFecha = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
         var solicitudes = new List<Solicitud>
         {
             new SolicitudBuilder().ConFechaSolicitud(baseFecha).ConFechaPrimeraRespuesta(baseFecha.AddDays(2)).Construir(),

@@ -533,13 +533,13 @@ public class ViewModelDialogosTests
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso { RespuestaConfirmar = true };
         using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
-        DateTime fechaCierre = new(2026, 10, 10);
+        DateTime fechaCierre = new(2026, 10, 10, 0, 0, 0, DateTimeKind.Unspecified);
         var solicitud = new SolicitudBuilder()
             .ConEmpresa("ACME")
             .ConPuesto("Dev")
             .ConEstado(EstadoSolicitud.OfertaRechazada)
             .ConMotivoRechazo(MotivoRechazo.Salario)
-            .ConFechaSolicitud(new DateTime(2026, 10, 1))
+            .ConFechaSolicitud(new DateTime(2026, 10, 1, 0, 0, 0, DateTimeKind.Unspecified))
             .ConFechaCierre(fechaCierre)
             .Construir();
         db.Solicitudes.Add(solicitud);
@@ -573,13 +573,13 @@ public class ViewModelDialogosTests
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso();
         using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
-        DateTime fechaCierre = new(2026, 10, 10);
+        DateTime fechaCierre = new(2026, 10, 10, 0, 0, 0, DateTimeKind.Unspecified);
         var solicitud = new SolicitudBuilder()
             .ConEmpresa("ACME")
             .ConPuesto("Dev")
             .ConEstado(EstadoSolicitud.Rechazada)
             .ConMotivoRechazo(MotivoRechazo.Salario)
-            .ConFechaSolicitud(new DateTime(2026, 10, 1))
+            .ConFechaSolicitud(new DateTime(2026, 10, 1, 0, 0, 0, DateTimeKind.Unspecified))
             .ConFechaCierre(fechaCierre)
             .Construir();
         db.Solicitudes.Add(solicitud);
@@ -725,11 +725,11 @@ public class ViewModelDialogosTests
         db.Database.EnsureCreated();
         var dialogo = new DialogoFalso { RespuestaConfirmar = true };
         using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
-        DateTime fechaCierre = new(2026, 10, 10);
+        DateTime fechaCierre = new(2026, 10, 10, 0, 0, 0, DateTimeKind.Unspecified);
         var solicitud = new SolicitudBuilder()
             .ConEmpresa("ACME")
             .ConPuesto("Dev")
-            .ConFechaSolicitud(new DateTime(2026, 10, 1))
+            .ConFechaSolicitud(new DateTime(2026, 10, 1, 0, 0, 0, DateTimeKind.Unspecified))
             .ConEstado(EstadoSolicitud.Rechazada)
             .ConMotivoRechazo(MotivoRechazo.Salario)
             .ConFechaCierre(fechaCierre)
@@ -835,14 +835,14 @@ public class ViewModelDialogosTests
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso { RespuestaConfirmar = true };
         using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
-        DateTime seguimientoOriginal = new(2026, 10, 5);
-        DateTime seguimientoEditado = new(2026, 10, 1);
+        DateTime seguimientoOriginal = new(2026, 10, 5, 0, 0, 0, DateTimeKind.Unspecified);
+        DateTime seguimientoEditado = new(2026, 10, 1, 0, 0, 0, DateTimeKind.Unspecified);
         var solicitud = new SolicitudBuilder()
             .ConEmpresa("Empresa R.12g")
             .ConPuesto("Puesto R.12g")
             .ConEstado(EstadoSolicitud.Rechazada)
             .ConMotivoRechazo(MotivoRechazo.Salario)
-            .ConFechaSolicitud(new DateTime(2026, 9, 30))
+            .ConFechaSolicitud(new DateTime(2026, 9, 30, 0, 0, 0, DateTimeKind.Unspecified))
             .ConProximoSeguimiento(seguimientoOriginal)
             .Construir();
         db.Solicitudes.Add(solicitud);

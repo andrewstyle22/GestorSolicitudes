@@ -47,7 +47,7 @@ public class ViewModelTests
         vm.NuevaCommand.Execute(null);
         vm.AnadirEventoCommand.Execute(null);
 
-        var hoy = new DateTime(2026, 3, 10);
+        var hoy = new DateTime(2026, 3, 10, 0, 0, 0, DateTimeKind.Unspecified);
         Assert.Equal(hoy, vm.Editor!.FechaSolicitud);
         Assert.Equal(hoy, Assert.Single(vm.Editor.EventosEdicion).Fecha);
     }
@@ -193,7 +193,7 @@ public class ViewModelTests
         MotivoRechazo? motivo)
     {
         using var db = TestDb.NuevoContexto();
-        DateTime fechaAnterior = new(2026, 10, 10);
+        DateTime fechaAnterior = new(2026, 10, 10, 0, 0, 0, DateTimeKind.Unspecified);
         Solicitud anterior = new SolicitudBuilder()
             .ConEmpresa("ÁCME")
             .ConPuesto("Desarrollador")
@@ -682,7 +682,7 @@ public class ViewModelTests
     {
         using var db = TestDb.NuevoContexto();
         using var vm = MainViewModelDePrueba.Crear(db);
-        var baseFecha = new DateTime(2026, 1, 10);
+        var baseFecha = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
 
         db.Solicitudes.Add(new SolicitudBuilder()
             .ConEmpresa("A")
@@ -706,7 +706,7 @@ public class ViewModelTests
     {
         using var db = TestDb.NuevoContexto();
         using var vm = MainViewModelDePrueba.Crear(db);
-        var baseFecha = new DateTime(2026, 1, 10);
+        var baseFecha = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
 
         db.Solicitudes.Add(new SolicitudBuilder()
             .ConEmpresa("A")
@@ -859,7 +859,7 @@ public class ViewModelTests
     {
         using var db = TestDb.NuevoContexto();
         using var vm = MainViewModelDePrueba.Crear(db);
-        DateTime fechaGuardada = new(2026, 1, 10);
+        DateTime fechaGuardada = new(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
         var solicitud = new SolicitudBuilder()
             .ConEmpresa("ACME")
             .ConPuesto("Dev")
@@ -876,7 +876,7 @@ public class ViewModelTests
         vm.Editor!.Empresa = "Otra";
         vm.Editor.Puesto = "Otro";
         vm.Editor.Portal = "InfoJobs";
-        vm.Editor.FechaSolicitud = new DateTime(2026, 2, 1);
+        vm.Editor.FechaSolicitud = new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Unspecified);
         vm.Editor.ContactoNombre = "Luis";
         vm.Editor.NombreOriginalCv = "otro.pdf";
 

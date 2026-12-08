@@ -136,7 +136,7 @@ public class ViewModelAdjuntosTests
         using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         solicitud.AgregarEvento(new Evento(
-            new DateTime(2026, 1, 10),
+            new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
             TipoEvento.SolicitudEnviada,
             "A"));
         db.Solicitudes.Add(solicitud);
@@ -165,7 +165,7 @@ public class ViewModelAdjuntosTests
         using var vm = MainViewModelDePrueba.Crear(db);
         var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         solicitud.AgregarEvento(new Evento(
-            new DateTime(2026, 1, 10),
+            new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
             TipoEvento.SolicitudEnviada,
             "A"));
         db.Solicitudes.Add(solicitud);
@@ -189,7 +189,7 @@ public class ViewModelAdjuntosTests
         using var vm = MainViewModelDePrueba.Crear(db);
         var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         solicitud.AgregarEvento(new Evento(
-            new DateTime(2026, 1, 10),
+            new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
             TipoEvento.SolicitudEnviada,
             "A"));
         db.Solicitudes.Add(solicitud);
@@ -200,7 +200,7 @@ public class ViewModelAdjuntosTests
         // Un evento nuevo (sin Original) nunca se empareja por posición con uno existente.
         vm.Editor!.EventosEdicion.Insert(0, new EventoViewModel
         {
-            Fecha = new DateTime(2026, 2, 1),
+            Fecha = new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Unspecified),
             Tipo = TipoEvento.Llamada,
             Descripcion = "N",
         });
@@ -211,7 +211,7 @@ public class ViewModelAdjuntosTests
         Solicitud recargada = otro.Solicitudes.Include(s => s.Eventos).Single();
         Assert.Equal(2, recargada.Eventos.Count);
         Evento existente = recargada.Eventos.Single(e => e.Descripcion == "A");
-        Assert.Equal(new DateTime(2026, 1, 10), existente.Fecha);
+        Assert.Equal(new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified), existente.Fecha);
         Assert.Equal(TipoEvento.SolicitudEnviada, existente.Tipo);
         Assert.Contains(
             recargada.Eventos,

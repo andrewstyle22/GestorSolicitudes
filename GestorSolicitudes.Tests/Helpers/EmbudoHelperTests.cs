@@ -9,7 +9,7 @@ public class EmbudoHelperTests
     [Fact]
     public void EtiquetaDePeriodo_UsaLaCulturaQueRecibeYNoLaDelHilo()
     {
-        var inicio = new DateTime(2024, 5, 1);
+        var inicio = new DateTime(2024, 5, 1, 0, 0, 0, DateTimeKind.Unspecified);
         CultureInfo ingles = CultureInfo.GetCultureInfo("en-US");
 
         Assert.Equal(
@@ -21,33 +21,33 @@ public class EmbudoHelperTests
     public void EnviadaEnRango_ReconoceElHitoDeEnvioDentroDelMes()
     {
         var conHito = new SolicitudBuilder()
-            .ConEventos(new Evento(new DateTime(2026, 2, 10), TipoEvento.SolicitudEnviada, string.Empty))
+            .ConEventos(new Evento(new DateTime(2026, 2, 10, 0, 0, 0, DateTimeKind.Unspecified), TipoEvento.SolicitudEnviada, string.Empty))
             .Construir();
 
-        Assert.True(EmbudoHelper.EnviadaEnRango(conHito, new DateTime(2026, 2, 1), new DateTime(2026, 3, 1)));
+        Assert.True(EmbudoHelper.EnviadaEnRango(conHito, new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Unspecified), new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Unspecified)));
     }
 
     [Fact]
     public void EnviadaEnRango_ReconoceLaFechaLibroCuandoNoHayHito()
     {
-        var sinHito = new SolicitudBuilder().ConFechaSolicitud(new DateTime(2026, 2, 15)).Construir();
+        var sinHito = new SolicitudBuilder().ConFechaSolicitud(new DateTime(2026, 2, 15, 0, 0, 0, DateTimeKind.Unspecified)).Construir();
 
-        Assert.True(EmbudoHelper.EnviadaEnRango(sinHito, new DateTime(2026, 2, 1), new DateTime(2026, 3, 1)));
+        Assert.True(EmbudoHelper.EnviadaEnRango(sinHito, new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Unspecified), new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Unspecified)));
     }
 
     [Fact]
     public void EnviadaEnRango_DescartaFueraDelMesYConHitoFueraDelMes()
     {
-        var fueraDeRango = new SolicitudBuilder().ConFechaSolicitud(new DateTime(2026, 3, 1)).Construir();
+        var fueraDeRango = new SolicitudBuilder().ConFechaSolicitud(new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Unspecified)).Construir();
 
-        Assert.False(EmbudoHelper.EnviadaEnRango(fueraDeRango, new DateTime(2026, 2, 1), new DateTime(2026, 3, 1)));
+        Assert.False(EmbudoHelper.EnviadaEnRango(fueraDeRango, new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Unspecified), new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Unspecified)));
 
         var hitoFuera = new SolicitudBuilder()
-            .ConFechaSolicitud(new DateTime(2026, 1, 15))
-            .ConEventos(new Evento(new DateTime(2026, 1, 20), TipoEvento.SolicitudEnviada, string.Empty))
+            .ConFechaSolicitud(new DateTime(2026, 1, 15, 0, 0, 0, DateTimeKind.Unspecified))
+            .ConEventos(new Evento(new DateTime(2026, 1, 20, 0, 0, 0, DateTimeKind.Unspecified), TipoEvento.SolicitudEnviada, string.Empty))
             .Construir();
 
-        Assert.False(EmbudoHelper.EnviadaEnRango(hitoFuera, new DateTime(2026, 2, 1), new DateTime(2026, 3, 1)));
+        Assert.False(EmbudoHelper.EnviadaEnRango(hitoFuera, new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Unspecified), new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Unspecified)));
     }
 
     [Fact]
@@ -56,10 +56,10 @@ public class EmbudoHelperTests
         List<DateTime> meses = EmbudoHelper.CalcularPeriodos(
             GranularidadEmbudo.Mes,
             0,
-            new DateTime(2026, 3, 15));
+            new DateTime(2026, 3, 15, 0, 0, 0, DateTimeKind.Unspecified));
 
         Assert.Equal(12, meses.Count);
-        Assert.Equal(new DateTime(2026, 3, 1), meses[^1]);
+        Assert.Equal(new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Unspecified), meses[^1]);
     }
 
     [Fact]

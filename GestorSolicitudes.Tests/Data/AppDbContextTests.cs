@@ -44,7 +44,7 @@ public class AppDbContextTests
     {
         int id;
         string ruta;
-        DateTime fechaReapertura = new(2026, 6, 12);
+        DateTime fechaReapertura = new(2026, 6, 12, 0, 0, 0, DateTimeKind.Unspecified);
         using (var db = TestDb.NuevoContexto(out ruta))
         {
             var solicitud = new SolicitudBuilder().Construir();
@@ -72,7 +72,7 @@ public class AppDbContextTests
             var solicitud = new SolicitudBuilder()
                 .ConEstado(EstadoSolicitud.Rechazada)
                 .ConMotivoRechazo(MotivoRechazo.CulturalFit)
-                .ConFechaCierre(new DateTime(2026, 10, 10))
+                .ConFechaCierre(new DateTime(2026, 10, 10, 0, 0, 0, DateTimeKind.Unspecified))
                 .Construir();
             solicitud.Reabrir(EstadoSolicitud.EntrevistaTecnica, "Retomamos el proceso");
             db.Solicitudes.Add(solicitud);
@@ -97,7 +97,7 @@ public class AppDbContextTests
             .Single(s => s.Id == id);
         Reapertura reapertura = Assert.Single(recuperada.Reaperturas);
         Assert.Equal(EstadoSolicitud.Rechazada, reapertura.EstadoAnterior);
-        Assert.Equal(new DateTime(2026, 10, 10), reapertura.FechaCierreAnterior);
+        Assert.Equal(new DateTime(2026, 10, 10, 0, 0, 0, DateTimeKind.Unspecified), reapertura.FechaCierreAnterior);
         Assert.Equal(MotivoRechazo.CulturalFit, reapertura.MotivoAnterior);
         Assert.Equal(EstadoSolicitud.EntrevistaTecnica, reapertura.EstadoNuevo);
         Assert.Equal("Retomamos el proceso", reapertura.Nota);
@@ -174,13 +174,13 @@ public class AppDbContextTests
                 .ConSalarioMax(45000)
                 .ConPretensionSalarial(40000)
                 .ConInteres(5)
-                .ConFechaSolicitud(new DateTime(2026, 4, 10))
-                .ConFechaPrimeraRespuesta(new DateTime(2026, 4, 12))
-                .ConFechaEntrevista(new DateTime(2026, 4, 16))
+                .ConFechaSolicitud(new DateTime(2026, 4, 10, 0, 0, 0, DateTimeKind.Unspecified))
+                .ConFechaPrimeraRespuesta(new DateTime(2026, 4, 12, 0, 0, 0, DateTimeKind.Unspecified))
+                .ConFechaEntrevista(new DateTime(2026, 4, 16, 0, 0, 0, DateTimeKind.Unspecified))
                 .ConEstado(EstadoSolicitud.Rechazada)
                 .ConMotivoRechazo(MotivoRechazo.SeleccionaronOtroCandidato)
-                .ConFechaCierre(new DateTime(2026, 5, 1))
-                .ConProximoSeguimiento(new DateTime(2026, 4, 20))
+                .ConFechaCierre(new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Unspecified))
+                .ConProximoSeguimiento(new DateTime(2026, 4, 20, 0, 0, 0, DateTimeKind.Unspecified))
                 .ConRespuestaEmpresa("Seguimos en contacto")
                 .ConContactoNombre("Ana")
                 .ConContactoEmail("ana@ejemplo.test")
@@ -198,7 +198,7 @@ public class AppDbContextTests
         using (var db = new AppDbContext(ruta))
         {
             Evento evento = db.Solicitudes.Include(s => s.Eventos).Single(s => s.Id == id).Eventos[0];
-            evento.Actualizar(new DateTime(2026, 5, 1), TipoEvento.Oferta, "Después");
+            evento.Actualizar(new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Unspecified), TipoEvento.Oferta, "Después");
             db.SaveChanges();
         }
 
@@ -217,11 +217,11 @@ public class AppDbContextTests
         Assert.Equal(45000, solicitudRecuperada.SalarioMax);
         Assert.Equal(40000, solicitudRecuperada.PretensionSalarial);
         Assert.Equal(5, solicitudRecuperada.Interes);
-        Assert.Equal(new DateTime(2026, 4, 10), solicitudRecuperada.FechaSolicitud);
-        Assert.Equal(new DateTime(2026, 4, 12), solicitudRecuperada.FechaPrimeraRespuesta);
-        Assert.Equal(new DateTime(2026, 4, 16), solicitudRecuperada.FechaEntrevista);
-        Assert.Equal(new DateTime(2026, 5, 1), solicitudRecuperada.FechaCierre);
-        Assert.Equal(new DateTime(2026, 4, 20), solicitudRecuperada.ProximoSeguimiento);
+        Assert.Equal(new DateTime(2026, 4, 10, 0, 0, 0, DateTimeKind.Unspecified), solicitudRecuperada.FechaSolicitud);
+        Assert.Equal(new DateTime(2026, 4, 12, 0, 0, 0, DateTimeKind.Unspecified), solicitudRecuperada.FechaPrimeraRespuesta);
+        Assert.Equal(new DateTime(2026, 4, 16, 0, 0, 0, DateTimeKind.Unspecified), solicitudRecuperada.FechaEntrevista);
+        Assert.Equal(new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Unspecified), solicitudRecuperada.FechaCierre);
+        Assert.Equal(new DateTime(2026, 4, 20, 0, 0, 0, DateTimeKind.Unspecified), solicitudRecuperada.ProximoSeguimiento);
         Assert.Equal(EstadoSolicitud.Rechazada, solicitudRecuperada.Estado);
         Assert.Equal(MotivoRechazo.SeleccionaronOtroCandidato, solicitudRecuperada.MotivoRechazo);
         Assert.Equal("Seguimos en contacto", solicitudRecuperada.RespuestaEmpresa);
@@ -233,7 +233,7 @@ public class AppDbContextTests
         Assert.Equal("mi-carta.pdf", solicitudRecuperada.NombreOriginalCarta);
 
         Evento recuperado = solicitudRecuperada.Eventos[0];
-        Assert.Equal(new DateTime(2026, 5, 1), recuperado.Fecha);
+        Assert.Equal(new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Unspecified), recuperado.Fecha);
         Assert.Equal(TipoEvento.Oferta, recuperado.Tipo);
         Assert.Equal("Después", recuperado.Descripcion);
     }

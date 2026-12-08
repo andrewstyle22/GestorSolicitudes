@@ -13,7 +13,7 @@ public class SolicitudEdicionTests
     {
         var editor = new SolicitudEdicionViewModel(new Reloj(new RelojFijo(2026, 3, 10)));
 
-        Assert.Equal(new DateTime(2026, 3, 10), editor.FechaSolicitud);
+        Assert.Equal(new DateTime(2026, 3, 10, 0, 0, 0, DateTimeKind.Unspecified), editor.FechaSolicitud);
     }
 
     [Fact]
@@ -117,7 +117,7 @@ public class SolicitudEdicionTests
     [MemberData(nameof(FechasDelSeguimiento))]
     public void Validacion_FechaDelSeguimiento_SeComparaConLaFechaDeSolicitud(string propiedad, string clave)
     {
-        DateTime fecha = new(2026, 2, 10);
+        DateTime fecha = new(2026, 2, 10, 0, 0, 0, DateTimeKind.Unspecified);
         var editor = EditorConFechaSolicitud(fecha);
 
         PonerFecha(editor, propiedad, fecha.AddDays(-1));
@@ -137,7 +137,7 @@ public class SolicitudEdicionTests
     [Fact]
     public void CambiarFechaSolicitud_RevalidaLasFechasDelSeguimiento()
     {
-        DateTime fecha = new(2026, 2, 10);
+        DateTime fecha = new(2026, 2, 10, 0, 0, 0, DateTimeKind.Unspecified);
         var editor = EditorConFechaSolicitud(fecha);
         editor.FechaEntrevista = fecha.AddDays(3);
         Assert.Empty(editor.GetErrors(nameof(editor.FechaEntrevista)));
@@ -208,7 +208,7 @@ public class SolicitudEdicionTests
     public void HayCambios_AlEditarUnHito_EsTrue()
     {
         var solicitud = new SolicitudBuilder().Construir();
-        solicitud.AgregarEvento(new Evento(new DateTime(2026, 3, 5), TipoEvento.Nota, "Primera nota"));
+        solicitud.AgregarEvento(new Evento(new DateTime(2026, 3, 5, 0, 0, 0, DateTimeKind.Unspecified), TipoEvento.Nota, "Primera nota"));
         var editor = new SolicitudEdicionViewModel(solicitud);
 
         editor.EventosEdicion[0].Descripcion = "Otra nota";
@@ -230,7 +230,7 @@ public class SolicitudEdicionTests
     public void HayCambios_AlQuitarUnHito_EsTrue()
     {
         Solicitud solicitud = new SolicitudBuilder()
-            .ConEventos(new Evento(new DateTime(2026, 3, 5), TipoEvento.Nota, "Primera nota"))
+            .ConEventos(new Evento(new DateTime(2026, 3, 5, 0, 0, 0, DateTimeKind.Unspecified), TipoEvento.Nota, "Primera nota"))
             .Construir();
         var editor = new SolicitudEdicionViewModel(solicitud);
 
@@ -279,7 +279,7 @@ public class SolicitudEdicionTests
     {
         var solicitud = new SolicitudBuilder().Construir();
         solicitud.AgregarEvento(new Evento(
-            new DateTime(2026, 3, 5),
+            new DateTime(2026, 3, 5, 0, 0, 0, DateTimeKind.Unspecified),
             TipoEvento.Entrevista,
             "Entrevista con RR. HH."));
         var editor = new SolicitudEdicionViewModel();
@@ -287,7 +287,7 @@ public class SolicitudEdicionTests
         editor.CargarDesde(solicitud);
 
         EventoViewModel copia = Assert.Single(editor.EventosEdicion);
-        Assert.Equal(new DateTime(2026, 3, 5), copia.Fecha);
+        Assert.Equal(new DateTime(2026, 3, 5, 0, 0, 0, DateTimeKind.Unspecified), copia.Fecha);
         Assert.Equal(TipoEvento.Entrevista, copia.Tipo);
         Assert.Equal("Entrevista con RR. HH.", copia.Descripcion);
     }
@@ -395,7 +395,7 @@ public class SolicitudEdicionTests
     [Fact]
     public void CargarDesde_CopiaElSeguimiento()
     {
-        DateTime fecha = new(2026, 1, 10);
+        DateTime fecha = new(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
         Solicitud solicitud = new SolicitudBuilder()
             .ConEstado(EstadoSolicitud.Rechazada)
             .ConMotivoRechazo(MotivoRechazo.Salario)
@@ -423,7 +423,7 @@ public class SolicitudEdicionTests
     [Fact]
     public void AplicarEstado_VuelcaEstadoMotivoYFechaCierre()
     {
-        DateTime cierre = new(2026, 2, 10);
+        DateTime cierre = new(2026, 2, 10, 0, 0, 0, DateTimeKind.Unspecified);
         Solicitud solicitud = new SolicitudBuilder()
             .ConEstado(EstadoSolicitud.Enviada)
             .Construir();
@@ -444,7 +444,7 @@ public class SolicitudEdicionTests
     [Fact]
     public void AplicarFechas_VuelcaEnvioEntrevistaYSeguimiento()
     {
-        DateTime fecha = new(2026, 2, 1);
+        DateTime fecha = new(2026, 2, 1, 0, 0, 0, DateTimeKind.Unspecified);
         Solicitud solicitud = new SolicitudBuilder()
             .ConFechaPrimeraRespuesta(fecha)
             .ConFechaCierre(fecha.AddDays(1))
@@ -470,7 +470,7 @@ public class SolicitudEdicionTests
     [Fact]
     public void AplicarA_FechaDeSolicitudPosteriorALaRespuesta_Lanza()
     {
-        DateTime fecha = new(2026, 2, 1);
+        DateTime fecha = new(2026, 2, 1, 0, 0, 0, DateTimeKind.Unspecified);
         var solicitud = new SolicitudBuilder().Construir();
         var editor = new SolicitudEdicionViewModel
         {
@@ -486,7 +486,7 @@ public class SolicitudEdicionTests
     [Fact]
     public void AplicarA_FechaDeSolicitudPosteriorAlCierre_Lanza()
     {
-        DateTime fecha = new(2026, 2, 1);
+        DateTime fecha = new(2026, 2, 1, 0, 0, 0, DateTimeKind.Unspecified);
         var solicitud = new SolicitudBuilder().Construir();
         var editor = new SolicitudEdicionViewModel
         {
@@ -502,8 +502,8 @@ public class SolicitudEdicionTests
     [Fact]
     public void CambiarFechaSolicitud_MueveElHitoDeEnvioEnElBuffer()
     {
-        DateTime anterior = new(2026, 1, 10);
-        DateTime nueva = new(2026, 1, 15);
+        DateTime anterior = new(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
+        DateTime nueva = new(2026, 1, 15, 0, 0, 0, DateTimeKind.Unspecified);
         Solicitud solicitud = new SolicitudBuilder()
             .ConFechaSolicitud(anterior)
             .ConEventos(new Evento(anterior, TipoEvento.SolicitudEnviada, "Enviada"))
@@ -520,8 +520,8 @@ public class SolicitudEdicionTests
     [Fact]
     public void CambiarFechaSolicitud_NoMueveUnHitoEditadoAMano()
     {
-        DateTime anterior = new(2026, 1, 10);
-        DateTime editada = new(2026, 1, 12);
+        DateTime anterior = new(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
+        DateTime editada = new(2026, 1, 12, 0, 0, 0, DateTimeKind.Unspecified);
         Solicitud solicitud = new SolicitudBuilder()
             .ConFechaSolicitud(anterior)
             .ConEventos(new Evento(editada, TipoEvento.SolicitudEnviada, "Enviada"))
@@ -529,7 +529,7 @@ public class SolicitudEdicionTests
         var editor = new SolicitudEdicionViewModel();
         editor.CargarDesde(solicitud);
 
-        editor.FechaSolicitud = new DateTime(2026, 1, 15);
+        editor.FechaSolicitud = new DateTime(2026, 1, 15, 0, 0, 0, DateTimeKind.Unspecified);
 
         Assert.Equal(editada, Assert.Single(editor.EventosEdicion).Fecha);
     }
@@ -537,8 +537,8 @@ public class SolicitudEdicionTests
     [Fact]
     public void CambiarFechaSolicitud_MueveElSeguimientoPropuesto()
     {
-        DateTime anterior = new(2026, 1, 10);
-        DateTime nueva = new(2026, 1, 15);
+        DateTime anterior = new(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
+        DateTime nueva = new(2026, 1, 15, 0, 0, 0, DateTimeKind.Unspecified);
         Solicitud solicitud = new SolicitudBuilder()
             .ConFechaSolicitud(anterior)
             .ConProximoSeguimiento(anterior.AddDays(7))
@@ -554,8 +554,8 @@ public class SolicitudEdicionTests
     [Fact]
     public void CambiarFechaSolicitud_NoMueveUnSeguimientoEditadoAMano()
     {
-        DateTime anterior = new(2026, 1, 10);
-        DateTime seguimiento = new(2026, 1, 25);
+        DateTime anterior = new(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
+        DateTime seguimiento = new(2026, 1, 25, 0, 0, 0, DateTimeKind.Unspecified);
         Solicitud solicitud = new SolicitudBuilder()
             .ConFechaSolicitud(anterior)
             .ConProximoSeguimiento(seguimiento)
@@ -563,7 +563,7 @@ public class SolicitudEdicionTests
         var editor = new SolicitudEdicionViewModel();
         editor.CargarDesde(solicitud);
 
-        editor.FechaSolicitud = new DateTime(2026, 1, 15);
+        editor.FechaSolicitud = new DateTime(2026, 1, 15, 0, 0, 0, DateTimeKind.Unspecified);
 
         Assert.Equal(seguimiento, editor.ProximoSeguimiento);
     }
@@ -571,8 +571,8 @@ public class SolicitudEdicionTests
     [Fact]
     public void CambiarFechaSolicitud_NoMueveElSeguimientoSiYaSeReabrio()
     {
-        DateTime anterior = new(2026, 1, 10);
-        DateTime nueva = new(2026, 1, 15);
+        DateTime anterior = new(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
+        DateTime nueva = new(2026, 1, 15, 0, 0, 0, DateTimeKind.Unspecified);
         DateTime seguimiento = anterior.AddDays(7);
         Solicitud solicitud = new SolicitudBuilder()
             .ConFechaSolicitud(anterior)
@@ -592,7 +592,7 @@ public class SolicitudEdicionTests
     [Fact]
     public void CambiarFechaSolicitud_NoMueveElSeguimientoSiLaReaperturaEstaPendiente()
     {
-        DateTime anterior = new(2026, 1, 10);
+        DateTime anterior = new(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
         DateTime seguimiento = anterior.AddDays(7);
         Solicitud solicitud = new SolicitudBuilder()
             .ConEstado(EstadoSolicitud.Rechazada)
@@ -604,7 +604,7 @@ public class SolicitudEdicionTests
         editor.CargarDesde(solicitud);
         editor.Estado = EstadoSolicitud.EntrevistaTecnica;
 
-        editor.FechaSolicitud = new DateTime(2026, 1, 15);
+        editor.FechaSolicitud = new DateTime(2026, 1, 15, 0, 0, 0, DateTimeKind.Unspecified);
 
         Assert.Equal(seguimiento, editor.ProximoSeguimiento);
     }
@@ -612,8 +612,8 @@ public class SolicitudEdicionTests
     [Fact]
     public void CambiarFechaSolicitud_AlGuardar_NoVuelveAlValorAnterior()
     {
-        DateTime anterior = new(2026, 1, 10);
-        DateTime nueva = new(2026, 1, 15);
+        DateTime anterior = new(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
+        DateTime nueva = new(2026, 1, 15, 0, 0, 0, DateTimeKind.Unspecified);
         Solicitud solicitud = new SolicitudBuilder()
             .ConEmpresa("ACME")
             .ConPuesto("Dev")
@@ -642,7 +642,7 @@ public class SolicitudEdicionTests
     [Fact]
     public void AplicarRespuesta_VuelcaFechaYRespuestaDeLaEmpresa()
     {
-        DateTime fecha = new(2026, 3, 1);
+        DateTime fecha = new(2026, 3, 1, 0, 0, 0, DateTimeKind.Unspecified);
         Solicitud solicitud = new SolicitudBuilder()
             .ConFechaPrimeraRespuesta(fecha.AddDays(-1))
             .ConRespuestaEmpresa("Antigua")
@@ -720,7 +720,7 @@ public class SolicitudEdicionTests
     {
         var solicitud = new SolicitudBuilder()
             .ConEstado(EstadoSolicitud.Rechazada)
-            .ConFechaCierre(new DateTime(2026, 10, 10))
+            .ConFechaCierre(new DateTime(2026, 10, 10, 0, 0, 0, DateTimeKind.Unspecified))
             .Construir();
         solicitud.Reabrir(EstadoSolicitud.Enviada, "Retomamos el proceso");
 
@@ -738,14 +738,14 @@ public class SolicitudEdicionTests
     public void ReaperturaResumen_SinPrefijo_UsaLaDescripcionEntera()
     {
         var solicitud = new SolicitudBuilder().Construir();
-        solicitud.AgregarEvento(new Evento(new DateTime(2026, 10, 10), TipoEvento.Reapertura, "Retomamos el proceso"));
+        solicitud.AgregarEvento(new Evento(new DateTime(2026, 10, 10, 0, 0, 0, DateTimeKind.Unspecified), TipoEvento.Reapertura, "Retomamos el proceso"));
 
         var editor = new SolicitudEdicionViewModel(solicitud);
 
         Assert.Equal(
             string.Format(
                 Localizacion.Texto("Seguimiento.ReaperturaResumen"),
-                new DateTime(2026, 10, 10).ToString("d", Localizacion.CulturaActual),
+                new DateTime(2026, 10, 10, 0, 0, 0, DateTimeKind.Unspecified).ToString("d", Localizacion.CulturaActual),
                 "Retomamos el proceso"),
             editor.ReaperturaResumen);
     }
@@ -934,7 +934,7 @@ public class SolicitudEdicionTests
     [Fact]
     public void AplicarA_VuelcaTodosLosGruposDelEditor()
     {
-        DateTime fecha = new(2026, 2, 1);
+        DateTime fecha = new(2026, 2, 1, 0, 0, 0, DateTimeKind.Unspecified);
         Solicitud solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         var editor = new SolicitudEdicionViewModel
         {
@@ -1147,7 +1147,7 @@ public class SolicitudEdicionTests
     [Fact]
     public void ValidarFechaPosteriorALaSolicitud_SinEditorOSinFecha_NoEsError()
     {
-        var editor = EditorConFechaSolicitud(new DateTime(2026, 2, 10));
+        var editor = EditorConFechaSolicitud(new DateTime(2026, 2, 10, 0, 0, 0, DateTimeKind.Unspecified));
 
         Assert.Equal(
             ValidationResult.Success,
@@ -1300,8 +1300,8 @@ public class SolicitudEdicionTests
     [Fact]
     public void CambiarFechaSolicitud_NoMueveUnHitoConFechaDistinta()
     {
-        DateTime anterior = new(2026, 1, 10);
-        DateTime nueva = new(2026, 1, 15);
+        DateTime anterior = new(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
+        DateTime nueva = new(2026, 1, 15, 0, 0, 0, DateTimeKind.Unspecified);
         Solicitud solicitud = new SolicitudBuilder()
             .ConFechaSolicitud(anterior)
             .ConEventos(new Evento(anterior.AddDays(1), TipoEvento.SolicitudEnviada, "Enviada"))
@@ -1317,8 +1317,8 @@ public class SolicitudEdicionTests
     [Fact]
     public void CambiarFechaSolicitud_NoMueveUnHitoDeTipoDistinto()
     {
-        DateTime anterior = new(2026, 1, 10);
-        DateTime nueva = new(2026, 1, 15);
+        DateTime anterior = new(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
+        DateTime nueva = new(2026, 1, 15, 0, 0, 0, DateTimeKind.Unspecified);
         Solicitud solicitud = new SolicitudBuilder()
             .ConFechaSolicitud(anterior)
             .ConEventos(new Evento(anterior, TipoEvento.Respuesta, "Respondió"))
@@ -1334,8 +1334,8 @@ public class SolicitudEdicionTests
     [Fact]
     public void ActualizarFechas_NoMueveElHitoConFechaDistinta()
     {
-        DateTime anterior = new(2026, 1, 10);
-        DateTime nueva = new(2026, 1, 15);
+        DateTime anterior = new(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
+        DateTime nueva = new(2026, 1, 15, 0, 0, 0, DateTimeKind.Unspecified);
         Solicitud solicitud = new SolicitudBuilder()
             .ConFechaSolicitud(anterior)
             .ConEventos(new Evento(anterior.AddDays(1), TipoEvento.SolicitudEnviada, "Enviada"))
@@ -1349,8 +1349,8 @@ public class SolicitudEdicionTests
     [Fact]
     public void ActualizarFechas_NoMueveElHitoDeTipoDistinto()
     {
-        DateTime anterior = new(2026, 1, 10);
-        DateTime nueva = new(2026, 1, 15);
+        DateTime anterior = new(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
+        DateTime nueva = new(2026, 1, 15, 0, 0, 0, DateTimeKind.Unspecified);
         Solicitud solicitud = new SolicitudBuilder()
             .ConFechaSolicitud(anterior)
             .ConEventos(new Evento(anterior, TipoEvento.Respuesta, "Respondió"))

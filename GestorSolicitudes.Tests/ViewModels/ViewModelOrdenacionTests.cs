@@ -74,7 +74,7 @@ public class ViewModelOrdenacionTests
 
     private static void AnadirOrdenable(AppDbContext db, string empresa, int valor)
     {
-        var fecha = new DateTime(2026, 1, 1);
+        var fecha = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Unspecified);
         db.Solicitudes.Add(new SolicitudBuilder()
             .ConEmpresa(empresa)
             .ConPuesto($"P{valor}")
