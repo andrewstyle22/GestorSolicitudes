@@ -751,7 +751,7 @@ public class SolicitudEdicionTests
     }
 
     [Fact]
-    public void EliminarEvento_Reapertura_DejaElResumenVacio()
+    public void EliminarEvento_Reapertura_ConservaElResumenPersistente()
     {
         var solicitud = new SolicitudBuilder()
             .ConEstado(EstadoSolicitud.Rechazada)
@@ -761,7 +761,8 @@ public class SolicitudEdicionTests
 
         editor.EliminarEvento(editor.EventosEdicion.Single(e => e.Tipo == TipoEvento.Reapertura));
 
-        Assert.Null(editor.ReaperturaResumen);
+        Assert.NotNull(editor.ReaperturaResumen);
+        Assert.Contains("Retomamos el proceso", editor.ReaperturaResumen);
     }
 
     [Fact]

@@ -64,6 +64,7 @@ internal static class EsquemaDb
 
         CrearTablaDocumentos(conexion);
         CrearTablaEventos(conexion);
+        CrearTablaReaperturas(conexion);
         SincronizarColumnasDeEntidades(conexion, ruta);
     }
 
@@ -102,6 +103,27 @@ internal static class EsquemaDb
                 "Tipo" INTEGER NOT NULL,
                 "Descripcion" TEXT NOT NULL,
                 CONSTRAINT "FK_Eventos_Solicitudes_SolicitudId"
+                    FOREIGN KEY ("SolicitudId") REFERENCES "Solicitudes" ("Id") ON DELETE CASCADE
+            );
+            """;
+        command.ExecuteNonQuery();
+    }
+
+    private static void CrearTablaReaperturas(SqliteConnection conexion)
+    {
+        using var command = conexion.CreateCommand();
+        command.CommandText = """
+            CREATE TABLE IF NOT EXISTS "Reaperturas" (
+                "Id" INTEGER NOT NULL CONSTRAINT "PK_Reaperturas" PRIMARY KEY AUTOINCREMENT,
+                "SolicitudId" INTEGER NOT NULL,
+                "Fecha" TEXT NOT NULL,
+                "EstadoAnterior" INTEGER NOT NULL,
+                "FechaCierreAnterior" TEXT NULL,
+                "MotivoAnterior" INTEGER NULL,
+                "EstadoNuevo" INTEGER NOT NULL,
+                "Nota" TEXT NOT NULL,
+                "Descripcion" TEXT NOT NULL,
+                CONSTRAINT "FK_Reaperturas_Solicitudes_SolicitudId"
                     FOREIGN KEY ("SolicitudId") REFERENCES "Solicitudes" ("Id") ON DELETE CASCADE
             );
             """;

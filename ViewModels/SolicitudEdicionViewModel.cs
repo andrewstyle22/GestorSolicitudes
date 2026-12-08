@@ -178,6 +178,8 @@ public sealed partial class SolicitudEdicionViewModel : ObservableValidator
     /// <summary>Historial de la solicitud abierta, como copias editables.</summary>
     public ObservableCollection<EventoViewModel> EventosEdicion { get; } = [];
 
+    private Solicitud? solicitudAbierta;
+
     /// <summary>
     /// Resumen del último hito de reapertura, o null si la candidatura no se ha reabierto.
     /// El cierre anterior y la nota solo existen en el texto del hito.
@@ -186,6 +188,15 @@ public sealed partial class SolicitudEdicionViewModel : ObservableValidator
     {
         get
         {
+            Reapertura? reapertura = this.solicitudAbierta?.Reaperturas.LastOrDefault();
+            if (reapertura is not null)
+            {
+                return string.Format(
+                    Localizacion.Texto("Seguimiento.ReaperturaResumen"),
+                    reapertura.Fecha.ToString("d", Localizacion.CulturaActual),
+                    reapertura.Descripcion);
+            }
+
             EventoViewModel? evento = this.EventosEdicion.LastOrDefault(e => e.Tipo == TipoEvento.Reapertura);
             if (evento is null)
             {
@@ -446,6 +457,7 @@ public sealed partial class SolicitudEdicionViewModel : ObservableValidator
 
     public void CargarDesde(Solicitud solicitud)
     {
+        this.solicitudAbierta = solicitud;
         this.Empresa = solicitud.Empresa;
         this.Puesto = solicitud.Puesto;
         this.EnlaceOferta = solicitud.EnlaceOferta;

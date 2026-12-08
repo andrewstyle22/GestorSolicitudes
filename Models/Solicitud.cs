@@ -360,6 +360,9 @@ public class Solicitud
         }
 
         DateTime hoy = this.Hoy;
+        EstadoSolicitud estadoAnterior = this.Estado;
+        DateTime? fechaCierreAnterior = this.FechaCierre;
+        MotivoRechazo? motivoAnterior = this.MotivoRechazo;
         string cierreAnterior = this.DescribirCierre();
         string? notaRecortada = Recortar(nota, LongitudMaximaNotaReapertura, "La nota de la reapertura");
 
@@ -372,6 +375,15 @@ public class Solicitud
         this.ProponerSeguimiento();
 
         string descripcion = $"{PrefijoHitoReapertura}Antes: {cierreAnterior}. {notaRecortada}";
+
+        this.reaperturas.Add(new Reapertura(
+            hoy,
+            estadoAnterior,
+            fechaCierreAnterior,
+            motivoAnterior,
+            nuevoEstado,
+            cierreAnterior,
+            notaRecortada!));
 
         this.AgregarEvento(new Evento(hoy, TipoEvento.Reapertura, descripcion));
     }
@@ -462,6 +474,10 @@ public class Solicitud
     public void QuitarCarta() => this.NombreOriginalCarta = null;
 
     private readonly List<Evento> eventos = [];
+    private readonly List<Reapertura> reaperturas = [];
+
+    /// <summary>Gets historial duradero de reaperturas, independiente de los hitos editables.</summary>
+    public IReadOnlyList<Reapertura> Reaperturas => this.reaperturas;
 
     /// <summary>Gets historial cronológico: cada llamada, prueba o entrevista.</summary>
     public IReadOnlyList<Evento> Eventos => this.eventos;

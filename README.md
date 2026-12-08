@@ -214,6 +214,7 @@ a `Views` dentro de un ViewModel tumba el CI.
 ```
 Models/Solicitud.cs, Models/Evento.cs, Models/DatosOferta.cs, Models/Enumeraciones.cs → modelo, datos de oferta y enums con [Description]
 Models/DocumentosSolicitud.cs → CV y carta de cada candidatura en la base de datos (una fila por candidatura)
+Models/Reapertura.cs → historial persistente de reaperturas, independiente del hito editable
 Models/EstadoSolicitudExtensiones.cs → estados cerrados y motivos de cierre permitidos por estado
 Models/EmbudoPeriodo.cs → periodo del embudo
 Data/AppDbContext.cs → SQLite: EnsureCreated, DbSets y mapeo del modelo

@@ -634,6 +634,27 @@ public class SolicitudTests
     }
 
     [Fact]
+    public void Reabrir_GuardaUnRegistroDuraderoDelCierreAnterior()
+    {
+        var solicitud = new SolicitudBuilder()
+            .ConEstado(EstadoSolicitud.Rechazada)
+            .ConMotivoRechazo(MotivoRechazo.CulturalFit)
+            .ConFechaCierre(new DateTime(2026, 10, 10))
+            .Construir();
+
+        solicitud.Reabrir(EstadoSolicitud.EntrevistaTecnica, "perfil no adecuado");
+
+        Reapertura reapertura = Assert.Single(solicitud.Reaperturas);
+        Assert.Equal(DateTime.Today, reapertura.Fecha);
+        Assert.Equal(EstadoSolicitud.Rechazada, reapertura.EstadoAnterior);
+        Assert.Equal(new DateTime(2026, 10, 10), reapertura.FechaCierreAnterior);
+        Assert.Equal(MotivoRechazo.CulturalFit, reapertura.MotivoAnterior);
+        Assert.Equal(EstadoSolicitud.EntrevistaTecnica, reapertura.EstadoNuevo);
+        Assert.Equal("perfil no adecuado", reapertura.Nota);
+        Assert.Equal("Antes: Descartado por la empresa (10/10, No encajaba con el equipo/cultura). perfil no adecuado", reapertura.Descripcion);
+    }
+
+    [Fact]
     public void Reabrir_ElHitoEmpiezaPorElPrefijoCompartidoConLaFranja()
     {
         var solicitud = new SolicitudBuilder()

@@ -11,6 +11,8 @@ public class AppDbContext : DbContext
 
     public DbSet<Evento> Eventos => this.Set<Evento>();
 
+    public DbSet<Reapertura> Reaperturas => this.Set<Reapertura>();
+
     /// <summary>
     /// Gets %APPDATA%\GestorSolicitudes\solicitudes.db — fuera de la carpeta del ejecutable,
     /// para que recompilar o mover la app no se lleve los datos por delante.
@@ -72,6 +74,10 @@ public class AppDbContext : DbContext
                    .WithOne(e => e.Solicitud!)
                    .HasForeignKey(e => e.SolicitudId)
                    .OnDelete(DeleteBehavior.Cascade);
+            entidad.HasMany(s => s.Reaperturas)
+                   .WithOne(r => r.Solicitud!)
+                   .HasForeignKey(r => r.SolicitudId)
+                   .OnDelete(DeleteBehavior.Cascade);
         });
 
         // Documentos en tabla aparte, sin navegación desde Solicitud: nada los carga al
@@ -88,6 +94,7 @@ public class AppDbContext : DbContext
         // Evento se muta por Actualizar, no por setter público: EF lee y escribe sus
         // propiedades por el campo de respaldo, no por la propiedad.
         modelBuilder.Entity<Evento>().UsePropertyAccessMode(PropertyAccessMode.Field);
+        modelBuilder.Entity<Reapertura>().UsePropertyAccessMode(PropertyAccessMode.Field);
 
         base.OnModelCreating(modelBuilder);
     }

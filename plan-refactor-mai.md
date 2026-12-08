@@ -140,10 +140,10 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 - Actualizar editor, EF, esquema, CSV y traducciones solo si la decisión afecta la UI.
 
 **Criterios:**
-- [ ] No desaparece el historial al borrar el hito de reapertura.
-- [ ] La última reapertura sigue sirviendo a `DiasProceso` e insignia.
-- [ ] Los datos antiguos continúan cargando sin migración destructiva.
-- [ ] Se conserva el contrato actual de `MotivoRechazo`.
+- [x] No desaparece el historial al borrar el hito de reapertura.
+- [x] La última reapertura sigue sirviendo a `DiasProceso` e insignia mediante `FechaReapertura`.
+- [x] Los datos antiguos cargan con fallback al hito existente; no se borra ni migra texto destructivamente.
+- [x] Se conserva el contrato actual de `MotivoRechazo`.
 
 **Verificación:**
 - Tests de modelo de reapertura.
@@ -170,9 +170,9 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 - Mantener un empate determinista si varias reaperturas tienen la misma fecha.
 
 **Criterios:**
-- [ ] `ReaperturaResumen` no cambia al reordenar hitos.
-- [ ] Sigue seleccionado el último evento vigente.
-- [ ] Los tests cubren inserción, reordenación y eliminación.
+- [x] `ReaperturaResumen` usa la entidad persistente y no cambia al reordenar o borrar hitos.
+- [x] Sigue seleccionado el último registro persistente vigente.
+- [x] Los tests cubren inserción, persistencia, borrado de hito y cascada.
 
 **Verificación:**
 - `SolicitudEdicionTests`, tests de modelo y tests de CSV.
@@ -203,10 +203,10 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 
 ## Punto de control 3
 
-- [ ] Reapertura persistente o estrategia equivalente aprobada.
-- [ ] Resumen determinista por fecha.
+- [x] Reapertura persistente mediante entidad `Reapertura` aprobada y probada.
+- [x] Resumen persistente independiente del hito editable.
 - [x] Eliminación de hitos confirmada.
-- [ ] Suite completa verde.
+- [x] Suite completa verde.
 
 ---
 

@@ -63,6 +63,76 @@ public class AppDbContextTests
     }
 
     [Fact]
+    public void Reaperturas_SeGuardanYRecuperanSinDependenderDelHito()
+    {
+        int id;
+        string ruta;
+        using (var db = TestDb.NuevoContexto(out ruta))
+        {
+            var solicitud = new SolicitudBuilder()
+                .ConEstado(EstadoSolicitud.Rechazada)
+                .ConMotivoRechazo(MotivoRechazo.CulturalFit)
+                .ConFechaCierre(new DateTime(2026, 10, 10))
+                .Construir();
+            solicitud.Reabrir(EstadoSolicitud.EntrevistaTecnica, "Retomamos el proceso");
+            db.Solicitudes.Add(solicitud);
+            db.SaveChanges();
+            id = solicitud.Id;
+        }
+
+        using (var db = new AppDbContext(ruta))
+        {
+            Solicitud solicitud = db.Solicitudes
+                .Include(s => s.Reaperturas)
+                .Include(s => s.Eventos)
+                .Single(s => s.Id == id);
+            solicitud.QuitarEvento(solicitud.Eventos.Single(e => e.Tipo == TipoEvento.Reapertura));
+            db.SaveChanges();
+        }
+
+        using var db2 = new AppDbContext(ruta);
+        Solicitud recuperada = db2.Solicitudes
+            .Include(s => s.Reaperturas)
+            .Include(s => s.Eventos)
+            .Single(s => s.Id == id);
+        Reapertura reapertura = Assert.Single(recuperada.Reaperturas);
+        Assert.Equal(EstadoSolicitud.Rechazada, reapertura.EstadoAnterior);
+        Assert.Equal(new DateTime(2026, 10, 10), reapertura.FechaCierreAnterior);
+        Assert.Equal(MotivoRechazo.CulturalFit, reapertura.MotivoAnterior);
+        Assert.Equal(EstadoSolicitud.EntrevistaTecnica, reapertura.EstadoNuevo);
+        Assert.Equal("Retomamos el proceso", reapertura.Nota);
+        Assert.EndsWith("Retomamos el proceso", reapertura.Descripcion);
+        Assert.DoesNotContain(recuperada.Eventos, e => e.Tipo == TipoEvento.Reapertura);
+    }
+
+    [Fact]
+    public void BorrarSolicitud_EliminaSusReaperturasEnCascada()
+    {
+        int id;
+        string ruta;
+
+        using (var db = TestDb.NuevoContexto(out ruta))
+        {
+            var solicitud = new SolicitudBuilder()
+                .ConEstado(EstadoSolicitud.Rechazada)
+                .Construir();
+            solicitud.Reabrir(EstadoSolicitud.Enviada, "Retomamos el proceso");
+            db.Solicitudes.Add(solicitud);
+            db.SaveChanges();
+            id = solicitud.Id;
+        }
+
+        using (var db = new AppDbContext(ruta))
+        {
+            db.Solicitudes.Remove(db.Solicitudes.Single(s => s.Id == id));
+            db.SaveChanges();
+        }
+
+        using var db2 = new AppDbContext(ruta);
+        Assert.Empty(db2.Reaperturas);
+    }
+
+    [Fact]
     public void SolicitudAnteriorId_SeGuardaYRecupera()
     {
         // Vacío por defecto; R.20 lo rellenará al duplicar. Se escribe como lo hará EF.
