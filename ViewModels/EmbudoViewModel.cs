@@ -27,8 +27,21 @@ internal sealed partial class EmbudoViewModel : ObservableObject
     [ObservableProperty]
     private IReadOnlyList<EmbudoPeriodo> periodosEmbudo = [];
 
-    [ObservableProperty]
     private GranularidadEmbudo granularidadGrafica = GranularidadEmbudo.Mes;
+
+    public GranularidadEmbudo GranularidadGrafica
+    {
+        get => this.granularidadGrafica;
+        set
+        {
+            if (this.SetProperty(ref this.granularidadGrafica, value))
+            {
+                this.OnPropertyChanged(nameof(this.TituloGrafica));
+                this.ActualizarLimites();
+                this.RecargarSiVisible();
+            }
+        }
+    }
 
     private EnumItem? granularidadEmbudoItem;
 
@@ -51,8 +64,21 @@ internal sealed partial class EmbudoViewModel : ObservableObject
         }
     }
 
-    [ObservableProperty]
     private int desplazamientoPeriodo;
+
+    public int DesplazamientoPeriodo
+    {
+        get => this.desplazamientoPeriodo;
+        set
+        {
+            if (this.SetProperty(ref this.desplazamientoPeriodo, value))
+            {
+                this.PuedeAvanzarPeriodo = value > 0;
+                this.ActualizarLimites();
+                this.RecargarSiVisible();
+            }
+        }
+    }
 
     [ObservableProperty]
     private bool puedeAvanzarPeriodo;
@@ -110,20 +136,6 @@ internal sealed partial class EmbudoViewModel : ObservableObject
     internal void PeriodoSiguiente() => this.DesplazamientoPeriodo = Math.Max(0, this.DesplazamientoPeriodo - 1);
 
     internal void IrAHoy() => this.DesplazamientoPeriodo = 0;
-
-    partial void OnGranularidadGraficaChanged(GranularidadEmbudo value)
-    {
-        this.OnPropertyChanged(nameof(this.TituloGrafica));
-        this.ActualizarLimites();
-        this.RecargarSiVisible();
-    }
-
-    partial void OnDesplazamientoPeriodoChanged(int value)
-    {
-        this.PuedeAvanzarPeriodo = value > 0;
-        this.ActualizarLimites();
-        this.RecargarSiVisible();
-    }
 
     /// <summary>Calcula los doce periodos usando los hitos persistidos del historial.</summary>
     private void Actualizar()

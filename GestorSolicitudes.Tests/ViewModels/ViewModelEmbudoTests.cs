@@ -180,6 +180,27 @@ public class ViewModelEmbudoTests
     }
 
     [Fact]
+    public void CambiosDeGranularidadYDesplazamiento_NotificanLasPropiedadesDerivadas()
+    {
+        using var db = TestDb.NuevoContexto();
+        using var vm = MainViewModelDePrueba.Crear(db);
+        vm.VerGrafica = true;
+        var notificadas = new List<string?>();
+        vm.PropertyChanged += (_, e) => notificadas.Add(e.PropertyName);
+
+        vm.GranularidadGrafica = GranularidadEmbudo.Dia;
+
+        Assert.Contains(nameof(MainViewModel.TituloGrafica), notificadas);
+        Assert.Contains(nameof(MainViewModel.PeriodosEmbudo), notificadas);
+
+        notificadas.Clear();
+        vm.DesplazamientoPeriodo = 1;
+
+        Assert.Contains(nameof(MainViewModel.PuedeAvanzarPeriodo), notificadas);
+        Assert.Contains(nameof(MainViewModel.PeriodosEmbudo), notificadas);
+    }
+
+    [Fact]
     public void PeriodoAnteriorY_Siguiente_MuevenLaVentanaYNoPasanDelHoy()
     {
         using var db = TestDb.NuevoContexto();
