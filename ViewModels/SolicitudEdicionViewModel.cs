@@ -188,7 +188,9 @@ public sealed partial class SolicitudEdicionViewModel : ObservableValidator
     {
         get
         {
-            Reapertura? reapertura = this.solicitudAbierta?.Reaperturas.LastOrDefault();
+            Reapertura? reapertura = this.solicitudAbierta?.Reaperturas is { Count: > 0 } reaperturas
+                ? reaperturas[^1]
+                : null;
             if (reapertura is not null)
             {
                 return string.Format(

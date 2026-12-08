@@ -1,6 +1,7 @@
 namespace GestorSolicitudes.Models;
 
 using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.CodeAnalysis;
 
 /// <summary>
 /// Registro persistente de una reapertura: conserva el cierre anterior y la nota independiente
@@ -8,6 +9,8 @@ using System.ComponentModel.DataAnnotations;
 /// </summary>
 public sealed class Reapertura
 {
+    private const string JustificacionEf = "EF Core escribe esta propiedad por campo";
+
     private Reapertura()
     {
     }
@@ -30,10 +33,13 @@ public sealed class Reapertura
         this.Descripcion = $"Antes: {cierreAnterior}. {nota}";
     }
 
+    [SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed", Justification = JustificacionEf)]
     public int Id { get; private set; }
 
+    [SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed", Justification = JustificacionEf)]
     public int SolicitudId { get; private set; }
 
+    [SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed", Justification = JustificacionEf)]
     public Solicitud? Solicitud { get; private set; }
 
     public DateTime Fecha { get; private set; }
