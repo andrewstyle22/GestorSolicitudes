@@ -26,6 +26,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly Reloj reloj;
     private readonly EmbudoViewModel embudoVm;
     private readonly GuardadoSolicitud guardado;
+    private readonly CambiosPendientes cambiosPendientes;
     private bool actualizandoIdioma;
 
     // Constructor con base de datos, preferencias y servicios propios: los tests usan una base
@@ -48,6 +49,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         this.ColumnasVm = new ColumnasViewModel(rutaColumnas);
         this.dialogo = dialogo;
         this.guardado = new GuardadoSolicitud(db, dialogo);
+        this.cambiosPendientes = new CambiosPendientes(db, dialogo);
         this.cambiarIdioma = cambiarIdioma ?? (_ => { });
         this.rutaPreferenciaCsv = rutaPreferenciaCsv ?? PreferenciaCsv.Ruta;
         this.carpetaTemporales = carpetaTemporales ?? TemporalesAdjuntos.Carpeta;
@@ -898,27 +900,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// puede continuar con la acción pedida: sin cambios o guardados, sí; descartados, sí tras la
     /// misma limpieza que Cancelar; Cancelar, no.
     /// </summary>
-    internal bool ResolverCambiosPendientes()
-    {
-        // Un guardado fallido deja la entidad modificada en EF aunque el búfer se haya recargado.
-        if (this.Editor is null || (!this.Editor.HayCambios && !this.db.ChangeTracker.HasChanges()))
-        {
-            return true;
-        }
-
-        switch (this.dialogo.PreguntarGuardar(
-            Localizacion.Texto("Mensaje.CambiosSinGuardar"),
-            Localizacion.Texto("Titulo.CambiosSinGuardar")))
-        {
-            case ResultadoGuardar.Guardar:
-                return this.TryGuardar();
-            case ResultadoGuardar.Descartar:
-                this.DescartarCambios();
-                return true;
-            default:
-                return false;
-        }
-    }
+    internal bool ResolverCambiosPendientes() =>
+        this.cambiosPendientes.Resolver(this.Editor, this.TryGuardar);
 
     /// <summary>Cierra el panel y refresca lista, cabecera y embudo.</summary>
     private void CerrarEdicion()
@@ -937,18 +920,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
-        this.DescartarCambios();
+        this.cambiosPendientes.Descartar();
 
         this.Abrir(null);
         this.SolicitudSeleccionada = null;
         this.Recargar();
     }
-
-    /// <summary>
-    /// Tira los cambios del búfer y desengancha lo que EF tenía en seguimiento, para que la
-    /// próxima consulta vuelva a leer de la base.
-    /// </summary>
-    private void DescartarCambios() => this.db.ChangeTracker.Clear();
 
     [RelayCommand]
     private void Eliminar()

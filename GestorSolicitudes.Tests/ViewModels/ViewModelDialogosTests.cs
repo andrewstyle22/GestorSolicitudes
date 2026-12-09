@@ -167,6 +167,31 @@ public class ViewModelDialogosTests
         Assert.Equal("cv.pdf", db.Solicitudes.AsNoTracking().Single().NombreOriginalCv);
     }
 
+    [Theory]
+    [InlineData(ResultadoGuardar.Guardar, true)]
+    [InlineData(ResultadoGuardar.Descartar, true)]
+    [InlineData(ResultadoGuardar.Cancelar, false)]
+    public void CambiosPendientes_Resolver_DevuelveSiSePuedeContinuar(
+        ResultadoGuardar respuesta,
+        bool esperado)
+    {
+        using var db = TestDb.NuevoContexto();
+        var dialogo = new DialogoFalso { RespuestaPreguntarGuardar = respuesta };
+        var pendientes = new CambiosPendientes(db, dialogo);
+        var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
+        db.Solicitudes.Add(solicitud);
+        db.SaveChanges();
+        var editor = new SolicitudEdicionViewModel(solicitud, new Reloj(new RelojFijo(2026, 12, 9)));
+        editor.Puesto = "Analista";
+        bool guardado = false;
+
+        Assert.Equal(esperado, pendientes.Resolver(editor, () => guardado = true));
+
+        Assert.Single(dialogo.PreguntasGuardar);
+        Assert.Equal(respuesta == ResultadoGuardar.Guardar, guardado);
+        Assert.Equal(respuesta == ResultadoGuardar.Descartar, db.Entry(solicitud).State == EntityState.Detached);
+    }
+
     [Fact]
     public void TryGuardar_CuandoFallaLaBase_ElEditorConservaHayCambios()
     {
