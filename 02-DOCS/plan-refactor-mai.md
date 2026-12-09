@@ -366,9 +366,9 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 - Mantener 2 MB y `FileShare.Read`.
 
 **Criterios:**
-- [ ] Todos los límites usan la misma constante.
-- [ ] Los límites exactos tienen tests.
-- [ ] No se reserva memoria antes de comprobar tamaño.
+- [x] Todos los límites usan la misma constante.
+- [x] Los límites exactos tienen tests.
+- [x] No se reserva memoria antes de comprobar tamaño.
 
 **Estimación:** S/M.
 
@@ -389,9 +389,9 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 
 ## Punto de control 6
 
-- [ ] Migración probada sin pérdida de archivos.
-- [ ] Límite de 2 MB unificado.
-- [ ] Temporales seguros entre instancias.
+- [x] Migración probada sin pérdida de archivos.
+- [x] Límite de 2 MB unificado.
+- [x] Temporales seguros entre instancias.
 
 ---
 
