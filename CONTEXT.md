@@ -55,6 +55,7 @@ Plan en curso: `02-DOCS/plan-refactor-mai.md` (leer solo la sección en curso). 
 - XAML nuevo: `<Page>` en el csproj; todo texto visible con clave es/en/de.
 - Un commit, una idea reversible, mensaje en español; sin push salvo que se pida.
 - Cada paso del plan, su commit con su mensaje y su test; no fusiones pasos.
+- Toda corrección (bug, issue de Sonar, test en rojo) acaba en su commit `fix: …` al arreglarla, sin pedir permiso.
 - Al terminar cada paso, este fichero se actualiza en el mismo commit.
 - `TreatWarningsAsErrors`: no dejar miembros sin usar entre commits.
 
