@@ -2,7 +2,7 @@
 Plan en curso: `02-DOCS/plan-refactor-mai.md` (leer solo la sección en curso). Los planes completados (reorganización en carpetas y Helpers incluidos), las revisiones de clean code y la auditoría Ponytail se retiraron; su historial está en git y las decisiones de diseño, en `02-DOCS/decisiones/`.
 
 ## Siguiente paso concreto
-5.1 Definir el límite del contexto de sesión
+6.1 Eliminar ambigüedad en el resultado de migración
 
 ## Decisiones vigentes
 - Ordenación: el `DataGrid` marca la flecha, pero ordena el ViewModel sobre la lista filtrada entera y repagina; ordenar en el control solo habría reordenado la página visible.
@@ -48,6 +48,7 @@ Plan en curso: `02-DOCS/plan-refactor-mai.md` (leer solo la sección en curso). 
 - Reloj: `Reloj` (`Infrastructure`) envuelve `System.TimeProvider` y devuelve `DateTimeKind.Unspecified`; solo `Reloj` y la marca de `RegistroErrores` pueden leer la hora del sistema (`DateTime.Today`/`Now`/`UtcNow`), y un test de `FuentesTests` lo vigila. Se mantiene `DateTime` (sin `DateOnly`) porque SQLite y `DatePicker` lo usan.
 - `Solicitud` recibe un `TimeProvider` opcional guardado en un campo no mapeado (el constructor de EF usa el del sistema) y calcula `Hoy` con `DateTimeKind.Unspecified`, para conservar `DiasProceso` y `SeguimientoPendiente` como propiedades; `SeguimientoPendienteEn(DateTime)` permite a los helpers usar la fecha del reloj sin depender de `Infrastructure`, y `CrearCopia` conserva el proveedor. Los helpers reciben la fecha como parámetro.
 - `MainViewModel`, `SolicitudEdicionViewModel` y `EventoViewModel` reciben un `Reloj` opcional al final; los calendarios del filtro y el editor arrancan con `reloj.Hoy`, y `Nueva`, `Abrir` y `AnadirEvento` le pasan el mismo reloj, para que «hoy» salga de un único punto. Los tests nuevos usan `RelojFijo`.
+- Descartar vacía el `ChangeTracker` entero: un guardado fallido deja la solicitud modificada y sus hitos y documentos añadidos, y `DocumentosSolicitud` no tiene navegación desde `Solicitud`, así que desenganchar solo la fila abierta dejaría filas fantasma para el siguiente guardado. Un solo contexto por sesión; `EsquemaDb`, `CopiaSeguridadDb` y el migrador usan conexiones propias fuera de la sesión.
 
 ## Reglas de cada commit
 - `dotnet test` en verde (avisos son errores) y `dotnet format --verify-no-changes`.

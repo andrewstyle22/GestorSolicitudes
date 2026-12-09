@@ -48,5 +48,11 @@ internal sealed class CambiosPendientes
     /// Tira los cambios del búfer y desengancha lo que EF tenía en seguimiento, para que la
     /// próxima consulta vuelva a leer de la base.
     /// </summary>
+    /// <remarks>
+    /// Se vacía el contexto entero a propósito: un guardado fallido deja la solicitud modificada
+    /// y sus hitos y documentos añadidos, y <see cref="GestorSolicitudes.Models.DocumentosSolicitud"/> no tiene
+    /// navegación desde <see cref="GestorSolicitudes.Models.Solicitud"/>. Desenganchar solo la fila abierta dejaría
+    /// esas filas pendientes y el siguiente guardado las escribiría.
+    /// </remarks>
     internal void Descartar() => this.db.ChangeTracker.Clear();
 }

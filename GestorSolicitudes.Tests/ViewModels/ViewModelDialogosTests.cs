@@ -281,6 +281,35 @@ public class ViewModelDialogosTests
     }
 
     [Fact]
+    public void DescartarTrasGuardadoFallido_NoDejaHitosNiDocumentosFantasma()
+    {
+        string ruta = TestDb.NuevaRuta();
+        using var db = new ContextoQueFallaUnaVez(ruta);
+        db.Database.EnsureCreated();
+        var dialogo = new DialogoFalso { RespuestaPreguntarGuardar = ResultadoGuardar.Descartar };
+        var primera = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
+        var segunda = new SolicitudBuilder().ConEmpresa("Globex").ConPuesto("QA").Construir();
+        db.Solicitudes.AddRange(primera, segunda);
+        db.SaveChanges();
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
+        vm.Recargar();
+        vm.SolicitudSeleccionada = primera;
+        vm.AnadirEventoCommand.Execute(null);
+        vm.Editor!.CvContenido = [1, 2, 3];
+        vm.Editor.NombreOriginalCv = "cv.pdf";
+        db.Fallar = true;
+        Assert.False(vm.TryGuardar());
+
+        vm.SolicitudSeleccionada = segunda;
+        vm.Editor!.Puesto = "QA senior";
+        Assert.True(vm.TryGuardar());
+
+        Assert.Empty(db.Eventos);
+        Assert.Empty(db.Set<DocumentosSolicitud>());
+        Assert.Equal("Dev", db.Solicitudes.AsNoTracking().Single(s => s.Empresa == "ACME").Puesto);
+    }
+
+    [Fact]
     public void ResolverCambiosPendientes_Cancelar_DevuelveFalseYNoTocaNada()
     {
         using var db = TestDb.NuevoContexto();

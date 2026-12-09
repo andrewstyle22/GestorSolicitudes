@@ -318,13 +318,15 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 - Mantener `Clear()` si sigue siendo la única garantía completa de descartar cambios.
 
 **Criterios:**
-- [ ] Se identifica qué entidades necesitan desengancharse al descartar.
-- [ ] Si se cambia el descarte global, otro panel no pierde entidades por efecto lateral.
-- [ ] Los tests de fallo y reintento siguen pasando.
+- [x] Se identifica qué entidades necesitan desengancharse al descartar.
+- [x] Si se cambia el descarte global, otro panel no pierde entidades por efecto lateral.
+- [x] Los tests de fallo y reintento siguen pasando.
 
 **Verificación:**
 - Tests de `ChangeTracker` y persistencia.
 - Tests de cambios pendientes sin tocar otros paneles.
+
+**Resultado:** Se mantiene `ChangeTracker.Clear()`. Un guardado fallido deja la solicitud modificada, sus hitos añadidos en `Eventos` y la fila añadida de `DocumentosSolicitud`, que no tiene navegación desde `Solicitud`; desenganchar solo la fila abierta dejaría esas filas para el siguiente `SaveChanges`. El contexto sigue siendo uno por sesión (`App.xaml.cs`); `EsquemaDb` y `CopiaSeguridadDb` abren conexiones propias de arranque y copia, y el embudo, CSV y adjuntos no dejan entidades que otro panel use. Test nuevo: `DescartarTrasGuardadoFallido_NoDejaHitosNiDocumentosFantasma`. 775 tests verdes.
 
 **Estimación:** M.
 
@@ -332,8 +334,8 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 
 ## Punto de control 5
 
-- [ ] Cambio de contexto probado y sin desenganchar entidades ajenas.
-- [ ] Reintentos no duplican reaperturas ni hitos.
+- [x] Cambio de contexto probado y sin desenganchar entidades ajenas.
+- [x] Reintentos no duplican reaperturas ni hitos.
 
 ---
 
