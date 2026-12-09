@@ -275,9 +275,9 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 - Mantener el separador preferido y límites de 2 MB.
 
 **Criterios:**
-- [ ] CSV no vive junto a filtros y CRUD si puede extraerse sin romper bindings.
-- [ ] Documentos siguen almacenándose como BLOB y cargándose solo al abrir.
-- [ ] Los tests de fórmulas, nombre y tamaño siguen pasando.
+- [x] CSV no vive junto a filtros y CRUD si puede extraerse sin romper bindings.
+- [x] Documentos siguen almacenándose como BLOB y cargándose solo al abrir.
+- [x] Los tests de fórmulas, nombre y tamaño siguen pasando.
 
 **Estimación:** M.
 
@@ -299,7 +299,7 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 
 ## Punto de control 4
 
-- [ ] Paginación, embudo, guardado, CSV y documentos tienen límites claros.
+- [x] Paginación, embudo, guardado, CSV y documentos tienen límites claros.
 - [x] Paginación cubierta por `Paginador` y coherencia derivada de flechas completada.
 - [ ] `MainViewModel` coordinado y reducido.
 - [ ] Tests de cambios sin guardar y reapertura siguen intactos.

@@ -2,7 +2,7 @@
 Plan en curso: `02-DOCS/plan-refactor-mai.md` (leer solo la sección en curso). Los planes completados (reorganización en carpetas y Helpers incluidos), las revisiones de clean code y la auditoría Ponytail se retiraron; su historial está en git y las decisiones de diseño, en `02-DOCS/decisiones/`.
 
 ## Siguiente paso concreto
-4.5 Extraer exportación CSV y documentos
+4.6 Reducir tamaño y acoplamiento final
 
 ## Decisiones vigentes
 - Ordenación: el `DataGrid` marca la flecha, pero ordena el ViewModel sobre la lista filtrada entera y repagina; ordenar en el control solo habría reordenado la página visible.
@@ -32,6 +32,7 @@ Plan en curso: `02-DOCS/plan-refactor-mai.md` (leer solo la sección en curso). 
 - Guardado: `GuardadoSolicitud` valida, aplica el búfer, confirma la reapertura y persiste; `MainViewModel` conserva la compuerta y el cierre del panel, para que TryGuardar no vuelva a ser un método monolítico.
 - Cambios pendientes: `CambiosPendientes` pregunta y resuelve Guardar/Descartar/Cancelar; recibe el guardado como delegado porque cerrar el panel y recargar siguen siendo de `MainViewModel`.
 - CSV: separador recordado, motivo y reapertura, apóstrofo ante fórmulas o saltos de línea, para neutralizar celdas peligrosas.
+- `ExportacionCsv` y `AdjuntosSolicitud` concentran CSV y documentos; `MainViewModel` conserva sus comandos como fachada, para no romper bindings.
 - `FechaSolicitud` mueve el hito de envío y el seguimiento solo si coincidían, para no alterar lo editado a mano.
 - Atajos: `PropertyChanged` solo en texto y se confirma el control con el foco antes de Ctrl+S/N y cerrar, para no perder la edición en curso.
 - `RespuestaEmpresa` y `Notas` siguen siendo texto libre sin límite, porque esa fue la decisión de negocio.
@@ -73,7 +74,7 @@ Plan en curso: `02-DOCS/plan-refactor-mai.md` (leer solo la sección en curso). 
 - Hitos como valores únicos traducidos al mostrar.
 - La preferencia del separador CSV se guarda aunque se cancele.
 - `Paginador.PuedeIrAInicio` y `PuedeRetroceder` son la misma expresión: derivar una de la otra.
-- El embudo ya vive en `EmbudoViewModel`; `MainViewModel` conserva sus bindings como fachada. El flujo de guardado y reapertura, CSV y documentos siguen pendientes de extracción.
+- El embudo ya vive en `EmbudoViewModel`; `MainViewModel` conserva sus bindings como fachada. Guardado, reapertura, CSV y documentos también están extraídos; queda revisar el tamaño y acoplamiento final.
 - Los tests existentes usan `DateTime.Today` unas 100 veces y las candidaturas cargadas de la base calculan con el reloj del sistema, no con el inyectado; solo afecta a los tests que usan `RelojFijo`.
 - Mejora de la migración de adjuntos.
 - Probar a mano el desplegable de motivos al pasar de «Descartado» a «Retirada».

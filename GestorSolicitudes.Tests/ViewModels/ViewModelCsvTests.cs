@@ -1,20 +1,22 @@
 namespace GestorSolicitudes.Tests;
 
 using System.IO;
+using GestorSolicitudes.Infrastructure;
+using GestorSolicitudes.ViewModels;
 
 public class ViewModelCsvTests
 {
     // ---------------- Exportación CSV ----------------
     [Fact]
-    public void EscribirCsv_EnRutaValidaGuardaElContenido()
+    public void TryEscribir_EnRutaValidaGuardaElContenido()
     {
         using var db = TestDb.NuevoContexto();
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir());
         db.SaveChanges();
-        using var vm = MainViewModelDePrueba.Crear(db);
+        var exportacion = new ExportacionCsv(db, new DialogosNulos(), new Reloj());
         string ruta = Path.Combine(TestDb.NuevaCarpeta(), "salida.csv");
 
-        bool escrito = vm.TryEscribirCsv(ruta, out Exception? error);
+        bool escrito = exportacion.TryEscribir(ruta, out Exception? error);
 
         Assert.True(escrito);
         Assert.Null(error);
@@ -24,18 +26,18 @@ public class ViewModelCsvTests
     }
 
     [Fact]
-    public void EscribirCsv_EnRutaInvalidaDevuelveElFalloEnVezDeLanzarlo()
+    public void TryEscribir_EnRutaInvalidaDevuelveElFalloEnVezDeLanzarlo()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = MainViewModelDePrueba.Crear(db);
+        var exportacion = new ExportacionCsv(db, new DialogosNulos(), new Reloj());
         string ruta = Path.Combine(TestDb.NuevaCarpeta(), "no", "existe", "salida.csv");
 
-        Assert.False(vm.TryEscribirCsv(ruta, out Exception? error));
+        Assert.False(exportacion.TryEscribir(ruta, out Exception? error));
         Assert.NotNull(error);
     }
 
     [Fact]
-    public void ConstruirCsv_ConLaMismaFechaDesempataPorIdDescendente()
+    public void Construir_ConLaMismaFechaDesempataPorIdDescendente()
     {
         using var db = TestDb.NuevoContexto();
         var fecha = new DateTime(2024, 5, 1, 0, 0, 0, DateTimeKind.Unspecified);
@@ -43,9 +45,9 @@ public class ViewModelCsvTests
         db.SaveChanges();
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Nueva").ConPuesto("Dev").ConFechaSolicitud(fecha).Construir());
         db.SaveChanges();
-        using var vm = MainViewModelDePrueba.Crear(db);
+        var exportacion = new ExportacionCsv(db, new DialogosNulos(), new Reloj());
 
-        string[] filas = vm.ConstruirCsv().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+        string[] filas = exportacion.Construir().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
 
         Assert.True(
             Array.FindIndex(filas, f => f.Contains("Nueva")) < Array.FindIndex(filas, f => f.Contains("Antigua")),

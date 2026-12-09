@@ -1,8 +1,6 @@
 namespace GestorSolicitudes.ViewModels;
 
 using System.Collections.ObjectModel;
-using System.IO;
-using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GestorSolicitudes.Data;
@@ -21,12 +19,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly AppDbContext db;
     private readonly IDialogoService dialogo;
     private readonly Action<Idioma> cambiarIdioma;
-    private readonly string rutaPreferenciaCsv;
-    private readonly string carpetaTemporales;
     private readonly Reloj reloj;
     private readonly EmbudoViewModel embudoVm;
     private readonly GuardadoSolicitud guardado;
     private readonly CambiosPendientes cambiosPendientes;
+    private readonly ExportacionCsv exportacionCsv;
+    private readonly AdjuntosSolicitud adjuntos;
     private bool actualizandoIdioma;
 
     // Constructor con base de datos, preferencias y servicios propios: los tests usan una base
@@ -51,8 +49,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         this.guardado = new GuardadoSolicitud(db, dialogo);
         this.cambiosPendientes = new CambiosPendientes(db, dialogo);
         this.cambiarIdioma = cambiarIdioma ?? (_ => { });
-        this.rutaPreferenciaCsv = rutaPreferenciaCsv ?? PreferenciaCsv.Ruta;
-        this.carpetaTemporales = carpetaTemporales ?? TemporalesAdjuntos.Carpeta;
+        this.exportacionCsv = new ExportacionCsv(db, dialogo, this.reloj, rutaPreferenciaCsv);
+        this.adjuntos = new AdjuntosSolicitud(db, dialogo, carpetaTemporales);
 
         // Asignación directa al campo: el valor por defecto de los calendarios, antes de la primera recarga.
         this.fechaDesde = this.reloj.Hoy;
@@ -666,150 +664,21 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     }
 
     // ---------------------------------------------------------------- Adjuntos
-
-    /// <summary>CV y carta se adjuntan y se quitan igual: sólo cambian el contenido y el nombre.</summary>
-    private sealed record DescriptorAdjunto(Action<SolicitudEdicionViewModel, byte[]?, string?> Asignar);
-
-    private static readonly DescriptorAdjunto DescriptorCv = new(
-        (editor, contenido, nombre) =>
-        {
-            editor.CvContenido = contenido;
-            editor.NombreOriginalCv = nombre;
-        });
-
-    private static readonly DescriptorAdjunto DescriptorCarta = new(
-        (editor, contenido, nombre) =>
-        {
-            editor.CartaContenido = contenido;
-            editor.NombreOriginalCarta = nombre;
-        });
+    [RelayCommand]
+    private void AdjuntarCv() => this.adjuntos.Adjuntar(TipoAdjunto.Cv, this.Editor);
 
     [RelayCommand]
-    private void AdjuntarCv() => this.AdjuntarAdjunto(DescriptorCv, Localizacion.Texto("Dialogo.SeleccionaCv"));
+    private void AdjuntarCarta() => this.adjuntos.Adjuntar(TipoAdjunto.Carta, this.Editor);
 
     [RelayCommand]
-    private void AdjuntarCarta() => this.AdjuntarAdjunto(DescriptorCarta, Localizacion.Texto("Dialogo.SeleccionaCarta"));
-
-    private void AdjuntarAdjunto(DescriptorAdjunto adjunto, string titulo)
-    {
-        SolicitudEdicionViewModel? editar = this.Editor;
-        if (editar is null)
-        {
-            return;
-        }
-
-        string? origen = this.dialogo.ElegirFichero(titulo, Localizacion.Texto("Dialogo.FiltroAdjuntos"));
-        if (origen is null)
-        {
-            return;
-        }
-
-        try
-        {
-            adjunto.Asignar(editar, LectorAdjuntos.Leer(origen), Path.GetFileName(origen));
-        }
-        catch (DocumentoDemasiadoGrandeException)
-        {
-            this.dialogo.Avisar(
-                Localizacion.Texto("Mensaje.AdjuntoDemasiadoGrande"),
-                Localizacion.Texto("Titulo.Adjunto"));
-        }
-        catch (Exception ex)
-        {
-            this.dialogo.Error(
-                string.Format(Localizacion.Texto("Mensaje.NoSePudoAdjuntar"), ex.Message),
-                Localizacion.Texto(Traducciones.ClaveError));
-        }
-    }
+    private void QuitarCv() => this.adjuntos.Quitar(TipoAdjunto.Cv, this.Editor);
 
     [RelayCommand]
-    private void QuitarCv() => this.QuitarAdjunto(DescriptorCv);
+    private void QuitarCarta() => this.adjuntos.Quitar(TipoAdjunto.Carta, this.Editor);
 
     [RelayCommand]
-    private void QuitarCarta() => this.QuitarAdjunto(DescriptorCarta);
-
-    /// <summary>Quita el documento del editor; el cambio solo llega a la base al guardar.</summary>
-    private void QuitarAdjunto(DescriptorAdjunto adjunto)
-    {
-        if (this.Editor is null)
-        {
-            return;
-        }
-
-        adjunto.Asignar(this.Editor, null, null);
-    }
-
-    /// <summary>
-    /// Abre el CV o la carta en el visor. Usa el contenido pendiente del editor y, si no lo hay,
-    /// el guardado en la base; lo escribe en un temporal porque el visor abre ficheros. Avisa si
-    /// la candidatura no tiene ese documento o si el guardado supera el límite de tamaño.
-    /// </summary>
-    [RelayCommand]
-    private void AbrirAdjunto(TipoAdjunto? tipo)
-    {
-        if (this.Editor is not SolicitudEdicionViewModel edicion || tipo is not TipoAdjunto documento)
-        {
-            return;
-        }
-
-        bool esCv = documento == TipoAdjunto.Cv;
-        byte[]? contenido = esCv ? edicion.CvContenido : edicion.CartaContenido;
-        string? nombre = esCv ? edicion.NombreOriginalCv : edicion.NombreOriginalCarta;
-
-        try
-        {
-            contenido ??= this.DocumentoGuardado(documento);
-            if (contenido is null || string.IsNullOrWhiteSpace(nombre))
-            {
-                this.dialogo.Informar(
-                    Localizacion.Texto("Mensaje.SinAdjuntoOYaNoExiste"),
-                    Localizacion.Texto("Titulo.Adjunto"));
-                return;
-            }
-
-            this.dialogo.VerAdjunto(TemporalesAdjuntos.Escribir(nombre, contenido, this.carpetaTemporales));
-        }
-        catch (DocumentoDemasiadoGrandeException)
-        {
-            this.dialogo.Avisar(
-                Localizacion.Texto("Mensaje.AdjuntoGuardadoDemasiadoGrande"),
-                Localizacion.Texto("Titulo.Adjunto"));
-        }
-        catch (Exception ex)
-        {
-            this.dialogo.Avisar(
-                string.Format(Localizacion.Texto("Mensaje.NoSePudoAbrirFichero"), ex.Message),
-                Localizacion.Texto(Traducciones.ClaveError));
-        }
-    }
-
-    /// <summary>
-    /// Contenido guardado del documento, proyectando solo esa columna y sin seguimiento: la fila
-    /// no se necesita después y no debe quedar en el contexto. La longitud se comprueba antes de
-    /// traer el BLOB y se lanza <see cref="DocumentoDemasiadoGrandeException"/> si supera el límite.
-    /// </summary>
-    private byte[]? DocumentoGuardado(TipoAdjunto tipo)
-    {
-        if (this.solicitudAbierta is not Solicitud solicitud || solicitud.Id == 0)
-        {
-            return null;
-        }
-
-        IQueryable<DocumentosSolicitud> fila = this.db.Set<DocumentosSolicitud>()
-            .AsNoTracking()
-            .Where(d => d.SolicitudId == solicitud.Id);
-        int? longitud = tipo == TipoAdjunto.Cv
-            ? fila.Select(d => d.Cv == null ? (int?)null : d.Cv.Length).FirstOrDefault()
-            : fila.Select(d => d.Carta == null ? (int?)null : d.Carta.Length).FirstOrDefault();
-        if (longitud > AdjuntosHelper.TamanoMaximoBytes)
-        {
-            throw new DocumentoDemasiadoGrandeException();
-        }
-
-        return tipo == TipoAdjunto.Cv
-            ? fila.Select(d => d.Cv).FirstOrDefault()
-            : fila.Select(d => d.Carta).FirstOrDefault();
-    }
+    private void AbrirAdjunto(TipoAdjunto? tipo) =>
+        this.adjuntos.Abrir(tipo, this.Editor, this.solicitudAbierta?.Id);
 
     [RelayCommand]
     private void Nueva()
@@ -1049,37 +918,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private void ExportarCsv()
     {
         this.PanelGuardarAbierto = false;
-        char actual = PreferenciaCsv.LeerDe(this.rutaPreferenciaCsv) ?? PreferenciaCsv.PorDefecto;
-        char? separador = this.dialogo.ElegirSeparadorCsv(actual);
-
-        if (separador is null)
-        {
-            return;
-        }
-
-        PreferenciaCsv.GuardarEn(this.rutaPreferenciaCsv, separador.Value);
-
-        string? destino = this.dialogo.ElegirDestino(
-            Localizacion.Texto("Dialogo.ExportarCandidaturas"),
-            "CSV (*.csv)|*.csv",
-            $"solicitudes-{this.reloj.Hoy:yyyy-MM-dd}.csv");
-
-        if (destino is null)
-        {
-            return;
-        }
-
-        if (!this.TryEscribirCsv(destino, out Exception? error, separador.Value))
-        {
-            this.dialogo.Error(
-                string.Format(Localizacion.Texto("Mensaje.NoSePudoExportar"), error!.Message),
-                Localizacion.Texto(Traducciones.ClaveError));
-            return;
-        }
-
-        this.dialogo.Informar(
-            string.Format(Localizacion.Texto("Csv.ExportadasN"), this.db.Solicitudes.Count()),
-            Localizacion.Texto("Titulo.ExportacionCompletada"));
+        this.exportacionCsv.Exportar();
     }
 
     /// <summary>
@@ -1122,31 +961,4 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             string.Format(Localizacion.Texto("Mensaje.CopiaSeguridadGuardada"), destino),
             Localizacion.Texto("Titulo.CopiaSeguridad"));
     }
-
-    /// <summary>
-    /// Escribe el CSV. Devuelve <c>false</c> y el fallo en <paramref name="error"/> si no se pudo
-    /// escribir, para que el comando avise sin lanzar.
-    /// </summary>
-    internal bool TryEscribirCsv(string ruta, out Exception? error, char separador = PreferenciaCsv.PorDefecto)
-    {
-        try
-        {
-            File.WriteAllText(ruta, this.ConstruirCsv(separador), new UTF8Encoding(true));
-            error = null;
-            return true;
-        }
-        catch (Exception ex)
-        {
-            error = ex;
-            return false;
-        }
-    }
-
-    internal string ConstruirCsv(char separador = PreferenciaCsv.PorDefecto) =>
-        CsvExportador.Construir(
-            this.db.Solicitudes
-                .OrderByDescending(x => x.FechaSolicitud)
-                .ThenByDescending(x => x.Id)
-                .ToList(),
-            separador);
 }
