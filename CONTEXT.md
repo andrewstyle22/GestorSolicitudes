@@ -2,11 +2,11 @@
 Plan en curso: `02-DOCS/plan-refactor-mai.md` (leer solo la sección en curso). Los planes completados (reorganización en carpetas y Helpers incluidos), las revisiones de clean code y la auditoría Ponytail se retiraron; su historial está en git y las decisiones de diseño, en `02-DOCS/decisiones/`.
 
 ## Siguiente paso concreto
-4.6 Reducir tamaño y acoplamiento final
+5.1 Definir el límite del contexto de sesión
 
 ## Decisiones vigentes
 - Ordenación: el `DataGrid` marca la flecha, pero ordena el ViewModel sobre la lista filtrada entera y repagina; ordenar en el control solo habría reordenado la página visible.
-- Copia de seguridad: `CopiaSeguridadDb` usa `BackupDatabase` en vez de copiar el fichero, y el comando resuelve antes los cambios sin guardar, para que la copia incluya lo último.
+- Copia de seguridad: `CopiaSeguridadDb` usa `BackupDatabase` en vez de copiar el fichero, y el comando resuelve antes los cambios sin guardar, para que la copia incluya lo último; `CopiaSeguridad` (ViewModels) concentra el diálogo, el destino, la copia y los avisos, y el comando solo conserva el menú y la compuerta.
 - Runtime: .NET 10 LTS (TFM `net10.0-windows10.0.19041`) y EF Core 10, porque .NET 8 salió de soporte el 10-nov-2026 y el SDK ya era 10.
 - Ningún modelo expone setters públicos ni la UI bindea la entidad: la edición va por el búfer del editor y EF escribe por campo, para proteger las reglas de negocio.
 - `AplicarEventos` empareja por `Original`, no por posición ni `Id`, para conservar los hitos al reordenar.
@@ -74,7 +74,7 @@ Plan en curso: `02-DOCS/plan-refactor-mai.md` (leer solo la sección en curso). 
 - Hitos como valores únicos traducidos al mostrar.
 - La preferencia del separador CSV se guarda aunque se cancele.
 - `Paginador.PuedeIrAInicio` y `PuedeRetroceder` son la misma expresión: derivar una de la otra.
-- El embudo ya vive en `EmbudoViewModel`; `MainViewModel` conserva sus bindings como fachada. Guardado, reapertura, CSV y documentos también están extraídos; queda revisar el tamaño y acoplamiento final.
+- El embudo ya vive en `EmbudoViewModel`; `MainViewModel` conserva sus bindings como fachada. Guardado, reapertura, CSV, documentos y copia de seguridad también están extraídos; lo que queda es coordinación (selección, guardián de cambios, recarga, filtros y orden) y su límite está en el paso 4.6 del plan.
 - Los tests existentes usan `DateTime.Today` unas 100 veces y las candidaturas cargadas de la base calculan con el reloj del sistema, no con el inyectado; solo afecta a los tests que usan `RelojFijo`.
 - Mejora de la migración de adjuntos.
 - Probar a mano el desplegable de motivos al pasar de «Descartado» a «Retirada».

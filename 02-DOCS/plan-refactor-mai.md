@@ -289,9 +289,11 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 - Mantener namespaces actuales y arquitectura hacia abajo.
 
 **Criterios:**
-- [ ] `MainViewModel` deja de superar el umbral conocido de 1400 líneas o queda documentada una excepción justificada.
-- [ ] No aparecen dependencias desde ViewModels a Views o Converters.
-- [ ] ArchUnitNET verde.
+- [x] `MainViewModel` deja de superar el umbral conocido de 1400 líneas o queda documentada una excepción justificada.
+- [x] No aparecen dependencias desde ViewModels a Views o Converters.
+- [x] ArchUnitNET verde.
+
+**Resultado:** `MainViewModel` baja de 964 a 940 líneas. La copia de seguridad sale a `ViewModels/CopiaSeguridad` (diálogo, destino, copia y avisos) y el comando conserva el cierre del menú y la compuerta de cambios. Lo que queda (selección, guardián de cambios, recarga, filtros y orden) es coordinación entre piezas ya extraídas: separarla exigiría mover bindings del XAML sin dueño claro.
 
 **Estimación:** S/M.
 
@@ -301,8 +303,8 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 
 - [x] Paginación, embudo, guardado, CSV y documentos tienen límites claros.
 - [x] Paginación cubierta por `Paginador` y coherencia derivada de flechas completada.
-- [ ] `MainViewModel` coordinado y reducido.
-- [ ] Tests de cambios sin guardar y reapertura siguen intactos.
+- [x] `MainViewModel` coordinado y reducido.
+- [x] Tests de cambios sin guardar y reapertura siguen intactos.
 
 ---
 

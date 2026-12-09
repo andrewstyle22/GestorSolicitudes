@@ -25,6 +25,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly CambiosPendientes cambiosPendientes;
     private readonly ExportacionCsv exportacionCsv;
     private readonly AdjuntosSolicitud adjuntos;
+    private readonly CopiaSeguridad copiaSeguridad;
     private bool actualizandoIdioma;
 
     // Constructor con base de datos, preferencias y servicios propios: los tests usan una base
@@ -51,6 +52,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         this.cambiarIdioma = cambiarIdioma ?? (_ => { });
         this.exportacionCsv = new ExportacionCsv(db, dialogo, this.reloj, rutaPreferenciaCsv);
         this.adjuntos = new AdjuntosSolicitud(db, dialogo, carpetaTemporales);
+        this.copiaSeguridad = new CopiaSeguridad(db, dialogo, this.reloj);
 
         // Asignación directa al campo: el valor por defecto de los calendarios, antes de la primera recarga.
         this.fechaDesde = this.reloj.Hoy;
@@ -930,35 +932,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         this.PanelGuardarAbierto = false;
 
-        if (!this.ResolverCambiosPendientes())
+        if (this.ResolverCambiosPendientes())
         {
-            return;
+            this.copiaSeguridad.Copiar();
         }
-
-        string? destino = this.dialogo.ElegirDestino(
-            Localizacion.Texto("Titulo.CopiaSeguridad"),
-            "SQLite (*.db)|*.db",
-            $"solicitudes-{this.reloj.Hoy:yyyy-MM-dd}.db");
-
-        if (destino is null)
-        {
-            return;
-        }
-
-        try
-        {
-            CopiaSeguridadDb.Copiar(this.db.Ruta, destino);
-        }
-        catch (Exception ex)
-        {
-            this.dialogo.Error(
-                string.Format(Localizacion.Texto("Mensaje.NoSePudoCopiarBase"), ex.Message),
-                Localizacion.Texto(Traducciones.ClaveError));
-            return;
-        }
-
-        this.dialogo.Informar(
-            string.Format(Localizacion.Texto("Mensaje.CopiaSeguridadGuardada"), destino),
-            Localizacion.Texto("Titulo.CopiaSeguridad"));
     }
 }
