@@ -2,7 +2,7 @@
 Plan en curso: `02-DOCS/plan-refactor-mai.md` (leer solo la sección en curso). Los planes completados (reorganización en carpetas y Helpers incluidos), las revisiones de clean code y la auditoría Ponytail se retiraron; su historial está en git y las decisiones de diseño, en `02-DOCS/decisiones/`.
 
 ## Siguiente paso concreto
-4.3 Extraer guardado y reapertura
+4.4 Extraer la resolución Guardar/Descartar/Cancelar (los pasos 1, 2 y 4 quedaron cubiertos por 4.3)
 
 ## Decisiones vigentes
 - Ordenación: el `DataGrid` marca la flecha, pero ordena el ViewModel sobre la lista filtrada entera y repagina; ordenar en el control solo habría reordenado la página visible.
@@ -29,6 +29,7 @@ Plan en curso: `02-DOCS/plan-refactor-mai.md` (leer solo la sección en curso). 
 - La reapertura exige nota (300 caracteres, solo en el hito), no admite «Sin respuesta» como destino y respeta el seguimiento editado; `FechaReapertura` alimenta `DiasProceso`, insignia y borde, para no confundir reapertura con un estado.
 - Respuesta de la empresa: cuentan los abiertos salvo Enviada y Sin respuesta, más Descartado y las dos ofertas; «Retirada por mí» no, porque la decide el usuario.
 - Cambios sin guardar: Guardar/Descartar/Cancelar al cambiar de fila, Nueva, Duplicar o cerrar; la acción sigue solo si guardó, para no perder ediciones.
+- Guardado: `GuardadoSolicitud` valida, aplica el búfer, confirma la reapertura y persiste; `MainViewModel` conserva la compuerta y el cierre del panel, para que TryGuardar no vuelva a ser un método monolítico.
 - CSV: separador recordado, motivo y reapertura, apóstrofo ante fórmulas o saltos de línea, para neutralizar celdas peligrosas.
 - `FechaSolicitud` mueve el hito de envío y el seguimiento solo si coincidían, para no alterar lo editado a mano.
 - Atajos: `PropertyChanged` solo en texto y se confirma el control con el foco antes de Ctrl+S/N y cerrar, para no perder la edición en curso.

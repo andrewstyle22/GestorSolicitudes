@@ -247,10 +247,10 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 - Conservar la recarga del editor tras cualquier fallo.
 
 **Criterios:**
-- [ ] `TryGuardar`, reapertura y persistencia ya no concentran todas las decisiones en un método monolítico.
-- [ ] Cambiar fila, Nueva, Duplicar, copia y cerrar siguen usando una sola compuerta.
-- [ ] Fallos conservan el contenido pendiente de documentos.
-- [ ] `ChangeTracker.HasChanges()` sigue detectando entidad sucia tras fallo.
+- [x] `TryGuardar`, reapertura y persistencia ya no concentran todas las decisiones en un método monolítico.
+- [x] Cambiar fila, Nueva, Duplicar, copia y cerrar siguen usando una sola compuerta.
+- [x] Fallos conservan el contenido pendiente de documentos.
+- [x] `ChangeTracker.HasChanges()` sigue detectando entidad sucia tras fallo.
 
 **Estimación:** L. Debe subdividirse antes de editar.
 
