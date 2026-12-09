@@ -63,7 +63,7 @@ internal sealed class AdjuntosSolicitud
     }
 
     /// <summary>Quita el documento del editor; el cambio solo llega a la base al guardar.</summary>
-    internal void Quitar(TipoAdjunto tipo, SolicitudEdicionViewModel? edicion)
+    internal static void Quitar(TipoAdjunto tipo, SolicitudEdicionViewModel? edicion)
     {
         if (edicion is not null)
         {

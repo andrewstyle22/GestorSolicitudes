@@ -43,7 +43,7 @@ internal sealed class GuardadoSolicitud
 
         if (!this.Persistir(esNueva ? solicitud : null, esNueva ? edicionAbierta : null))
         {
-            this.RecargarTrasFallo(solicitud, edicionAbierta);
+            RecargarTrasFallo(solicitud, edicionAbierta);
             return false;
         }
 
@@ -252,7 +252,7 @@ internal sealed class GuardadoSolicitud
     /// Recarga el búfer desde la entidad que ya tiene los efectos de CambiarEstado y Reabrir,
     /// para que el reintento no los repita, y conserva el contenido pendiente de los documentos.
     /// </summary>
-    private void RecargarTrasFallo(Solicitud solicitud, SolicitudEdicionViewModel edicion)
+    private static void RecargarTrasFallo(Solicitud solicitud, SolicitudEdicionViewModel edicion)
     {
         byte[]? cvPendiente = edicion.CvContenido;
         byte[]? cartaPendiente = edicion.CartaContenido;

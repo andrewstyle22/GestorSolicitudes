@@ -673,10 +673,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private void AdjuntarCarta() => this.adjuntos.Adjuntar(TipoAdjunto.Carta, this.Editor);
 
     [RelayCommand]
-    private void QuitarCv() => this.adjuntos.Quitar(TipoAdjunto.Cv, this.Editor);
+    private void QuitarCv() => AdjuntosSolicitud.Quitar(TipoAdjunto.Cv, this.Editor);
 
     [RelayCommand]
-    private void QuitarCarta() => this.adjuntos.Quitar(TipoAdjunto.Carta, this.Editor);
+    private void QuitarCarta() => AdjuntosSolicitud.Quitar(TipoAdjunto.Carta, this.Editor);
 
     [RelayCommand]
     private void AbrirAdjunto(TipoAdjunto? tipo) =>
