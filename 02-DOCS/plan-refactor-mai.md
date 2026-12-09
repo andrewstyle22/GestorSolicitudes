@@ -349,10 +349,12 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 - Evitar avisos repetidos solo si el modelo de archivo puede conocer que el intento no cambió.
 
 **Criterios:**
-- [ ] Un fichero no se borra hasta confirmarse la escritura en base.
-- [ ] Rutas ilegibles y fuera de carpeta permanecen intactas.
-- [ ] Un archivo >2 MB no se reintenta de forma destructiva.
-- [ ] El resultado del arranque sigue registrando fallos sin lanzar.
+- [x] Un fichero no se borra hasta confirmarse la escritura en base.
+- [x] Rutas ilegibles y fuera de carpeta permanecen intactas.
+- [x] Un archivo >2 MB no se reintenta de forma destructiva.
+- [x] El resultado del arranque sigue registrando fallos sin lanzar.
+
+**Resultado:** `MigradorAdjuntos.Migrar` devuelve `MigradorAdjuntos.Resultado`, que clasifica cada adjunto intentado en migrados, demasiado grandes, ausentes, ilegibles y fuera de la carpeta; `App` solo consume `DemasiadoGrandes` para el aviso agrupado y el resto queda en el registro con su motivo. No se añade supresión de avisos repetidos: el sistema de ficheros no puede saber si el intento cambió algo, así que cada arranque vuelve a avisar y a registrar lo pendiente. Tests: los casos existentes afirman ahora la lista concreta del resultado. 775 tests verdes.
 
 **Estimación:** M.
 
