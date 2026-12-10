@@ -407,9 +407,11 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 - Actualizar protección de rama tras la decisión.
 
 **Criterios:**
-- [ ] Un solo workflow hace formato/build/tests si no existe una diferencia funcional.
-- [ ] SonarCloud conserva análisis y cobertura.
+- [x] Un solo workflow hace formato/build/tests si no existe una diferencia funcional.
+- [x] SonarCloud conserva análisis y cobertura.
 - [ ] La protección de rama exige los checks reales vigentes.
+
+**Resultado:** `dotnet-desktop.yml` se elimina: no publicaba nada, solo repetía build y tests. Sus dos compuertas exclusivas pasan a `sonarcloud.yml`, que queda como único workflow con los mismos disparos de antes (push a `master` y pull request): formato, build, tests con cobertura y umbral del 90 % de líneas, y análisis de SonarCloud. Queda para GitHub marcar `SonarCloud / build` como check obligatorio y retirar `CI / build`; `gh` no está autenticado aquí y la protección de rama no se toca desde el repositorio. `dotnet format --verify-no-changes` sin cambios y 776 tests verdes.
 
 **Estimación:** S/M.
 
@@ -562,7 +564,7 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 No bloquean el plan inicial:
 
 - ¿La reapertura debe ganar entidad persistente propia o basta otra representación minimal?
-- ¿Se conserva `dotnet-desktop.yml` para una salida de publicación o se elimina porque duplica CI?
+- Resuelta: `dotnet-desktop.yml` se elimina. No empaquetaba nada; solo repetía build y tests y aportaba formato y umbral de cobertura, que pasan a `sonarcloud.yml`.
 - ¿`graphify-out/` se deja ignorado o se versiona de forma controlada?
 - ¿El proyecto adopta EF Migrations ahora o mantiene `EnsureCreated` + actualizaciones aditivas?
 

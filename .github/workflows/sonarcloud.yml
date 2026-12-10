@@ -22,6 +22,9 @@ jobs:
           distribution: zulu
           java-version: 21
 
+      - name: Verificar formato
+        run: dotnet format GestorSolicitudes.slnx --verify-no-changes
+
       - name: Instalar el scanner de SonarCloud
         run: dotnet tool install --global dotnet-sonarscanner
 
@@ -38,12 +41,15 @@ jobs:
 
       - run: dotnet build --no-incremental
 
-      - name: Ejecutar tests con cobertura
+      - name: Ejecutar tests con cobertura y umbral mínimo
         run: >
           dotnet test
           /p:CollectCoverage=true
           /p:CoverletOutputFormat=opencover
           /p:CoverletOutput=./coverage.opencover.xml
+          /p:Threshold=90
+          /p:ThresholdType=line
+          /p:ThresholdStat=total
 
       - name: Terminar analisis
         env:
