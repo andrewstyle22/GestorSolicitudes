@@ -513,9 +513,11 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 - Revisar líneas, ramas y métodos por módulo, no solo porcentaje total.
 
 **Criterios:**
-- [ ] Cobertura reporta `net10.0-windows10.0.19041`.
-- [ ] Umbral de línea 90 % sigue verde.
-- [ ] Las ramas nuevas tienen pruebas aunque no cambie el total.
+- [x] Cobertura reporta `net10.0-windows10.0.19041`.
+- [x] Umbral de línea 90 % sigue verde.
+- [x] Las ramas nuevas tienen pruebas aunque no cambie el total.
+
+**Resultado:** Se borra `coverage.opencover.xml` (net8) y el duplicado `coverage-net10.opencover.xml`; la cobertura se regenera con los parámetros del CI (`CollectCoverage`, opencover, umbral 90 % de línea) en un único `GestorSolicitudes.Tests/coverage.opencover.xml`, que apunta a `net10.0-windows10.0.19041` y no menciona net8. 776 tests verdes; 96,31 % líneas, 89,93 % ramas y 95,34 % métodos. Por módulo (líneas/ramas): Models 99,25/96,99, Helpers 99,25/86,30, ViewModels 100/97,45, Data 94,09/76,92, Infrastructure 88,46/91,94, Converters 100/87,50 y MigradorAdjuntos 96,47/87,50. Quedan por debajo Views 68,52/38,89 y las clases del Núcleo `CulturaApp` y `Localizacion` (arranque WPF y textos, sin pruebas de UI). Las ramas sin cubrir restantes son guardas defensivas, patrones de tipo y setters de EF (`CulturaApp`, `Localizacion`, `SolicitudEdicionViewModel`, `EsquemaDb`, `TemporalesAdjuntos`); las clases extraídas en las etapas 3-7 están al 100 % de líneas y al menos al 96 % de ramas (`Reapertura` solo deja los setters de EF sin ejecutar), así que no hay ramas nuevas sin prueba.
 
 **Estimación:** S.
 
