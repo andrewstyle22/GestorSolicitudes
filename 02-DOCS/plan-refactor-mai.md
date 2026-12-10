@@ -444,17 +444,19 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 - Validar publicación desde CI solo si esa salida forma parte de la entrega.
 
 **Criterios:**
-- [ ] Build normal conserva compatibilidad de tests.
-- [ ] Publicación única genera ejecutable esperado.
-- [ ] No aparecen nuevos warnings MSB3270.
+- [x] Build normal conserva compatibilidad de tests.
+- [x] Publicación única genera ejecutable esperado.
+- [x] No aparecen nuevos warnings MSB3270.
+
+**Resultado:** `SelfContained`, `RuntimeIdentifier`, `PublishSingleFile` e `IncludeNativeLibrariesForSelfExtract` solo viven en `PublicacionExeUnico.pubxml`, así que el build normal sigue en AnyCPU/MSIL: `dotnet test` deja 776 tests verdes sin MSB3270. `dotnet publish GestorSolicitudes.csproj -p:PublishProfile=PublicacionExeUnico` genera `bin\publish\exe-unico\GestorSolicitudes.exe` autocontenido de 207 MB y su XML de documentación, sin warnings; hay que apuntar al proyecto porque publicar la solución avisa NETSDK1198 (el proyecto de tests no tiene ese perfil). El CI no publica: la salida no forma parte de la entrega.
 
 **Estimación:** S/M.
 
 ## Punto de control 7
 
-- [ ] Hay un único propósito claro por workflow.
-- [ ] Permisos mínimos y versiones reproducibles.
-- [ ] Publicación sigue funcionando.
+- [x] Hay un único propósito claro por workflow.
+- [x] Permisos mínimos y versiones reproducibles.
+- [x] Publicación sigue funcionando.
 
 ---
 
