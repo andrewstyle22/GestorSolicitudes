@@ -1,8 +1,6 @@
 namespace GestorSolicitudes.ViewModels;
 
 using System.Collections.ObjectModel;
-using System.IO;
-using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GestorSolicitudes.Data;
@@ -21,19 +19,23 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly AppDbContext db;
     private readonly IDialogoService dialogo;
     private readonly Action<Idioma> cambiarIdioma;
-    private readonly string rutaPreferenciaCsv;
-    private readonly string carpetaTemporales;
     private readonly Reloj reloj;
+    private readonly EmbudoViewModel embudoVm;
+    private readonly GuardadoSolicitud guardado;
+    private readonly CambiosPendientes cambiosPendientes;
+    private readonly ExportacionCsv exportacionCsv;
+    private readonly AdjuntosSolicitud adjuntos;
+    private readonly CopiaSeguridad copiaSeguridad;
     private bool actualizandoIdioma;
 
     // Constructor con base de datos, preferencias y servicios propios: los tests usan una base
     // temporal, no tocan la preferencia real de %APPDATA% y observan los avisos con un falso.
-    // Sin servicio, los diálogos se ignoran (DialogosNulos). Sin cambiarIdioma, cambiar la
-    // propiedad no toca la cultura global: en producción se pasa Localizacion.Cambiar.
+    // Sin cambiarIdioma, cambiar la propiedad no toca la cultura global: en producción se pasa
+    // Localizacion.Cambiar.
     internal MainViewModel(
         AppDbContext db,
+        IDialogoService dialogo,
         string? rutaColumnas = null,
-        IDialogoService? dialogo = null,
         Action<Idioma>? cambiarIdioma = null,
         string? rutaPreferenciaCsv = null,
         string? carpetaTemporales = null,
@@ -41,11 +43,16 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         this.db = db;
         this.reloj = reloj ?? new Reloj();
+        this.embudoVm = new EmbudoViewModel(db, this.reloj);
+        this.embudoVm.PropertyChanged += (_, e) => this.OnPropertyChanged(e.PropertyName);
         this.ColumnasVm = new ColumnasViewModel(rutaColumnas);
-        this.dialogo = dialogo ?? new DialogosNulos();
+        this.dialogo = dialogo;
+        this.guardado = new GuardadoSolicitud(db, dialogo);
+        this.cambiosPendientes = new CambiosPendientes(db, dialogo);
         this.cambiarIdioma = cambiarIdioma ?? (_ => { });
-        this.rutaPreferenciaCsv = rutaPreferenciaCsv ?? PreferenciaCsv.Ruta;
-        this.carpetaTemporales = carpetaTemporales ?? TemporalesAdjuntos.Carpeta;
+        this.exportacionCsv = new ExportacionCsv(db, dialogo, this.reloj, rutaPreferenciaCsv);
+        this.adjuntos = new AdjuntosSolicitud(db, dialogo, carpetaTemporales);
+        this.copiaSeguridad = new CopiaSeguridad(db, dialogo, this.reloj);
 
         // Asignación directa al campo: el valor por defecto de los calendarios, antes de la primera recarga.
         this.fechaDesde = this.reloj.Hoy;
@@ -55,7 +62,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         // Asignación directa al campo para no disparar la recarga dos veces.
         this.estadoFiltroItem = this.EstadosFiltro[0];
-        this.granularidadEmbudoItem = this.GranularidadesEmbudo[0];
+        this.embudoVm.GranularidadEmbudoItem = this.GranularidadesEmbudo[0];
 
         Localizacion.IdiomaCambiado += this.CuandoCambiaIdioma;
 
@@ -86,8 +93,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private IReadOnlyList<EnumItem> tiposEvento = Array.Empty<EnumItem>();
 
     /// <summary>Gets mes / semana / día para el desplegable de la gráfica.</summary>
-    [ObservableProperty]
-    private IReadOnlyList<EnumItem> granularidadesEmbudo = Array.Empty<EnumItem>();
+    public IReadOnlyList<EnumItem> GranularidadesEmbudo
+    {
+        get => this.embudoVm.GranularidadesEmbudo;
+        set => this.embudoVm.GranularidadesEmbudo = value;
+    }
 
     /// <summary>Gets vías de contacto (aplicación directa, recruiter, referido...), para el desplegable.</summary>
     [ObservableProperty]
@@ -172,11 +182,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
             // El título de la gráfica se arma en el ViewModel con el texto de la granularidad.
             this.OnPropertyChanged(nameof(this.TituloGrafica));
-
-            if (this.VerGrafica)
-            {
-                this.ActualizarEmbudo();
-            }
+            this.embudoVm.RecargarSiVisible();
         }
         finally
         {
@@ -261,6 +267,41 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         // El rango es texto traducido: se recalcula aunque la página sea la misma (cambio de idioma).
         this.OnPropertyChanged(nameof(this.RangoPagina));
     }
+
+    // Orden elegido en la cabecera de la tabla; null es el orden por defecto (envío reciente).
+    private string? campoOrden;
+    private bool ordenDescendente;
+
+    /// <summary>
+    /// Ordena la lista filtrada entera y vuelve a paginar. El campo es el nombre de la propiedad
+    /// que muestra la columna; lo llama la ventana desde el evento de ordenación del DataGrid.
+    /// </summary>
+    internal void Ordenar(string campo, bool descendente)
+    {
+        this.campoOrden = campo;
+        this.ordenDescendente = descendente;
+        this.Recargar();
+    }
+
+    /// <summary>
+    /// Aplica el orden de la cabecera sobre las filas filtradas, antes de recortar la página: así
+    /// ordenar no se limita a las filas que se ven.
+    /// </summary>
+    private List<Solicitud> OrdenarLista(List<Solicitud> lista) => this.campoOrden switch
+    {
+        nameof(Solicitud.Empresa) => this.Dirigir(lista, s => s.Empresa),
+        nameof(Solicitud.Puesto) => this.Dirigir(lista, s => s.Puesto),
+        nameof(Solicitud.FechaSolicitud) => this.Dirigir(lista, s => s.FechaSolicitud),
+        nameof(Solicitud.FechaPrimeraRespuesta) => this.Dirigir(lista, s => s.FechaPrimeraRespuesta),
+        nameof(Solicitud.FechaEntrevista) => this.Dirigir(lista, s => s.FechaEntrevista),
+        nameof(Solicitud.ProximoSeguimiento) => this.Dirigir(lista, s => s.ProximoSeguimiento),
+        nameof(Solicitud.Interes) => this.Dirigir(lista, s => s.Interes),
+        nameof(Solicitud.Portal) => this.Dirigir(lista, s => s.Portal),
+        _ => lista,
+    };
+
+    private List<Solicitud> Dirigir<T>(List<Solicitud> lista, Func<Solicitud, T> clave) =>
+        (this.ordenDescendente ? lista.OrderByDescending(clave) : lista.OrderBy(clave)).ToList();
 
     // ---------------------------------------------------------------- Filtros
     [ObservableProperty]
@@ -450,133 +491,48 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private string mediaDiasRespuesta = "—";
 
     // ---------------------------------------------------------------- Gráfica de embudo
-    [ObservableProperty]
-    private bool verGrafica;
+    public bool VerGrafica
+    {
+        get => this.embudoVm.VerGrafica;
+        set => this.embudoVm.VerGrafica = value;
+    }
 
-    /// <summary>Filas del embudo (una por mes, semana o día) con las cuatro series ya escaladas a porcentaje.</summary>
-    [ObservableProperty]
-    private IReadOnlyList<EmbudoPeriodo> periodosEmbudo = [];
+    public IReadOnlyList<EmbudoPeriodo> PeriodosEmbudo => this.embudoVm.PeriodosEmbudo;
 
-    /// <summary>Cada cuánto agrupa las barras: mes, semana o día.</summary>
-    [ObservableProperty]
-    private GranularidadEmbudo granularidadGrafica = GranularidadEmbudo.Mes;
+    public GranularidadEmbudo GranularidadGrafica
+    {
+        get => this.embudoVm.GranularidadGrafica;
+        set => this.embudoVm.GranularidadGrafica = value;
+    }
 
-    private EnumItem? granularidadEmbudoItem;
-
-    /// <summary>
-    /// Item del desplegable de granularidad. El ComboBox va por SelectedItem y no por
-    /// SelectedValue porque, al cambiar de idioma, la lista se reconstruye con objetos nuevos
-    /// y SelectedValue se quedaría sin nada seleccionado. Por eso la propiedad está escrita a
-    /// mano y no con [ObservableProperty]: EnumItem es un record, así que el item nuevo es igual
-    /// al viejo y el setter generado se saltaría la asignación.
-    /// </summary>
     public EnumItem? GranularidadEmbudoItem
     {
-        get => this.granularidadEmbudoItem;
-        set
-        {
-            this.granularidadEmbudoItem = value;
-            this.OnPropertyChanged();
-
-            // El null que el ComboBox puede mandar a mitad de la actualización no cambia nada.
-            if (value?.Valor is GranularidadEmbudo granularidad)
-            {
-                this.GranularidadGrafica = granularidad;
-            }
-        }
+        get => this.embudoVm.GranularidadEmbudoItem;
+        set => this.embudoVm.GranularidadEmbudoItem = value;
     }
 
-    /// <summary>
-    /// Reencuentra en la lista actual el item de la granularidad elegida. Sin esto, tras
-    /// cambiar de idioma el desplegable se queda vacío, como se quedaba el filtro de estados.
-    /// </summary>
-    internal void RefrescarItemGranularidad()
+    public int DesplazamientoPeriodo
     {
-        GranularidadEmbudo granularidad = this.GranularidadGrafica;
-        this.GranularidadEmbudoItem = this.GranularidadesEmbudo.FirstOrDefault(i => Equals(i.Valor, granularidad))
-            ?? this.GranularidadesEmbudo[0];
+        get => this.embudoVm.DesplazamientoPeriodo;
+        set => this.embudoVm.DesplazamientoPeriodo = value;
     }
 
-    /// <summary>
-    /// Cuántos periodos se retrocede desde el actual (0 = el que contiene hoy). Hacia atrás
-    /// el tope es la primera solicitud; hacia delante no hay ninguno, porque el futuro no
-    /// tiene datos.
-    /// </summary>
-    [ObservableProperty]
-    private int desplazamientoPeriodo;
+    public bool PuedeAvanzarPeriodo => this.embudoVm.PuedeAvanzarPeriodo;
 
-    /// <summary>Deshabilita la flecha de avanzar cuando ya se está en el periodo actual.</summary>
-    [ObservableProperty]
-    private bool puedeAvanzarPeriodo;
+    public bool PuedeRetrocederPeriodo => this.embudoVm.PuedeRetrocederPeriodo;
 
-    /// <summary>Deshabilita la flecha de retroceder cuando la ventana ya llega a la primera solicitud.</summary>
-    [ObservableProperty]
-    private bool puedeRetrocederPeriodo = true;
+    public string TituloGrafica => this.embudoVm.TituloGrafica;
 
-    partial void OnGranularidadGraficaChanged(GranularidadEmbudo value)
-    {
-        this.OnPropertyChanged(nameof(this.TituloGrafica));
-
-        // El suelo se mide en periodos, así que también cambia al cambiar de granularidad.
-        this.ActualizarLimitesEmbudo();
-
-        // El desplazamiento se conserva: si estabas tres meses atrás, al pasar a semanas
-        // sigues tres semanas atrás, que es el mismo instante de la historia.
-        this.RecargarEmbudoSiVisible();
-    }
-
-    partial void OnDesplazamientoPeriodoChanged(int value)
-    {
-        this.PuedeAvanzarPeriodo = value > 0;
-        this.ActualizarLimitesEmbudo();
-        this.RecargarEmbudoSiVisible();
-    }
-
-    /// <summary>
-    /// Recalcula si la ventana puede retroceder otro periodo. El suelo es la primera
-    /// solicitud; con la base vacía no hay suelo conocido y se deja ir hacia atrás.
-    /// </summary>
-    private void ActualizarLimitesEmbudo()
-    {
-        DateTime? primera = this.db.Solicitudes.Min(s => (DateTime?)s.FechaSolicitud);
-
-        this.PuedeRetrocederPeriodo = primera is not DateTime suelo
-            || EmbudoHelper.CalcularPeriodos(this.GranularidadGrafica, this.DesplazamientoPeriodo + 1, this.reloj.Hoy)[^1]
-                >= EmbudoHelper.InicioDePeriodo(suelo, this.GranularidadGrafica);
-    }
-
-    /// <summary>Título de la gráfica, que nombra la granularidad activa (se repinta al cambiar de idioma).</summary>
-    public string TituloGrafica => string.Format(
-        Localizacion.CulturaActual,
-        Localizacion.Texto("Grafica.Titulo"),
-        TextoTitulo(this.GranularidadGrafica));
-
-    /// <summary>
-    /// Texto de la granularidad que completa el título. Se elige por valor del enum, no por
-    /// su número: las claves son TituloMes, TituloSemana y TituloDia.
-    /// </summary>
-    private static string TextoTitulo(GranularidadEmbudo granularidad) => granularidad switch
-    {
-        GranularidadEmbudo.Semana => Localizacion.Texto("Grafica.TituloSemana"),
-        GranularidadEmbudo.Dia => Localizacion.Texto("Grafica.TituloDia"),
-        _ => Localizacion.Texto("Grafica.TituloMes"),
-    };
+    internal void RefrescarItemGranularidad() => this.embudoVm.RefrescarItemGranularidad();
 
     [RelayCommand]
-    private void PeriodoAnterior()
-    {
-        if (this.PuedeRetrocederPeriodo)
-        {
-            this.DesplazamientoPeriodo++;
-        }
-    }
+    private void PeriodoAnterior() => this.embudoVm.PeriodoAnterior();
 
     [RelayCommand]
-    private void PeriodoSiguiente() => this.DesplazamientoPeriodo = Math.Max(0, this.DesplazamientoPeriodo - 1);
+    private void PeriodoSiguiente() => this.embudoVm.PeriodoSiguiente();
 
-    /// <summary>Vuelve al periodo actual (el único que se puede alcanzar hacia delante).</summary>
     [RelayCommand]
-    private void IrAHoy() => this.DesplazamientoPeriodo = 0;
+    private void IrAHoy() => this.embudoVm.IrAHoy();
 
     // ---------------------------------------------------------------- Carga
 
@@ -643,8 +599,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             lista = lista.Where(s => s.FechaSolicitud <= hasta).ToList();
         }
 
-        this.Paginar(lista, pagina);
-        this.ActualizarLimitesEmbudo();
+        this.Paginar(this.OrdenarLista(lista), pagina);
+        this.embudoVm.ActualizarLimites();
     }
 
     /// <summary>
@@ -693,40 +649,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     // ---------------------------------------------------------------- Comandos
     [RelayCommand]
-    private void ConfigurarGrafica()
-    {
-        this.VerGrafica = !this.VerGrafica;
-        if (this.VerGrafica)
-        {
-            this.ActualizarEmbudo();
-        }
-    }
+    private void ConfigurarGrafica() => this.embudoVm.ConfigurarGrafica();
 
-    /// <summary>Si el panel de la gráfica está abierto, la refresca con los datos actuales.</summary>
-    private void RecargarEmbudoSiVisible()
-    {
-        if (this.VerGrafica)
-        {
-            this.ActualizarEmbudo();
-        }
-    }
-
-    /// <summary>
-    /// Embudo enviadas → respondidas → entrevistas → ofertas de los últimos 12 periodos
-    /// (meses, semanas o días según elijamos). Se apoya en el historial (Eventos) para
-    /// fechar cada hito con precisión.
-    /// </summary>
-    private void ActualizarEmbudo()
-    {
-        List<Solicitud> todas = this.db.Solicitudes.Include(s => s.Eventos).ToList();
-
-        this.PeriodosEmbudo = EmbudoHelper.Calcular(
-            todas,
-            this.GranularidadGrafica,
-            this.DesplazamientoPeriodo,
-            Localizacion.CulturaActual,
-            this.reloj.Hoy);
-    }
+    private void RecargarEmbudoSiVisible() => this.embudoVm.RecargarSiVisible();
 
     /// <summary>Seguimientos vencidos de candidaturas abiertas. Lo usa el icono de la bandeja.</summary>
     internal List<SeguimientoVencido> SeguimientosVencidosAhora()
@@ -741,150 +666,21 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     }
 
     // ---------------------------------------------------------------- Adjuntos
-
-    /// <summary>CV y carta se adjuntan y se quitan igual: sólo cambian el contenido y el nombre.</summary>
-    private sealed record DescriptorAdjunto(Action<SolicitudEdicionViewModel, byte[]?, string?> Asignar);
-
-    private static readonly DescriptorAdjunto DescriptorCv = new(
-        (editor, contenido, nombre) =>
-        {
-            editor.CvContenido = contenido;
-            editor.NombreOriginalCv = nombre;
-        });
-
-    private static readonly DescriptorAdjunto DescriptorCarta = new(
-        (editor, contenido, nombre) =>
-        {
-            editor.CartaContenido = contenido;
-            editor.NombreOriginalCarta = nombre;
-        });
+    [RelayCommand]
+    private void AdjuntarCv() => this.adjuntos.Adjuntar(TipoAdjunto.Cv, this.Editor);
 
     [RelayCommand]
-    private void AdjuntarCv() => this.AdjuntarAdjunto(DescriptorCv, Localizacion.Texto("Dialogo.SeleccionaCv"));
+    private void AdjuntarCarta() => this.adjuntos.Adjuntar(TipoAdjunto.Carta, this.Editor);
 
     [RelayCommand]
-    private void AdjuntarCarta() => this.AdjuntarAdjunto(DescriptorCarta, Localizacion.Texto("Dialogo.SeleccionaCarta"));
-
-    private void AdjuntarAdjunto(DescriptorAdjunto adjunto, string titulo)
-    {
-        SolicitudEdicionViewModel? editar = this.Editor;
-        if (editar is null)
-        {
-            return;
-        }
-
-        string? origen = this.dialogo.ElegirFichero(titulo, Localizacion.Texto("Dialogo.FiltroAdjuntos"));
-        if (origen is null)
-        {
-            return;
-        }
-
-        try
-        {
-            adjunto.Asignar(editar, LectorAdjuntos.Leer(origen), Path.GetFileName(origen));
-        }
-        catch (DocumentoDemasiadoGrandeException)
-        {
-            this.dialogo.Avisar(
-                Localizacion.Texto("Mensaje.AdjuntoDemasiadoGrande"),
-                Localizacion.Texto("Titulo.Adjunto"));
-        }
-        catch (Exception ex)
-        {
-            this.dialogo.Error(
-                string.Format(Localizacion.Texto("Mensaje.NoSePudoAdjuntar"), ex.Message),
-                Localizacion.Texto(Traducciones.ClaveError));
-        }
-    }
+    private void QuitarCv() => AdjuntosSolicitud.Quitar(TipoAdjunto.Cv, this.Editor);
 
     [RelayCommand]
-    private void QuitarCv() => this.QuitarAdjunto(DescriptorCv);
+    private void QuitarCarta() => AdjuntosSolicitud.Quitar(TipoAdjunto.Carta, this.Editor);
 
     [RelayCommand]
-    private void QuitarCarta() => this.QuitarAdjunto(DescriptorCarta);
-
-    /// <summary>Quita el documento del editor; el cambio solo llega a la base al guardar.</summary>
-    private void QuitarAdjunto(DescriptorAdjunto adjunto)
-    {
-        if (this.Editor is null)
-        {
-            return;
-        }
-
-        adjunto.Asignar(this.Editor, null, null);
-    }
-
-    /// <summary>
-    /// Abre el CV o la carta en el visor. Usa el contenido pendiente del editor y, si no lo hay,
-    /// el guardado en la base; lo escribe en un temporal porque el visor abre ficheros. Avisa si
-    /// la candidatura no tiene ese documento o si el guardado supera el límite de tamaño.
-    /// </summary>
-    [RelayCommand]
-    private void AbrirAdjunto(TipoAdjunto? tipo)
-    {
-        if (this.Editor is not SolicitudEdicionViewModel edicion || tipo is not TipoAdjunto documento)
-        {
-            return;
-        }
-
-        bool esCv = documento == TipoAdjunto.Cv;
-        byte[]? contenido = esCv ? edicion.CvContenido : edicion.CartaContenido;
-        string? nombre = esCv ? edicion.NombreOriginalCv : edicion.NombreOriginalCarta;
-
-        try
-        {
-            contenido ??= this.DocumentoGuardado(documento);
-            if (contenido is null || string.IsNullOrWhiteSpace(nombre))
-            {
-                this.dialogo.Informar(
-                    Localizacion.Texto("Mensaje.SinAdjuntoOYaNoExiste"),
-                    Localizacion.Texto("Titulo.Adjunto"));
-                return;
-            }
-
-            this.dialogo.VerAdjunto(TemporalesAdjuntos.Escribir(nombre, contenido, this.carpetaTemporales));
-        }
-        catch (DocumentoDemasiadoGrandeException)
-        {
-            this.dialogo.Avisar(
-                Localizacion.Texto("Mensaje.AdjuntoGuardadoDemasiadoGrande"),
-                Localizacion.Texto("Titulo.Adjunto"));
-        }
-        catch (Exception ex)
-        {
-            this.dialogo.Avisar(
-                string.Format(Localizacion.Texto("Mensaje.NoSePudoAbrirFichero"), ex.Message),
-                Localizacion.Texto(Traducciones.ClaveError));
-        }
-    }
-
-    /// <summary>
-    /// Contenido guardado del documento, proyectando solo esa columna y sin seguimiento: la fila
-    /// no se necesita después y no debe quedar en el contexto. La longitud se comprueba antes de
-    /// traer el BLOB y se lanza <see cref="DocumentoDemasiadoGrandeException"/> si supera el límite.
-    /// </summary>
-    private byte[]? DocumentoGuardado(TipoAdjunto tipo)
-    {
-        if (this.solicitudAbierta is not Solicitud solicitud || solicitud.Id == 0)
-        {
-            return null;
-        }
-
-        IQueryable<DocumentosSolicitud> fila = this.db.Set<DocumentosSolicitud>()
-            .AsNoTracking()
-            .Where(d => d.SolicitudId == solicitud.Id);
-        int? longitud = tipo == TipoAdjunto.Cv
-            ? fila.Select(d => d.Cv == null ? (int?)null : d.Cv.Length).FirstOrDefault()
-            : fila.Select(d => d.Carta == null ? (int?)null : d.Carta.Length).FirstOrDefault();
-        if (longitud > AdjuntosHelper.TamanoMaximoBytes)
-        {
-            throw new DocumentoDemasiadoGrandeException();
-        }
-
-        return tipo == TipoAdjunto.Cv
-            ? fila.Select(d => d.Cv).FirstOrDefault()
-            : fila.Select(d => d.Carta).FirstOrDefault();
-    }
+    private void AbrirAdjunto(TipoAdjunto? tipo) =>
+        this.adjuntos.Abrir(tipo, this.Editor, this.solicitudAbierta?.Id);
 
     [RelayCommand]
     private void Nueva()
@@ -961,57 +757,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return false;
         }
 
-        if (!this.Validar())
+        if (!this.guardado.TryGuardar(solicitud, this.Editor))
         {
             return false;
-        }
-
-        if (!this.AplicarCambiosDelEditor(solicitud))
-        {
-            return false;
-        }
-
-        bool esNueva = this.PrepararNueva(solicitud);
-
-        if (!this.Persistir(esNueva ? solicitud : null, esNueva ? this.Editor : null))
-        {
-            // La entidad ya tiene los efectos de CambiarEstado y Reabrir: recargar el búfer
-            // evita que el reintento los repita o los pise con los valores antiguos.
-            if (this.Editor is SolicitudEdicionViewModel recargado)
-            {
-                // El contenido de un documento solo llega a la base al guardar, y una
-                // candidatura nueva no tiene fila donde esperar: sin conservarlo, el
-                // reintento guardaría el nombre sin el fichero.
-                byte[]? cvPendiente = recargado.CvContenido;
-                byte[]? cartaPendiente = recargado.CartaContenido;
-                recargado.CargarDesde(solicitud);
-                recargado.CvContenido = cvPendiente;
-                recargado.CartaContenido = cartaPendiente;
-
-                // La entidad sigue modificada en el contexto: el búfer recargado también tiene
-                // cambios pendientes y salir de la candidatura debe avisar.
-                recargado.ConservarCambios();
-            }
-
-            return false;
-        }
-
-        // Se busca después de guardar: si la base no responde, el error ya lo ha contado Persistir.
-        Solicitud? candidaturaRepetida = esNueva ? this.BuscarCandidaturaRepetida(solicitud) : null;
-        if (candidaturaRepetida is not null)
-        {
-            string motivo = candidaturaRepetida.MotivoRechazo is MotivoRechazo motivoRechazo
-                ? string.Format(
-                    Localizacion.Texto("Mensaje.CandidaturaRepetidaMotivo"),
-                    EnumHelper.Descripcion(motivoRechazo))
-                : string.Empty;
-            this.dialogo.Avisar(
-                string.Format(
-                    Localizacion.Texto("Mensaje.CandidaturaRepetida"),
-                    candidaturaRepetida.FechaSolicitud.ToString("d", Localizacion.CulturaActual),
-                    EnumHelper.Descripcion(candidaturaRepetida.Estado),
-                    motivo),
-                Localizacion.Texto("Titulo.CandidaturaRepetida"));
         }
 
         this.CerrarEdicion();
@@ -1023,211 +771,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// puede continuar con la acción pedida: sin cambios o guardados, sí; descartados, sí tras la
     /// misma limpieza que Cancelar; Cancelar, no.
     /// </summary>
-    internal bool ResolverCambiosPendientes()
-    {
-        // Un guardado fallido deja la entidad modificada en EF aunque el búfer se haya recargado.
-        if (this.Editor is null || (!this.Editor.HayCambios && !this.db.ChangeTracker.HasChanges()))
-        {
-            return true;
-        }
-
-        switch (this.dialogo.PreguntarGuardar(
-            Localizacion.Texto("Mensaje.CambiosSinGuardar"),
-            Localizacion.Texto("Titulo.CambiosSinGuardar")))
-        {
-            case ResultadoGuardar.Guardar:
-                return this.TryGuardar();
-            case ResultadoGuardar.Descartar:
-                this.DescartarCambios();
-                return true;
-            default:
-                return false;
-        }
-    }
-
-    private bool AplicarCambiosDelEditor(Solicitud solicitud)
-    {
-        if (this.Editor is not SolicitudEdicionViewModel edicionSolicitud)
-        {
-            return true;
-        }
-
-        // La entidad manda: tras un guardado fallido ya está reabierta y el reintento
-        // no debe repetir Reabrir ni pisar sus efectos con el búfer antiguo.
-        bool reaperturaPendiente = solicitud.Estado.EstaCerrada() && !edicionSolicitud.Estado.EstaCerrada();
-        if (reaperturaPendiente && !this.ConfirmarReapertura(solicitud, edicionSolicitud))
-        {
-            return false;
-        }
-
-        edicionSolicitud.AplicarA(solicitud, omitirEstado: reaperturaPendiente);
-        if (reaperturaPendiente)
-        {
-            solicitud.Reabrir(
-                edicionSolicitud.Estado,
-                edicionSolicitud.NotaReapertura,
-                edicionSolicitud.SeguimientoParaReapertura);
-        }
-
-        this.AplicarDocumentos(solicitud, edicionSolicitud);
-
-        // El búfer no tiene la base: aquí se marca lo borrado para que desaparezca al guardar.
-        foreach (Evento eliminado in edicionSolicitud.EventosEliminados)
-        {
-            this.db.Eventos.Remove(eliminado);
-        }
-
-        return true;
-    }
-
-    /// <summary>
-    /// Vuelca a <c>DocumentosSolicitud</c> el contenido pendiente del editor. La fila se busca
-    /// ahora y se crea si hace falta; sin contenido nuevo y sin nombre, el documento se quita.
-    /// La candidatura nueva aún no tiene <c>Id</c> al aplicar el editor: su fila se escribe
-    /// al guardar, ya con la clave asignada.
-    /// </summary>
-    private void AplicarDocumentos(Solicitud solicitud, SolicitudEdicionViewModel edicion)
-    {
-        if (solicitud.Id == 0)
-        {
-            return;
-        }
-
-        DocumentosSolicitud? documentos = this.db.Set<DocumentosSolicitud>().Find(solicitud.Id);
-        if (documentos is null)
-        {
-            // Sin fila, solo hay algo que escribir si llega contenido nuevo.
-            if (edicion.CvContenido is null && edicion.CartaContenido is null)
-            {
-                return;
-            }
-
-            documentos = new DocumentosSolicitud(solicitud.Id);
-            this.db.Set<DocumentosSolicitud>().Add(documentos);
-        }
-
-        if (edicion.CvContenido is byte[] cv)
-        {
-            documentos.AsignarCv(cv);
-        }
-        else if (string.IsNullOrEmpty(edicion.NombreOriginalCv))
-        {
-            documentos.QuitarCv();
-        }
-
-        if (edicion.CartaContenido is byte[] carta)
-        {
-            documentos.AsignarCarta(carta);
-        }
-        else if (string.IsNullOrEmpty(edicion.NombreOriginalCarta))
-        {
-            documentos.QuitarCarta();
-        }
-    }
-
-    private bool ConfirmarReapertura(Solicitud solicitud, SolicitudEdicionViewModel edicion)
-    {
-        string fechaCierre = solicitud.FechaCierre?.ToString("d", Localizacion.CulturaActual)
-            ?? Localizacion.Texto("Mensaje.SinFechaCierre");
-        string motivoCierre = solicitud.MotivoRechazo is MotivoRechazo motivo
-            ? EnumHelper.Descripcion(motivo)
-            : Localizacion.Texto("Mensaje.SinMotivoCierre");
-        string nota = edicion.NotaReapertura?.Trim() ?? string.Empty;
-        string claveMensaje = solicitud.Estado == EstadoSolicitud.OfertaAceptada
-            ? "Mensaje.ConfirmarReaperturaOfertaAceptada"
-            : "Mensaje.ConfirmarReapertura";
-        string mensaje = string.Format(
-            Localizacion.Texto(claveMensaje),
-            EnumHelper.Descripcion(solicitud.Estado),
-            fechaCierre,
-            motivoCierre,
-            EnumHelper.Descripcion(edicion.Estado),
-            nota);
-
-        return this.dialogo.Confirmar(mensaje, Localizacion.Texto("Titulo.ConfirmarReapertura"));
-    }
-
-    /// <summary>Comprueba lo mínimo para guardar; si falta algo, avisa y deja el panel abierto.</summary>
-    private bool Validar()
-    {
-        if (this.Editor?.Validar() == true)
-        {
-            return true;
-        }
-
-        this.dialogo.Avisar(
-            Localizacion.Texto("Mensaje.FaltanDatos"),
-            Localizacion.Texto("Titulo.FaltanDatos"));
-        return false;
-    }
-
-    /// <summary>
-    /// Propone el seguimiento y, si la candidatura es nueva, la añade con su primer hito.
-    /// Devuelve si era nueva.
-    /// </summary>
-    private bool PrepararNueva(Solicitud solicitud)
-    {
-        // Si el proceso sigue abierto y no se ha fijado cuando tocaria volver a
-        // escribir, proponemos +7 dias desde el envio.
-        solicitud.ProponerSeguimiento();
-
-        if (solicitud.Id != 0)
-        {
-            return false;
-        }
-
-        this.db.Solicitudes.Add(solicitud);
-
-        solicitud.RegistrarEnvio(Traducciones.Texto("Evento.CandidaturaEnviada"));
-        return true;
-    }
-
-    private Solicitud? BuscarCandidaturaRepetida(Solicitud solicitud)
-    {
-        string empresa = TextoHelper.NormalizarBusqueda(solicitud.Empresa.Trim());
-        string puesto = TextoHelper.NormalizarBusqueda(solicitud.Puesto.Trim());
-
-        // SQLite no ignora tildes, así que la comparación normalizada va en memoria. Se consulta sin
-        // seguimiento porque el aviso no puede depender de lo que Recargar haya dejado cargado, y se
-        // descarta la propia candidatura, que ya está en la base cuando se llama a este método.
-        return this.db.Solicitudes
-            .AsNoTracking()
-            .OrderByDescending(anterior => anterior.FechaSolicitud)
-            .ThenByDescending(anterior => anterior.Id)
-            .AsEnumerable()
-            .FirstOrDefault(anterior =>
-                anterior.Id != solicitud.Id
-                && TextoHelper.NormalizarBusqueda(anterior.Empresa.Trim()) == empresa
-                && TextoHelper.NormalizarBusqueda(anterior.Puesto.Trim()) == puesto);
-    }
-
-    /// <summary>Escribe los cambios; si la base falla, avisa y deja el panel abierto.</summary>
-    private bool Persistir(Solicitud? candidaturaNueva = null, SolicitudEdicionViewModel? edicion = null)
-    {
-        try
-        {
-            this.db.SaveChanges();
-
-            // La candidatura nueva recibe su Id en este primer guardado: sus documentos
-            // se escriben justo después, ya con la clave a la que apuntar.
-            if (candidaturaNueva is not null
-                && edicion is not null
-                && (edicion.CvContenido is not null || edicion.CartaContenido is not null))
-            {
-                this.AplicarDocumentos(candidaturaNueva, edicion);
-                this.db.SaveChanges();
-            }
-
-            return true;
-        }
-        catch (Exception ex)
-        {
-            this.dialogo.Error(
-                string.Format(Localizacion.Texto("Mensaje.NoSePudoGuardar"), ex.Message),
-                Localizacion.Texto(Traducciones.ClaveError));
-            return false;
-        }
-    }
+    internal bool ResolverCambiosPendientes() =>
+        this.cambiosPendientes.Resolver(this.Editor, this.TryGuardar);
 
     /// <summary>Cierra el panel y refresca lista, cabecera y embudo.</summary>
     private void CerrarEdicion()
@@ -1246,25 +791,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
-        this.DescartarCambios();
+        this.cambiosPendientes.Descartar();
 
         this.Abrir(null);
         this.SolicitudSeleccionada = null;
         this.Recargar();
-    }
-
-    /// <summary>
-    /// Tira los cambios del búfer y desengancha lo que EF tenía en seguimiento, para que la
-    /// próxima consulta vuelva a leer de la base.
-    /// </summary>
-    private void DescartarCambios()
-    {
-        if (this.solicitudAbierta is null || this.Editor is null)
-        {
-            return;
-        }
-
-        this.db.ChangeTracker.Clear();
     }
 
     [RelayCommand]
@@ -1369,69 +900,41 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
+        if (evento.Original is Evento original
+            && original.Id != 0
+            && !this.dialogo.Confirmar(
+                Localizacion.Texto("Mensaje.ConfirmarEliminarEvento"),
+                Localizacion.Texto("Titulo.Confirmar")))
+        {
+            return;
+        }
+
         edicion.EliminarEvento(evento);
     }
+
+    /// <summary>Popup del menú Guardar (copia de seguridad y exportación CSV). Solo estado de UI.</summary>
+    [ObservableProperty]
+    private bool panelGuardarAbierto;
 
     [RelayCommand]
     private void ExportarCsv()
     {
-        char actual = PreferenciaCsv.LeerDe(this.rutaPreferenciaCsv) ?? PreferenciaCsv.PorDefecto;
-        char? separador = this.dialogo.ElegirSeparadorCsv(actual);
-
-        if (separador is null)
-        {
-            return;
-        }
-
-        PreferenciaCsv.GuardarEn(this.rutaPreferenciaCsv, separador.Value);
-
-        string? destino = this.dialogo.ElegirDestino(
-            Localizacion.Texto("Dialogo.ExportarCandidaturas"),
-            "CSV (*.csv)|*.csv",
-            $"solicitudes-{this.reloj.Hoy:yyyy-MM-dd}.csv");
-
-        if (destino is null)
-        {
-            return;
-        }
-
-        if (!this.TryEscribirCsv(destino, out Exception? error, separador.Value))
-        {
-            this.dialogo.Error(
-                string.Format(Localizacion.Texto("Mensaje.NoSePudoExportar"), error!.Message),
-                Localizacion.Texto(Traducciones.ClaveError));
-            return;
-        }
-
-        this.dialogo.Informar(
-            string.Format(Localizacion.Texto("Csv.ExportadasN"), this.db.Solicitudes.Count()),
-            Localizacion.Texto("Titulo.ExportacionCompletada"));
+        this.PanelGuardarAbierto = false;
+        this.exportacionCsv.Exportar();
     }
 
     /// <summary>
-    /// Escribe el CSV. Devuelve <c>false</c> y el fallo en <paramref name="error"/> si no se pudo
-    /// escribir, para que el comando avise sin lanzar.
+    /// Copia la base entera (candidaturas y documentos) al fichero que elija el usuario. Primero
+    /// resuelve lo editado: una copia hecha antes de guardar no llevaría los últimos cambios.
     /// </summary>
-    internal bool TryEscribirCsv(string ruta, out Exception? error, char separador = PreferenciaCsv.PorDefecto)
+    [RelayCommand]
+    private void CopiaSeguridad()
     {
-        try
+        this.PanelGuardarAbierto = false;
+
+        if (this.ResolverCambiosPendientes())
         {
-            File.WriteAllText(ruta, this.ConstruirCsv(separador), new UTF8Encoding(true));
-            error = null;
-            return true;
-        }
-        catch (Exception ex)
-        {
-            error = ex;
-            return false;
+            this.copiaSeguridad.Copiar();
         }
     }
-
-    internal string ConstruirCsv(char separador = PreferenciaCsv.PorDefecto) =>
-        CsvExportador.Construir(
-            this.db.Solicitudes
-                .OrderByDescending(x => x.FechaSolicitud)
-                .ThenByDescending(x => x.Id)
-                .ToList(),
-            separador);
 }

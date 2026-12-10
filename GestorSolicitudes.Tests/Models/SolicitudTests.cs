@@ -4,6 +4,27 @@ using GestorSolicitudes.Models;
 
 public class SolicitudTests
 {
+    private static readonly MotivoRechazo[] MotivosDescartado =
+    {
+        MotivoRechazo.Salario,
+        MotivoRechazo.ExperienciaInsuficiente,
+        MotivoRechazo.SeleccionaronOtroCandidato,
+        MotivoRechazo.CulturalFit,
+        MotivoRechazo.PuestoCanceladoOPausado,
+        MotivoRechazo.Otro,
+        MotivoRechazo.NoIndicado,
+    };
+
+    private static readonly MotivoRechazo[] MotivosRetiradaYOfertaRechazada =
+    {
+        MotivoRechazo.Salario,
+        MotivoRechazo.AceptoOtraOferta,
+        MotivoRechazo.ModalidadOUbicacion,
+        MotivoRechazo.YaNoMeInteresa,
+        MotivoRechazo.Otro,
+        MotivoRechazo.NoIndicado,
+    };
+
     [Fact]
     public void DiasDesdeSolicitud_CalculaDiasBien()
     {
@@ -49,8 +70,8 @@ public class SolicitudTests
     {
         var solicitud = new SolicitudBuilder()
             .ConEstado(EstadoSolicitud.Rechazada)
-            .ConFechaSolicitud(new DateTime(2026, 1, 10))
-            .ConFechaCierre(new DateTime(2026, 1, 21))
+            .ConFechaSolicitud(new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified))
+            .ConFechaCierre(new DateTime(2026, 1, 21, 0, 0, 0, DateTimeKind.Unspecified))
             .Construir();
         Assert.Equal(11, solicitud.DiasProceso);
     }
@@ -83,10 +104,10 @@ public class SolicitudTests
     {
         var solicitud = new SolicitudBuilder()
             .ConEstado(EstadoSolicitud.Rechazada)
-            .ConFechaSolicitud(new DateTime(2026, 1, 1))
-            .ConFechaCierre(new DateTime(2026, 1, 20))
+            .ConFechaSolicitud(new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Unspecified))
+            .ConFechaCierre(new DateTime(2026, 1, 20, 0, 0, 0, DateTimeKind.Unspecified))
             .Construir();
-        MarcarReabierta(solicitud, new DateTime(2026, 1, 10));
+        MarcarReabierta(solicitud, new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified));
 
         Assert.Equal(10, solicitud.DiasProceso);
     }
@@ -329,7 +350,7 @@ public class SolicitudTests
     public void CambiarEstado_AsignaEstadoMotivoYFechaCierre()
     {
         var solicitud = new SolicitudBuilder().Construir();
-        var fecha = new DateTime(2026, 2, 3);
+        var fecha = new DateTime(2026, 2, 3, 0, 0, 0, DateTimeKind.Unspecified);
 
         solicitud.CambiarEstado(EstadoSolicitud.Rechazada, MotivoRechazo.Salario, fecha);
 
@@ -452,7 +473,7 @@ public class SolicitudTests
     public void CambiarEstado_Descartado_AnadeElHitoDeRechazoConLaFechaDeCierre()
     {
         var solicitud = new SolicitudBuilder().Construir();
-        var fecha = new DateTime(2026, 2, 3);
+        var fecha = new DateTime(2026, 2, 3, 0, 0, 0, DateTimeKind.Unspecified);
 
         solicitud.CambiarEstado(EstadoSolicitud.Rechazada, MotivoRechazo.Salario, fecha);
 
@@ -505,7 +526,7 @@ public class SolicitudTests
     [Fact]
     public void CambiarEstado_SalirDeSinRespuesta_ConservaLaPrimeraRespuesta()
     {
-        var primeraRespuesta = new DateTime(2026, 3, 1);
+        var primeraRespuesta = new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Unspecified);
         var solicitud = new SolicitudBuilder()
             .ConEstado(EstadoSolicitud.SinRespuesta)
             .ConFechaPrimeraRespuesta(primeraRespuesta)
@@ -523,8 +544,8 @@ public class SolicitudTests
         var solicitud = new SolicitudBuilder()
             .ConEstado(EstadoSolicitud.Rechazada)
             .ConMotivoRechazo(MotivoRechazo.Salario)
-            .ConFechaCierre(new DateTime(2026, 10, 10))
-            .ConFechaSolicitud(new DateTime(2026, 9, 1))
+            .ConFechaCierre(new DateTime(2026, 10, 10, 0, 0, 0, DateTimeKind.Unspecified))
+            .ConFechaSolicitud(new DateTime(2026, 9, 1, 0, 0, 0, DateTimeKind.Unspecified))
             .Construir();
 
         solicitud.Reabrir(EstadoSolicitud.EntrevistaTecnica, "Retomamos el proceso");
@@ -532,7 +553,7 @@ public class SolicitudTests
         Assert.Equal(EstadoSolicitud.EntrevistaTecnica, solicitud.Estado);
         Assert.Null(solicitud.FechaCierre);
         Assert.Null(solicitud.MotivoRechazo);
-        Assert.Equal(new DateTime(2026, 9, 1), solicitud.FechaSolicitud);
+        Assert.Equal(new DateTime(2026, 9, 1, 0, 0, 0, DateTimeKind.Unspecified), solicitud.FechaSolicitud);
         Assert.True(solicitud.FueReabierta);
     }
 
@@ -541,9 +562,9 @@ public class SolicitudTests
     {
         var solicitud = new SolicitudBuilder()
             .ConEstado(EstadoSolicitud.Retirada)
-            .ConFechaCierre(new DateTime(2026, 10, 10))
+            .ConFechaCierre(new DateTime(2026, 10, 10, 0, 0, 0, DateTimeKind.Unspecified))
             .Construir();
-        MarcarReabierta(solicitud, new DateTime(2026, 1, 1));
+        MarcarReabierta(solicitud, new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Unspecified));
 
         solicitud.Reabrir(EstadoSolicitud.Enviada, "Retomamos el proceso");
 
@@ -555,7 +576,7 @@ public class SolicitudTests
     {
         var solicitud = new SolicitudBuilder()
             .ConEstado(EstadoSolicitud.Rechazada)
-            .ConFechaCierre(new DateTime(2026, 10, 10))
+            .ConFechaCierre(new DateTime(2026, 10, 10, 0, 0, 0, DateTimeKind.Unspecified))
             .Construir();
 
         solicitud.Reabrir(EstadoSolicitud.Enviada, "Retomamos el proceso");
@@ -566,10 +587,10 @@ public class SolicitudTests
     [Fact]
     public void Reabrir_ConservaLaPrimeraRespuestaQueYaExistia()
     {
-        var primeraRespuesta = new DateTime(2026, 9, 5);
+        var primeraRespuesta = new DateTime(2026, 9, 5, 0, 0, 0, DateTimeKind.Unspecified);
         var solicitud = new SolicitudBuilder()
             .ConEstado(EstadoSolicitud.Rechazada)
-            .ConFechaCierre(new DateTime(2026, 10, 10))
+            .ConFechaCierre(new DateTime(2026, 10, 10, 0, 0, 0, DateTimeKind.Unspecified))
             .ConFechaPrimeraRespuesta(primeraRespuesta)
             .Construir();
 
@@ -583,9 +604,9 @@ public class SolicitudTests
     {
         var solicitud = new SolicitudBuilder()
             .ConEstado(EstadoSolicitud.Rechazada)
-            .ConFechaCierre(new DateTime(2026, 10, 10))
-            .ConFechaSolicitud(new DateTime(2026, 9, 1))
-            .ConProximoSeguimiento(new DateTime(2026, 9, 8))
+            .ConFechaCierre(new DateTime(2026, 10, 10, 0, 0, 0, DateTimeKind.Unspecified))
+            .ConFechaSolicitud(new DateTime(2026, 9, 1, 0, 0, 0, DateTimeKind.Unspecified))
+            .ConProximoSeguimiento(new DateTime(2026, 9, 8, 0, 0, 0, DateTimeKind.Unspecified))
             .Construir();
 
         solicitud.Reabrir(EstadoSolicitud.Enviada, "Retomamos el proceso");
@@ -599,7 +620,7 @@ public class SolicitudTests
         var solicitud = new SolicitudBuilder()
             .ConEstado(EstadoSolicitud.Rechazada)
             .ConMotivoRechazo(MotivoRechazo.CulturalFit)
-            .ConFechaCierre(new DateTime(2026, 10, 10))
+            .ConFechaCierre(new DateTime(2026, 10, 10, 0, 0, 0, DateTimeKind.Unspecified))
             .Construir();
 
         solicitud.Reabrir(EstadoSolicitud.EntrevistaRrhh, "  perfil no adecuado  ");
@@ -610,6 +631,27 @@ public class SolicitudTests
         Assert.Equal(
             "Reabierta. Antes: Descartado por la empresa (10/10, No encajaba con el equipo/cultura). perfil no adecuado",
             evento.Descripcion);
+    }
+
+    [Fact]
+    public void Reabrir_GuardaUnRegistroDuraderoDelCierreAnterior()
+    {
+        var solicitud = new SolicitudBuilder()
+            .ConEstado(EstadoSolicitud.Rechazada)
+            .ConMotivoRechazo(MotivoRechazo.CulturalFit)
+            .ConFechaCierre(new DateTime(2026, 10, 10, 0, 0, 0, DateTimeKind.Unspecified))
+            .Construir();
+
+        solicitud.Reabrir(EstadoSolicitud.EntrevistaTecnica, "perfil no adecuado");
+
+        Reapertura reapertura = Assert.Single(solicitud.Reaperturas);
+        Assert.Equal(DateTime.Today, reapertura.Fecha);
+        Assert.Equal(EstadoSolicitud.Rechazada, reapertura.EstadoAnterior);
+        Assert.Equal(new DateTime(2026, 10, 10, 0, 0, 0, DateTimeKind.Unspecified), reapertura.FechaCierreAnterior);
+        Assert.Equal(MotivoRechazo.CulturalFit, reapertura.MotivoAnterior);
+        Assert.Equal(EstadoSolicitud.EntrevistaTecnica, reapertura.EstadoNuevo);
+        Assert.Equal("perfil no adecuado", reapertura.Nota);
+        Assert.Equal("Antes: Descartado por la empresa (10/10, No encajaba con el equipo/cultura). perfil no adecuado", reapertura.Descripcion);
     }
 
     [Fact]
@@ -640,7 +682,7 @@ public class SolicitudTests
     {
         var solicitud = new SolicitudBuilder()
             .ConEstado(EstadoSolicitud.OfertaAceptada)
-            .ConFechaCierre(new DateTime(2026, 10, 10))
+            .ConFechaCierre(new DateTime(2026, 10, 10, 0, 0, 0, DateTimeKind.Unspecified))
             .Construir();
 
         solicitud.Reabrir(EstadoSolicitud.Enviada, "Retomamos el proceso");
@@ -695,7 +737,7 @@ public class SolicitudTests
     {
         var solicitud = new SolicitudBuilder()
             .ConEstado(EstadoSolicitud.Rechazada)
-            .ConFechaCierre(new DateTime(2026, 10, 10))
+            .ConFechaCierre(new DateTime(2026, 10, 10, 0, 0, 0, DateTimeKind.Unspecified))
             .Construir();
 
         Assert.Throws<ArgumentException>(() => solicitud.Reabrir(nuevoEstado, null));
@@ -705,7 +747,7 @@ public class SolicitudTests
     public void RegistrarRespuesta_AsignaFechaYTexto()
     {
         var solicitud = new SolicitudBuilder().Construir();
-        var fecha = new DateTime(2026, 2, 3);
+        var fecha = new DateTime(2026, 2, 3, 0, 0, 0, DateTimeKind.Unspecified);
 
         solicitud.RegistrarRespuesta(fecha, "Buscamos otro perfil");
 
@@ -728,7 +770,7 @@ public class SolicitudTests
     public void RegistrarRespuesta_SoloFecha_DejaElTextoNulo()
     {
         var solicitud = new SolicitudBuilder().ConRespuestaEmpresa("Antigua").Construir();
-        var fecha = new DateTime(2026, 2, 3);
+        var fecha = new DateTime(2026, 2, 3, 0, 0, 0, DateTimeKind.Unspecified);
 
         solicitud.RegistrarRespuesta(fecha, null);
 
@@ -790,7 +832,7 @@ public class SolicitudTests
     public void ActualizarFechas_AsignaEnvioEntrevistaYSeguimiento()
     {
         var solicitud = new SolicitudBuilder().Construir();
-        var envio = new DateTime(2026, 2, 1);
+        var envio = new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Unspecified);
 
         solicitud.ActualizarFechas(envio, envio.AddDays(2), envio.AddDays(7));
 
@@ -803,7 +845,7 @@ public class SolicitudTests
     public void ActualizarFechas_FechaSolicitudPosteriorALaEntrevista_Lanza()
     {
         var solicitud = new SolicitudBuilder().Construir();
-        var envio = new DateTime(2026, 1, 10);
+        var envio = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
 
         Assert.Throws<ArgumentException>(() =>
             solicitud.ActualizarFechas(envio, envio.AddDays(-1), null));
@@ -813,7 +855,7 @@ public class SolicitudTests
     public void ActualizarFechas_FechaSolicitudPosteriorAlSeguimiento_Lanza()
     {
         var solicitud = new SolicitudBuilder().Construir();
-        var envio = new DateTime(2026, 1, 10);
+        var envio = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
 
         Assert.Throws<ArgumentException>(() =>
             solicitud.ActualizarFechas(envio, null, envio.AddDays(-1)));
@@ -822,7 +864,7 @@ public class SolicitudTests
     [Fact]
     public void ActualizarFechas_FechaSolicitudPosteriorALaPrimeraRespuestaGuardada_Lanza()
     {
-        var envio = new DateTime(2026, 1, 10);
+        var envio = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
         var solicitud = new SolicitudBuilder()
             .ConFechaPrimeraRespuesta(envio.AddDays(-1))
             .Construir();
@@ -833,7 +875,7 @@ public class SolicitudTests
     [Fact]
     public void ActualizarFechas_FechaSolicitudPosteriorAlCierreGuardado_Lanza()
     {
-        var envio = new DateTime(2026, 1, 10);
+        var envio = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
         var solicitud = new SolicitudBuilder()
             .ConFechaCierre(envio.AddDays(-1))
             .Construir();
@@ -844,7 +886,7 @@ public class SolicitudTests
     [Fact]
     public void ActualizarFechas_FechaSolicitudIgualALosLimites_NoLanza()
     {
-        var envio = new DateTime(2026, 1, 10);
+        var envio = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
         var solicitud = new SolicitudBuilder()
             .ConFechaPrimeraRespuesta(envio)
             .ConFechaCierre(envio)
@@ -870,8 +912,8 @@ public class SolicitudTests
     [Fact]
     public void ActualizarFechas_CambiaElEnvio_MueveElHitoDeSolicitudEnviada()
     {
-        var anterior = new DateTime(2026, 1, 10);
-        var nueva = new DateTime(2026, 1, 15);
+        var anterior = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
+        var nueva = new DateTime(2026, 1, 15, 0, 0, 0, DateTimeKind.Unspecified);
         var solicitud = new SolicitudBuilder()
             .ConFechaSolicitud(anterior)
             .ConEventos(new Evento(anterior, TipoEvento.SolicitudEnviada, "Enviada"))
@@ -888,14 +930,14 @@ public class SolicitudTests
     [Fact]
     public void ActualizarFechas_CambiaElEnvio_NoMueveUnHitoEditadoAMano()
     {
-        var anterior = new DateTime(2026, 1, 10);
-        var editada = new DateTime(2026, 1, 12);
+        var anterior = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
+        var editada = new DateTime(2026, 1, 12, 0, 0, 0, DateTimeKind.Unspecified);
         var solicitud = new SolicitudBuilder()
             .ConFechaSolicitud(anterior)
             .ConEventos(new Evento(editada, TipoEvento.SolicitudEnviada, "Enviada"))
             .Construir();
 
-        solicitud.ActualizarFechas(new DateTime(2026, 1, 15), null, null);
+        solicitud.ActualizarFechas(new DateTime(2026, 1, 15, 0, 0, 0, DateTimeKind.Unspecified), null, null);
 
         Assert.Equal(editada, Assert.Single(solicitud.Eventos).Fecha);
     }
@@ -903,8 +945,8 @@ public class SolicitudTests
     [Fact]
     public void ActualizarFechas_CambiaElEnvio_MueveElSeguimientoPropuesto()
     {
-        var anterior = new DateTime(2026, 1, 10);
-        var nueva = new DateTime(2026, 1, 15);
+        var anterior = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
+        var nueva = new DateTime(2026, 1, 15, 0, 0, 0, DateTimeKind.Unspecified);
         var solicitud = new SolicitudBuilder()
             .ConFechaSolicitud(anterior)
             .ConProximoSeguimiento(anterior.AddDays(7))
@@ -918,14 +960,14 @@ public class SolicitudTests
     [Fact]
     public void ActualizarFechas_CambiaElEnvio_NoMueveUnSeguimientoEditadoAMano()
     {
-        var anterior = new DateTime(2026, 1, 10);
-        var seguimiento = new DateTime(2026, 1, 25);
+        var anterior = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
+        var seguimiento = new DateTime(2026, 1, 25, 0, 0, 0, DateTimeKind.Unspecified);
         var solicitud = new SolicitudBuilder()
             .ConFechaSolicitud(anterior)
             .ConProximoSeguimiento(seguimiento)
             .Construir();
 
-        solicitud.ActualizarFechas(new DateTime(2026, 1, 15), null, seguimiento);
+        solicitud.ActualizarFechas(new DateTime(2026, 1, 15, 0, 0, 0, DateTimeKind.Unspecified), null, seguimiento);
 
         Assert.Equal(seguimiento, solicitud.ProximoSeguimiento);
     }
@@ -933,15 +975,15 @@ public class SolicitudTests
     [Fact]
     public void ActualizarFechas_CambiaElEnvio_NoMueveElSeguimientoSiHuboReapertura()
     {
-        var anterior = new DateTime(2026, 1, 10);
+        var anterior = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
         var seguimiento = anterior.AddDays(7);
         var solicitud = new SolicitudBuilder()
             .ConFechaSolicitud(anterior)
             .ConProximoSeguimiento(seguimiento)
             .Construir();
-        MarcarReabierta(solicitud, new DateTime(2026, 1, 20));
+        MarcarReabierta(solicitud, new DateTime(2026, 1, 20, 0, 0, 0, DateTimeKind.Unspecified));
 
-        solicitud.ActualizarFechas(new DateTime(2026, 1, 15), null, seguimiento);
+        solicitud.ActualizarFechas(new DateTime(2026, 1, 15, 0, 0, 0, DateTimeKind.Unspecified), null, seguimiento);
 
         Assert.Equal(seguimiento, solicitud.ProximoSeguimiento);
     }
@@ -951,21 +993,21 @@ public class SolicitudTests
     {
         var solicitud = new SolicitudBuilder()
             .ConEstado(EstadoSolicitud.Enviada)
-            .ConFechaSolicitud(new DateTime(2026, 1, 10))
+            .ConFechaSolicitud(new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified))
             .Construir();
 
         solicitud.ProponerSeguimiento();
 
-        Assert.Equal(new DateTime(2026, 1, 17), solicitud.ProximoSeguimiento);
+        Assert.Equal(new DateTime(2026, 1, 17, 0, 0, 0, DateTimeKind.Unspecified), solicitud.ProximoSeguimiento);
     }
 
     [Fact]
     public void ProponerSeguimiento_NoPisaUnaFechaYaInformada()
     {
-        var seguimiento = new DateTime(2026, 1, 20);
+        var seguimiento = new DateTime(2026, 1, 20, 0, 0, 0, DateTimeKind.Unspecified);
         var solicitud = new SolicitudBuilder()
             .ConEstado(EstadoSolicitud.Enviada)
-            .ConFechaSolicitud(new DateTime(2026, 1, 10))
+            .ConFechaSolicitud(new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified))
             .ConProximoSeguimiento(seguimiento)
             .Construir();
 
@@ -979,7 +1021,7 @@ public class SolicitudTests
     {
         var solicitud = new SolicitudBuilder()
             .ConEstado(EstadoSolicitud.OfertaAceptada)
-            .ConFechaSolicitud(new DateTime(2026, 1, 10))
+            .ConFechaSolicitud(new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified))
             .Construir();
 
         solicitud.ProponerSeguimiento();
@@ -1002,7 +1044,7 @@ public class SolicitudTests
     [Fact]
     public void DiasHastaRespuesta_ConRespuesta_DevuelveDias()
     {
-        var baseFecha = new DateTime(2026, 1, 10);
+        var baseFecha = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
         var solicitud = new SolicitudBuilder()
             .ConFechaSolicitud(baseFecha)
             .ConFechaPrimeraRespuesta(baseFecha.AddDays(3))
@@ -1131,16 +1173,7 @@ public class SolicitudTests
     public void MotivosPermitidos_DescartadoSonLosDeLaEmpresa()
     {
         Assert.Equal(
-            new[]
-            {
-                MotivoRechazo.Salario,
-                MotivoRechazo.ExperienciaInsuficiente,
-                MotivoRechazo.SeleccionaronOtroCandidato,
-                MotivoRechazo.CulturalFit,
-                MotivoRechazo.PuestoCanceladoOPausado,
-                MotivoRechazo.Otro,
-                MotivoRechazo.NoIndicado,
-            },
+            MotivosDescartado,
             EstadoSolicitud.Rechazada.MotivosPermitidos());
     }
 
@@ -1150,15 +1183,7 @@ public class SolicitudTests
     public void MotivosPermitidos_RetiradaYOfertaRechazadaSonLosPropios(EstadoSolicitud estado)
     {
         Assert.Equal(
-            new[]
-            {
-                MotivoRechazo.Salario,
-                MotivoRechazo.AceptoOtraOferta,
-                MotivoRechazo.ModalidadOUbicacion,
-                MotivoRechazo.YaNoMeInteresa,
-                MotivoRechazo.Otro,
-                MotivoRechazo.NoIndicado,
-            },
+            MotivosRetiradaYOfertaRechazada,
             estado.MotivosPermitidos());
     }
 
@@ -1297,9 +1322,9 @@ public class SolicitudTests
     public void Evento_ConstructorAsignaFechaTipoYDescripcion()
     {
         const string descripcion = "Entrevista";
-        var evento = new Evento(new DateTime(2026, 3, 5), TipoEvento.Entrevista, descripcion);
+        var evento = new Evento(new DateTime(2026, 3, 5, 0, 0, 0, DateTimeKind.Unspecified), TipoEvento.Entrevista, descripcion);
 
-        Assert.Equal(new DateTime(2026, 3, 5), evento.Fecha);
+        Assert.Equal(new DateTime(2026, 3, 5, 0, 0, 0, DateTimeKind.Unspecified), evento.Fecha);
         Assert.Equal(TipoEvento.Entrevista, evento.Tipo);
         Assert.Equal(descripcion, evento.Descripcion);
     }
@@ -1308,11 +1333,11 @@ public class SolicitudTests
     public void Evento_ActualizarCambiaFechaTipoYDescripcion()
     {
         const string descripcion = "Oferta";
-        var evento = new Evento(new DateTime(2026, 3, 5), TipoEvento.Entrevista, "Entrevista");
+        var evento = new Evento(new DateTime(2026, 3, 5, 0, 0, 0, DateTimeKind.Unspecified), TipoEvento.Entrevista, "Entrevista");
 
-        evento.Actualizar(new DateTime(2026, 4, 1), TipoEvento.Oferta, descripcion);
+        evento.Actualizar(new DateTime(2026, 4, 1, 0, 0, 0, DateTimeKind.Unspecified), TipoEvento.Oferta, descripcion);
 
-        Assert.Equal(new DateTime(2026, 4, 1), evento.Fecha);
+        Assert.Equal(new DateTime(2026, 4, 1, 0, 0, 0, DateTimeKind.Unspecified), evento.Fecha);
         Assert.Equal(TipoEvento.Oferta, evento.Tipo);
         Assert.Equal(descripcion, evento.Descripcion);
     }
@@ -1321,7 +1346,7 @@ public class SolicitudTests
     public void AgregarEvento_LoAnadeAlHistorial()
     {
         var solicitud = new SolicitudBuilder().Construir();
-        var evento = new Evento(new DateTime(2026, 3, 5), TipoEvento.Llamada, "Llamada de screening");
+        var evento = new Evento(new DateTime(2026, 3, 5, 0, 0, 0, DateTimeKind.Unspecified), TipoEvento.Llamada, "Llamada de screening");
 
         solicitud.AgregarEvento(evento);
 
@@ -1331,7 +1356,7 @@ public class SolicitudTests
     [Fact]
     public void QuitarEvento_LoSacaDelHistorial()
     {
-        var evento = new Evento(new DateTime(2026, 3, 6), TipoEvento.PruebaTecnica, "Prueba técnica");
+        var evento = new Evento(new DateTime(2026, 3, 6, 0, 0, 0, DateTimeKind.Unspecified), TipoEvento.PruebaTecnica, "Prueba técnica");
         var solicitud = new SolicitudBuilder().ConEventos(evento).Construir();
 
         solicitud.QuitarEvento(evento);
@@ -1342,13 +1367,13 @@ public class SolicitudTests
     [Fact]
     public void RegistrarEnvio_AnadeElHitoCuandoElHistorialEstaVacio()
     {
-        var solicitud = new SolicitudBuilder().ConFechaSolicitud(new DateTime(2026, 3, 1)).Construir();
+        var solicitud = new SolicitudBuilder().ConFechaSolicitud(new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Unspecified)).Construir();
 
         solicitud.RegistrarEnvio("Candidatura enviada");
 
         Evento evento = Assert.Single(solicitud.Eventos);
         Assert.Equal(TipoEvento.SolicitudEnviada, evento.Tipo);
-        Assert.Equal(new DateTime(2026, 3, 1), evento.Fecha);
+        Assert.Equal(new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Unspecified), evento.Fecha);
         Assert.Equal("Candidatura enviada", evento.Descripcion);
     }
 
@@ -1356,7 +1381,7 @@ public class SolicitudTests
     public void RegistrarEnvio_NoDuplicaCuandoYaTieneEventos()
     {
         var solicitud = new SolicitudBuilder()
-            .ConEventos(new Evento(new DateTime(2026, 3, 1), TipoEvento.SolicitudEnviada, string.Empty))
+            .ConEventos(new Evento(new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Unspecified), TipoEvento.SolicitudEnviada, string.Empty))
             .Construir();
 
         solicitud.RegistrarEnvio("Candidatura enviada");

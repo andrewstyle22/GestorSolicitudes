@@ -1,29 +1,37 @@
 name: SonarCloud
+
 on:
   push:
     branches: [master]
   pull_request:
     types: [opened, synchronize, reopened]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 0
+          persist-credentials: false
 
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
         with:
-          dotnet-version: 10.0.x
+          global-json-file: global.json
 
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: zulu
           java-version: 21
 
+      - name: Verificar formato
+        run: dotnet format GestorSolicitudes.slnx --verify-no-changes
+
       - name: Instalar el scanner de SonarCloud
-        run: dotnet tool install --global dotnet-sonarscanner
+        run: dotnet tool install --global dotnet-sonarscanner --version 12.1.0
 
       - name: Iniciar analisis
         env:
@@ -32,20 +40,23 @@ jobs:
           dotnet-sonarscanner begin
           /k:"andrewstyle22_GestorSolicitudes" /o:"andrewstyle22"
           /d:sonar.host.url="https://sonarcloud.io"
-          /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
+          /d:sonar.token="$env:SONAR_TOKEN"
           /d:sonar.cs.opencover.reportsPaths="**/coverage.opencover.xml"
           /d:sonar.exclusions="graphify-out/**,**/plugins/graphify.js"
 
       - run: dotnet build --no-incremental
 
-      - name: Ejecutar tests con cobertura
+      - name: Ejecutar tests con cobertura y umbral mínimo
         run: >
           dotnet test
           /p:CollectCoverage=true
           /p:CoverletOutputFormat=opencover
           /p:CoverletOutput=./coverage.opencover.xml
+          /p:Threshold=90
+          /p:ThresholdType=line
+          /p:ThresholdStat=total
 
       - name: Terminar analisis
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: dotnet-sonarscanner end /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
+        run: dotnet-sonarscanner end /d:sonar.token="$env:SONAR_TOKEN"

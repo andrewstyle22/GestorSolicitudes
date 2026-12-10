@@ -96,6 +96,22 @@ public class TemporalesAdjuntosTests
     }
 
     [Fact]
+    public void LimpiarSiEsPrimera_ConDosInstancias_LaSegundaConservaLoDeLaPrimera()
+    {
+        string carpeta = TestDb.NuevaCarpeta();
+        string nombre = "GestorSolicitudes.Tests." + Guid.NewGuid().ToString("N");
+        using var primera = new InstanciaUnica(nombre);
+        using var segunda = new InstanciaUnica(nombre);
+        string ruta = TemporalesAdjuntos.Escribir(NombreCv, [1], carpeta);
+
+        TemporalesAdjuntos.LimpiarSiEsPrimera(segunda.EsPrimera, carpeta);
+        Assert.True(File.Exists(ruta));
+
+        TemporalesAdjuntos.LimpiarSiEsPrimera(primera.EsPrimera, carpeta);
+        Assert.False(Directory.Exists(carpeta));
+    }
+
+    [Fact]
     public void LimpiarDocumento_BorraSoloLaCarpetaDelDocumento()
     {
         string raiz = TestDb.NuevaCarpeta();

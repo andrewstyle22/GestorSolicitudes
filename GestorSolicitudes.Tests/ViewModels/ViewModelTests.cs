@@ -13,7 +13,7 @@ public class ViewModelTests
     public void Constructor_CargaListaVacia()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         Assert.Empty(vm.Solicitudes);
         Assert.Equal(0, vm.TotalSolicitudes);
@@ -28,7 +28,7 @@ public class ViewModelTests
     public void Nueva_CreaBorradorParaHoyConEstadoEnviada()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         vm.NuevaCommand.Execute(null);
 
@@ -42,12 +42,12 @@ public class ViewModelTests
     public void Nueva_YAnadirEvento_UsanElRelojInyectado()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db, reloj: new Reloj(new RelojFijo(2026, 3, 10)));
+        using var vm = MainViewModelDePrueba.Crear(db, reloj: new Reloj(new RelojFijo(2026, 3, 10)));
 
         vm.NuevaCommand.Execute(null);
         vm.AnadirEventoCommand.Execute(null);
 
-        var hoy = new DateTime(2026, 3, 10);
+        var hoy = new DateTime(2026, 3, 10, 0, 0, 0, DateTimeKind.Unspecified);
         Assert.Equal(hoy, vm.Editor!.FechaSolicitud);
         Assert.Equal(hoy, Assert.Single(vm.Editor.EventosEdicion).Fecha);
     }
@@ -56,7 +56,7 @@ public class ViewModelTests
     public void TieneEdicion_SigueAlPanelDeDetalle()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         Assert.False(vm.TieneEdicion);
 
         vm.NuevaCommand.Execute(null);
@@ -70,7 +70,7 @@ public class ViewModelTests
     public void RellenarObligatorios_AsignaEmpresaYPuesto()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         vm.NuevaCommand.Execute(null);
 
         vm.RellenarObligatorios("ACME", "Dev");
@@ -83,7 +83,7 @@ public class ViewModelTests
     public void Guardar_NuevaCandidaturaValida_PersisteYCierraElPanel()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         vm.NuevaCommand.Execute(null);
         vm.RellenarObligatorios("ACME", "Desarrollador");
@@ -105,7 +105,7 @@ public class ViewModelTests
     public void Guardar_FilaExistenteSinSeguimiento_ProponeFecha()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         db.Solicitudes.Add(solicitud);
         db.SaveChanges();
@@ -120,7 +120,7 @@ public class ViewModelTests
     public void Guardar_FilaExistenteConSeguimiento_ConservaLaFecha()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         var seguimiento = DateTime.Today.AddDays(2);
         var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").ConProximoSeguimiento(seguimiento).Construir();
         db.Solicitudes.Add(solicitud);
@@ -136,7 +136,7 @@ public class ViewModelTests
     public void Guardar_AñadeElHitoEnviadaAlHistorial()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         vm.NuevaCommand.Execute(null);
         vm.RellenarObligatorios("ACME", "Desarrollador");
@@ -153,7 +153,7 @@ public class ViewModelTests
     public void Duplicar_CopiaLoQueDescribeLaOfertaPeroNoElProceso()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         vm.NuevaCommand.Execute(null);
         vm.RellenarObligatorios("ACME", "Desarrollador");
@@ -193,7 +193,7 @@ public class ViewModelTests
         MotivoRechazo? motivo)
     {
         using var db = TestDb.NuevoContexto();
-        DateTime fechaAnterior = new(2026, 10, 10);
+        DateTime fechaAnterior = new(2026, 10, 10, 0, 0, 0, DateTimeKind.Unspecified);
         Solicitud anterior = new SolicitudBuilder()
             .ConEmpresa("ÁCME")
             .ConPuesto("Desarrollador")
@@ -205,7 +205,7 @@ public class ViewModelTests
         db.SaveChanges();
 
         var dialogo = new DialogoFalso();
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
         vm.RellenarObligatorios("acme", "Desarrollador");
         vm.GuardarCommand.Execute(null);
@@ -240,7 +240,7 @@ public class ViewModelTests
         db.SaveChanges();
 
         var dialogo = new DialogoFalso();
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
         vm.RellenarObligatorios(empresa, puesto);
         vm.GuardarCommand.Execute(null);
@@ -256,7 +256,7 @@ public class ViewModelTests
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Desarrollador").Construir());
         db.SaveChanges();
         var dialogo = new DialogoFalso { RespuestaPreguntarGuardar = ResultadoGuardar.Descartar };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.SolicitudSeleccionada = vm.Solicitudes.Single();
         vm.Editor!.Puesto = "Otro puesto";
 
@@ -276,7 +276,7 @@ public class ViewModelTests
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Desarrollador").Construir());
         db.SaveChanges();
         var dialogo = new DialogoFalso { RespuestaPreguntarGuardar = ResultadoGuardar.Descartar };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.SolicitudSeleccionada = vm.Solicitudes.Single();
         vm.Editor!.Puesto = "Otro puesto";
 
@@ -294,7 +294,7 @@ public class ViewModelTests
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Desarrollador").Construir());
         db.SaveChanges();
         var dialogo = new DialogoFalso { RespuestaPreguntarGuardar = ResultadoGuardar.Descartar };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.SolicitudSeleccionada = vm.Solicitudes.Single();
         vm.Editor!.Puesto = "Otro puesto";
 
@@ -310,7 +310,7 @@ public class ViewModelTests
     public void Cancelar_BorradorSinGuardar_DescartaEdicion()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         vm.NuevaCommand.Execute(null);
         Assert.NotNull(vm.Editor);
@@ -324,7 +324,7 @@ public class ViewModelTests
     public void SeleccionarUnaFila_AbreElPanelDeDetalle()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir());
         db.SaveChanges();
         vm.Recargar();
@@ -336,10 +336,30 @@ public class ViewModelTests
     }
 
     [Fact]
+    public void SeleccionarLaMismaFilaOtraVez_NoPreguntaPorCambios()
+    {
+        using var db = TestDb.NuevoContexto();
+        var dialogo = new DialogoFalso();
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
+        var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
+        db.Solicitudes.Add(solicitud);
+        db.SaveChanges();
+        vm.Recargar();
+        vm.SolicitudSeleccionada = solicitud;
+
+        // El DataGrid manda null al recargar; al volver a pedir la misma fila ya abierta no hay aviso.
+        vm.SolicitudSeleccionada = null;
+        vm.SolicitudSeleccionada = solicitud;
+
+        Assert.Empty(dialogo.PreguntasGuardar);
+        Assert.NotNull(vm.Editor);
+    }
+
+    [Fact]
     public void FiltroSoloAbiertas_ExcluyeLasCerradas()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Abierta").ConPuesto("A").Construir());
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Cerrada").ConPuesto("B").ConEstado(EstadoSolicitud.Rechazada).Construir());
@@ -356,7 +376,7 @@ public class ViewModelTests
     public void FiltroSoloCerradas_ExcluyeLasAbiertas()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Abierta").ConPuesto("A").Construir());
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Cerrada").ConPuesto("B").ConEstado(EstadoSolicitud.Rechazada).Construir());
@@ -373,7 +393,7 @@ public class ViewModelTests
     public void FiltroPorFechas_MuestraSoloElRangoInclusivo()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Antes").ConPuesto("A")
             .ConFechaSolicitud(DateTime.Today.AddDays(-10)).Construir());
@@ -395,7 +415,7 @@ public class ViewModelTests
     public void FiltroPorFechas_NoSeAplicaHastaPulsarBuscar()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Antes").ConPuesto("A")
             .ConFechaSolicitud(DateTime.Today.AddDays(-10)).Construir());
@@ -418,7 +438,7 @@ public class ViewModelTests
     public void LimpiarFechas_QuitaElRangoYConservaLosDemasFiltros()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Hoy").ConPuesto("A").Construir());
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Antigua").ConPuesto("B")
@@ -444,7 +464,7 @@ public class ViewModelTests
     public void DesdeHoyYHastaHoy_PonenLaFechaActual()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         vm.DesdeHoyCommand.Execute(null);
         vm.HastaHoyCommand.Execute(null);
@@ -457,7 +477,7 @@ public class ViewModelTests
     public void PanelEstadosAbierto_EmpiezaCerradoYAbreAlPedirlo()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         Assert.False(vm.PanelEstadosAbierto);
 
@@ -470,7 +490,7 @@ public class ViewModelTests
     public void Estadisticas_MidenLaBaseEnteraAunqueLaTablaEsteFiltrada()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Abierta").ConPuesto("A").Construir());
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Cerrada").ConPuesto("B").ConEstado(EstadoSolicitud.Rechazada).Construir());
         db.SaveChanges();
@@ -488,7 +508,7 @@ public class ViewModelTests
     public void FiltroSeguimientoPendiente_MuestraSoloLosVencidosAbiertos()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         db.Solicitudes.Add(new SolicitudBuilder()
             .ConEmpresa("Vencida")
@@ -514,7 +534,7 @@ public class ViewModelTests
     public void FiltroReabiertas_MuestraSoloLasQueSeReabrieron()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         Solicitud reabierta = new SolicitudBuilder()
             .ConEmpresa("Reabierta")
@@ -539,7 +559,7 @@ public class ViewModelTests
     public void TextoBusqueda_IgnoraTildesYMayusculas()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Grupo Métricas").ConPuesto("Data").Construir());
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Otra empresa").ConPuesto("Dev").Construir());
@@ -556,7 +576,7 @@ public class ViewModelTests
     public void TextoBusqueda_EncuentraTecnologiaYPortalEnLaMismaPasada()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         db.Solicitudes.Add(new SolicitudBuilder()
             .ConEmpresa("ACME")
             .ConPuesto("Dev")
@@ -583,7 +603,7 @@ public class ViewModelTests
         solicitud.AgregarEvento(new Evento(DateTime.Today, TipoEvento.Nota, string.Empty));
         db.Solicitudes.Add(solicitud);
         db.SaveChanges();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         // Se olvida lo que había en memoria para que la consulta sea la única fuente.
         db.ChangeTracker.Clear();
@@ -602,7 +622,7 @@ public class ViewModelTests
         var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         db.Solicitudes.Add(solicitud);
         db.SaveChanges();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         vm.Recargar();
         vm.SolicitudSeleccionada = vm.Solicitudes.Single();
 
@@ -624,7 +644,7 @@ public class ViewModelTests
     public void Recargar_RecalculaElSueloDelEmbudo()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         // Con la base vacía no hay suelo: se puede retroceder.
         Assert.True(vm.PuedeRetrocederPeriodo);
@@ -641,7 +661,7 @@ public class ViewModelTests
     public void LimpiarBusqueda_VaciaElTextoYRestauraLaListaCompleta()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Grupo Métricas").ConPuesto("Data").Construir());
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Otra empresa").ConPuesto("Dev").Construir());
@@ -661,8 +681,8 @@ public class ViewModelTests
     public void Estadisticas_CalculanTasaYMediaDeRespuesta()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
-        var baseFecha = new DateTime(2026, 1, 10);
+        using var vm = MainViewModelDePrueba.Crear(db);
+        var baseFecha = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
 
         db.Solicitudes.Add(new SolicitudBuilder()
             .ConEmpresa("A")
@@ -685,8 +705,8 @@ public class ViewModelTests
     public void Estadisticas_NoDependenDeLaCulturaDelHilo()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
-        var baseFecha = new DateTime(2026, 1, 10);
+        using var vm = MainViewModelDePrueba.Crear(db);
+        var baseFecha = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
 
         db.Solicitudes.Add(new SolicitudBuilder()
             .ConEmpresa("A")
@@ -724,7 +744,7 @@ public class ViewModelTests
     public void SeguimientosVencidosAhora_DevuelveSoloLasAbiertasVencidas()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         db.Solicitudes.Add(new SolicitudBuilder()
             .ConEmpresa("Vencida abierta")
@@ -757,7 +777,7 @@ public class ViewModelTests
     public void VerCandidaturasDeEstaEmpresa_RellenaLaBusquedaConLaEmpresa()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         vm.NuevaCommand.Execute(null);
         vm.Editor!.Empresa = "ACME";
 
@@ -770,7 +790,7 @@ public class ViewModelTests
     public void VerCandidaturasDeEstaEmpresa_SinEdicionOSinEmpresaNoTocaElFiltro()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         vm.VerCandidaturasDeEstaEmpresaCommand.Execute(null);
         Assert.Equal(string.Empty, vm.TextoBusqueda);
@@ -785,7 +805,7 @@ public class ViewModelTests
     public void Guardar_SinEdicionNoHaceNada()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         vm.GuardarCommand.Execute(null);
 
@@ -796,7 +816,7 @@ public class ViewModelTests
     public void Duplicar_SinEdicionNoHaceNada()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         vm.DuplicarCommand.Execute(null);
 
@@ -807,7 +827,7 @@ public class ViewModelTests
     public void Cancelar_SinEdicionNoHaceNada()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         vm.CancelarCommand.Execute(null);
 
@@ -818,7 +838,7 @@ public class ViewModelTests
     public void Cancelar_ConCandidaturaGuardada_DesenganchaYRecargaDesdeDisco()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         db.Solicitudes.Add(solicitud);
         db.SaveChanges();
@@ -838,8 +858,8 @@ public class ViewModelTests
     public void Editor_NoTocaLaEntidadHastaGuardar_YCancelarConservaLaBase()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
-        DateTime fechaGuardada = new(2026, 1, 10);
+        using var vm = MainViewModelDePrueba.Crear(db);
+        DateTime fechaGuardada = new(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
         var solicitud = new SolicitudBuilder()
             .ConEmpresa("ACME")
             .ConPuesto("Dev")
@@ -856,7 +876,7 @@ public class ViewModelTests
         vm.Editor!.Empresa = "Otra";
         vm.Editor.Puesto = "Otro";
         vm.Editor.Portal = "InfoJobs";
-        vm.Editor.FechaSolicitud = new DateTime(2026, 2, 1);
+        vm.Editor.FechaSolicitud = new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Unspecified);
         vm.Editor.ContactoNombre = "Luis";
         vm.Editor.NombreOriginalCv = "otro.pdf";
 
@@ -889,7 +909,7 @@ public class ViewModelTests
     public void TryEliminarSolicitud_BorraLaFilaYDevuelveTrue()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         db.Solicitudes.Add(solicitud);
         db.SaveChanges();
@@ -905,7 +925,7 @@ public class ViewModelTests
     public void TryEliminarSolicitud_CuandoFallaLaBase_DevuelveFalseYElError()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         db.Solicitudes.Add(solicitud);
         db.SaveChanges();
@@ -921,7 +941,7 @@ public class ViewModelTests
     public void Dispose_NoLanzaAunqueSeLlameDosVeces()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         Exception? excepcion = Record.Exception(() =>
         {
@@ -936,7 +956,7 @@ public class ViewModelTests
     public void EstadoFiltro_FiltraPorUnEstadoConcreto()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Enviada").ConPuesto("A").ConEstado(EstadoSolicitud.Enviada).Construir());
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Rechazada").ConPuesto("B").ConEstado(EstadoSolicitud.Rechazada).Construir());
         db.SaveChanges();
@@ -947,6 +967,41 @@ public class ViewModelTests
 
         Solicitud sola = Assert.Single(vm.Solicitudes);
         Assert.Equal("Enviada", sola.Empresa);
+    }
+
+    [Fact]
+    public void Guardar_SinEditor_AvisaQueFaltanDatos()
+    {
+        using var db = TestDb.NuevoContexto();
+        var dialogo = new DialogoFalso();
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
+        var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
+        db.Solicitudes.Add(solicitud);
+        db.SaveChanges();
+        vm.Recargar();
+        vm.SolicitudSeleccionada = solicitud;
+        vm.Editor = null;
+
+        vm.GuardarCommand.Execute(null);
+
+        Assert.Single(dialogo.Avisos);
+    }
+
+    [Fact]
+    public void EstadoFiltro_EnNull_MuestraTodosLosEstados()
+    {
+        using var db = TestDb.NuevoContexto();
+        using var vm = MainViewModelDePrueba.Crear(db);
+        db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Enviada").ConPuesto("A").ConEstado(EstadoSolicitud.Enviada).Construir());
+        db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Rechazada").ConPuesto("B").ConEstado(EstadoSolicitud.Rechazada).Construir());
+        db.SaveChanges();
+        vm.Recargar();
+        vm.EstadoFiltroItem = vm.EstadosFiltro.First(i => Equals(i.Valor, EstadoSolicitud.Enviada));
+        Assert.Single(vm.Solicitudes);
+
+        vm.EstadoFiltroItem = null;
+
+        Assert.Equal(2, vm.Solicitudes.Count);
     }
 
     // Mismo formato que la cabecera, con la cultura del idioma activo: los tests comparan el
@@ -960,7 +1015,7 @@ public class ViewModelTests
     public void AnadirEvento_SinEditorNoHaceNada()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         vm.AnadirEventoCommand.Execute(null);
 
@@ -972,7 +1027,7 @@ public class ViewModelTests
     public void AdjuntarCv_SinPanelAbiertoNoHaceNada()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         vm.AdjuntarCvCommand.Execute(null);
 
@@ -984,7 +1039,7 @@ public class ViewModelTests
     public void AdjuntarCarta_SinPanelAbiertoNoHaceNada()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         vm.AdjuntarCartaCommand.Execute(null);
 

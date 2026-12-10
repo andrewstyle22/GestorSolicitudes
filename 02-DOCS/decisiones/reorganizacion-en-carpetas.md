@@ -1,12 +1,13 @@
 # Reorganización del proyecto en carpetas
 
 > Decisión de diseño aceptada. El orden de ejecución, los commits y los prompts están en
-> `plan-refactor-carpetas.md`. Las carpetas de test llevan nombres en inglés, como las capas
-> de producción.
+> `plan-refactor-carpetas.md`, retirado al completarse y conservado en el historial de git. Las
+> carpetas de test llevan nombres en inglés, como las capas de producción.
 >
 > Nota posterior: la mudanza de la infraestructura a `Infrastructure/` está en
-> `plan-refactor-helpers.md` y `capa-infrastructure.md`. El árbol de §3 y las tablas de §5.1
-> describen el estado anterior a ese cambio; `Helpers/` se queda con nueve utilidades puras.
+> `plan-refactor-helpers.md`, también retirado y en git, y en `capa-infrastructure.md`. El árbol
+> de §3 y las tablas de §5.1 describen el estado anterior a ese cambio; `Helpers/` se queda con
+> nueve utilidades puras.
 
 ## 1. Objetivo
 
@@ -105,7 +106,6 @@ GestorSolicitudes/
 │  ├─ Adjunto.cs
 │  ├─ ColumnaItem.cs
 │  ├─ ColumnasViewModel.cs
-│  ├─ DialogosNulos.cs
 │  ├─ EventoViewModel.cs
 │  ├─ IDialogoService.cs
 │  ├─ MainViewModel.cs
@@ -163,7 +163,6 @@ GestorSolicitudes/
 │  │  └─ TextoYCsvTests.cs
 │  ├─ ViewModels/
 │  │  ├─ ColumnasTests.cs
-│  │  ├─ DialogosNulosTests.cs
 │  │  ├─ EstadisticasConsultaTests.cs
 │  │  ├─ EventoViewModelTests.cs
 │  │  ├─ SolicitudEdicionTests.cs
@@ -222,14 +221,15 @@ GestorSolicitudes/
 | `Data/` | `AppDbContext`, `EsquemaDb` | SQLite y esquema. |
 | `Helpers/` | `AdjuntosHelper`, `ColumnasHelper`, `CsvExportador`, `DocumentoDemasiadoGrandeException`, `DocumentoHelper`, `EmbudoHelper`, `Enlaces`, `EnumHelper`, `EstadisticasSolicitud`, `InstanciaUnica`, `LectorAdjuntos`, `Paginador`, `PreferenciaCsv`, `PreferenciaIdioma`, `RegistroErrores`, `TemporalesAdjuntos`, `TextoHelper`, `Traducciones` | Utilidades puras o de infraestructura sin diálogos ni Vistas. |
 | `Converters/` | `ColoresEstado`, `Convertidores` | Conversores WPF. |
-| `ViewModels/` | `Adjunto`, `ColumnaItem`, `ColumnasViewModel`, `DialogosNulos`, `EventoViewModel`, `IDialogoService`, `MainViewModel`, `SolicitudEdicionViewModel` | Estado de la UI y contrato de diálogos. |
+| `ViewModels/` | `Adjunto`, `ColumnaItem`, `ColumnasViewModel`, `EventoViewModel`, `IDialogoService`, `MainViewModel`, `SolicitudEdicionViewModel` | Estado de la UI y contrato de diálogos. |
 | `Views/` | Los XAML y sus code-behind, más `DialogoService` | La implementación WPF de `IDialogoService`. |
 
 Decisiones que no cambian con la mudanza:
 
 - `Adjunto` se queda en `ViewModels`: es una proyección para la fila de la vista, no una
   entidad de base de datos.
-- `IDialogoService` y `DialogosNulos` se quedan en `ViewModels`; `DialogoService` en `Views`.
+- `IDialogoService` se queda en `ViewModels`; `DialogoService` en `Views`; `DialogosNulos` es
+  solo de los tests.
 - `Traducciones` se queda en `Helpers` para que los helpers puedan traducir; `Localizacion` y
   `CulturaApp` siguen en el Núcleo.
 - `EsquemaDb` va a `Data`; `InstanciaUnica` y `RegistroErrores` a `Helpers`.
@@ -298,7 +298,8 @@ la excepción de §5.4 o renombrarlos.
 ## 7. Orden de migración
 
 Cada paso es un commit reversible, con `git mv` para conservar el historial. La lista completa,
-con sus prompts, está en `plan-refactor-carpetas.md`. En resumen: primero se hace `FuentesTests`
+con sus prompts, está en `plan-refactor-carpetas.md`, ya retirado: el historial de git la conserva.
+En resumen: primero se hace `FuentesTests`
 independiente de la estructura, después se mueven `Models` y `Data`, `Helpers`, `Converters` y
 `ViewModels`, y `DialogoService` a `Views`; luego se agrupan los tests por capa; y al final se
 actualiza la documentación y se activa IDE0130.

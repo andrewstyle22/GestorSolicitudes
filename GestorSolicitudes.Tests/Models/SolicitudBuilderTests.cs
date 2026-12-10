@@ -32,7 +32,7 @@ public class SolicitudBuilderTests
     [Fact]
     public void Con_AsignaCadaDatoYAcumulaEventos()
     {
-        DateTime fecha = new(2026, 1, 10);
+        DateTime fecha = new(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified);
         var evento = new Evento(fecha, TipoEvento.Nota, string.Empty);
 
         Solicitud solicitud = new SolicitudBuilder()

@@ -49,7 +49,7 @@ public partial class App : Application
         }
 
         AppDbContext contexto = new();
-        IReadOnlyList<string> pendientesPorTamano = [];
+        MigradorAdjuntos.Resultado migracion = new();
         try
         {
             contexto.Database.EnsureCreated();
@@ -66,7 +66,7 @@ public partial class App : Application
             // antes de crear el ViewModel, que ya no los busca en ficheros.
             try
             {
-                pendientesPorTamano = MigradorAdjuntos.Migrar(AppDbContext.RutaBaseDatos, RegistroErrores.Ruta);
+                migracion = MigradorAdjuntos.Migrar(AppDbContext.RutaBaseDatos, RegistroErrores.Ruta);
             }
             catch (Exception ex)
             {
@@ -87,15 +87,15 @@ public partial class App : Application
 
         // Un solo aviso por arranque: los documentos que no caben en la base se resuelven
         // reduciendo el fichero o moviéndolo, y el siguiente arranque los reintenta.
-        if (pendientesPorTamano.Count > 0)
+        if (migracion.DemasiadoGrandes.Count > 0)
         {
-            string mensaje = pendientesPorTamano.Count == 1
+            string mensaje = migracion.DemasiadoGrandes.Count == 1
                 ? string.Format(
                     Localizacion.Texto("Mensaje.AdjuntosAntiguosDemasiadoGrandesUno"),
                     AdjuntosHelper.Carpeta)
                 : string.Format(
                     Localizacion.Texto("Mensaje.AdjuntosAntiguosDemasiadoGrandes"),
-                    pendientesPorTamano.Count,
+                    migracion.DemasiadoGrandes.Count,
                     AdjuntosHelper.Carpeta);
 
             this.dialogo.Avisar(mensaje, Localizacion.Texto("Titulo.AdjuntosAntiguos"));

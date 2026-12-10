@@ -39,7 +39,7 @@ public class ConvertidorTests
     public void FechaCorta_UsaLaCulturaDelIdiomaActivoEIgnoraLaDelBinding()
     {
         var conversor = new FechaCortaConverter();
-        var fecha = new DateTime(2024, 5, 1);
+        var fecha = new DateTime(2024, 5, 1, 0, 0, 0, DateTimeKind.Unspecified);
 
         object resultado = conversor.Convert(fecha, typeof(string), null, new CultureInfo("en-US"));
 

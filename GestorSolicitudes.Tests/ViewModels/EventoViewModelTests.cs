@@ -8,7 +8,7 @@ public class EventoViewModelTests
     [Fact]
     public void CargarDesde_CopiaFechaTipoYDescripcion()
     {
-        DateTime fecha = new(2026, 3, 5);
+        DateTime fecha = new(2026, 3, 5, 0, 0, 0, DateTimeKind.Unspecified);
         var evento = new Evento(fecha, TipoEvento.Entrevista, "Entrevista con RR. HH.");
         var editor = new EventoViewModel();
 
@@ -22,8 +22,8 @@ public class EventoViewModelTests
     [Fact]
     public void AplicarA_VuelcaFechaTipoYDescripcion()
     {
-        DateTime fecha = new(2026, 3, 5);
-        var evento = new Evento(new DateTime(2026, 1, 1), TipoEvento.Nota, string.Empty);
+        DateTime fecha = new(2026, 3, 5, 0, 0, 0, DateTimeKind.Unspecified);
+        var evento = new Evento(new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Unspecified), TipoEvento.Nota, string.Empty);
         var editor = new EventoViewModel
         {
             Fecha = fecha,
@@ -68,7 +68,7 @@ public class EventoViewModelTests
         var notificados = new List<string?>();
         editor.PropertyChanged += (_, e) => notificados.Add(e.PropertyName);
 
-        editor.Fecha = new DateTime(2026, 4, 1);
+        editor.Fecha = new DateTime(2026, 4, 1, 0, 0, 0, DateTimeKind.Unspecified);
         editor.Tipo = TipoEvento.Llamada;
         editor.Descripcion = "Llamada";
 

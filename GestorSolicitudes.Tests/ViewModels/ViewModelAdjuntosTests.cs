@@ -15,7 +15,7 @@ public class ViewModelAdjuntosTests
     public void AnadirEvento_AnadeUnaNotaAlEditorSinTocarLaEntidad()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         db.Solicitudes.Add(solicitud);
         db.SaveChanges();
@@ -35,7 +35,7 @@ public class ViewModelAdjuntosTests
     public void Cancelar_DescartaElHistorialDeLaVista()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         solicitud.AgregarEvento(new Evento(DateTime.Today, TipoEvento.Nota, string.Empty));
         db.Solicitudes.Add(solicitud);
@@ -53,7 +53,7 @@ public class ViewModelAdjuntosTests
     public void EliminarEvento_SinEdicionNoHaceNada()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         vm.EliminarEventoCommand.Execute(new EventoViewModel());
 
@@ -64,7 +64,8 @@ public class ViewModelAdjuntosTests
     public void EliminarEvento_QuitaDeLaListaYRecuerdaElPersistidoParaBorrar()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        var dialogo = new DialogoFalso { RespuestaConfirmar = true };
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         solicitud.AgregarEvento(new Evento(DateTime.Today.AddDays(-1), TipoEvento.SolicitudEnviada, string.Empty));
         solicitud.AgregarEvento(new Evento(DateTime.Today, TipoEvento.Nota, string.Empty));
@@ -84,13 +85,35 @@ public class ViewModelAdjuntosTests
         Assert.Contains(persistido, vm.Editor.EventosEliminados);
         Assert.Contains(persistido, solicitud.Eventos);
         Assert.Equal(EntityState.Unchanged, db.Entry(persistido).State);
+        Assert.Single(dialogo.Confirmaciones);
+    }
+
+    [Fact]
+    public void EliminarEvento_CancelarConfirmacion_ConservaElHito()
+    {
+        using var db = TestDb.NuevoContexto();
+        var dialogo = new DialogoFalso { RespuestaConfirmar = false };
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
+        var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
+        solicitud.AgregarEvento(new Evento(DateTime.Today, TipoEvento.Nota, "No borrar"));
+        db.Solicitudes.Add(solicitud);
+        db.SaveChanges();
+        vm.Recargar();
+        vm.SolicitudSeleccionada = solicitud;
+        EventoViewModel copia = Assert.Single(vm.Editor!.EventosEdicion);
+
+        vm.EliminarEventoCommand.Execute(copia);
+
+        Assert.Contains(copia, vm.Editor.EventosEdicion);
+        Assert.Empty(vm.Editor.EventosEliminados);
+        Assert.Single(dialogo.Confirmaciones);
     }
 
     [Fact]
     public void EliminarEvento_SinGuardarTodavia_NoRecuerdaNadaParaLaBase()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         db.Solicitudes.Add(solicitud);
         db.SaveChanges();
@@ -109,10 +132,11 @@ public class ViewModelAdjuntosTests
     public void Guardar_ConUnEventoQuitadoYOtroAnadido_DejaSoloElNuevoEnLaBase()
     {
         using var db = TestDb.NuevoContexto(out string ruta);
-        using var vm = new MainViewModel(db);
+        var dialogo = new DialogoFalso { RespuestaConfirmar = true };
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         solicitud.AgregarEvento(new Evento(
-            new DateTime(2026, 1, 10),
+            new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
             TipoEvento.SolicitudEnviada,
             "A"));
         db.Solicitudes.Add(solicitud);
@@ -138,10 +162,10 @@ public class ViewModelAdjuntosTests
     public void Guardar_ConUnEventoModificado_ActualizaLaEntidadGuardada()
     {
         using var db = TestDb.NuevoContexto(out string ruta);
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         solicitud.AgregarEvento(new Evento(
-            new DateTime(2026, 1, 10),
+            new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
             TipoEvento.SolicitudEnviada,
             "A"));
         db.Solicitudes.Add(solicitud);
@@ -162,10 +186,10 @@ public class ViewModelAdjuntosTests
     public void Guardar_ConUnEventoNuevoInsertadoAntesDelExistente_NoPisaElExistente()
     {
         using var db = TestDb.NuevoContexto(out string ruta);
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         solicitud.AgregarEvento(new Evento(
-            new DateTime(2026, 1, 10),
+            new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
             TipoEvento.SolicitudEnviada,
             "A"));
         db.Solicitudes.Add(solicitud);
@@ -176,7 +200,7 @@ public class ViewModelAdjuntosTests
         // Un evento nuevo (sin Original) nunca se empareja por posición con uno existente.
         vm.Editor!.EventosEdicion.Insert(0, new EventoViewModel
         {
-            Fecha = new DateTime(2026, 2, 1),
+            Fecha = new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Unspecified),
             Tipo = TipoEvento.Llamada,
             Descripcion = "N",
         });
@@ -187,7 +211,7 @@ public class ViewModelAdjuntosTests
         Solicitud recargada = otro.Solicitudes.Include(s => s.Eventos).Single();
         Assert.Equal(2, recargada.Eventos.Count);
         Evento existente = recargada.Eventos.Single(e => e.Descripcion == "A");
-        Assert.Equal(new DateTime(2026, 1, 10), existente.Fecha);
+        Assert.Equal(new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Unspecified), existente.Fecha);
         Assert.Equal(TipoEvento.SolicitudEnviada, existente.Tipo);
         Assert.Contains(
             recargada.Eventos,
@@ -201,7 +225,7 @@ public class ViewModelAdjuntosTests
         string origen = Path.Combine(TestDb.NuevaCarpeta(), "mi-cv.pdf");
         File.WriteAllText(origen, "cv");
         var dialogo = new DialogoFalso { FicheroElegido = origen };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
         vm.RellenarObligatorios("ACME", "Dev");
 
@@ -220,7 +244,7 @@ public class ViewModelAdjuntosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso { FicheroElegido = CrearFicheroDeBytes(AdjuntosHelper.TamanoMaximoBytes) };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
 
         vm.AdjuntarCvCommand.Execute(null);
@@ -234,7 +258,7 @@ public class ViewModelAdjuntosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso { FicheroElegido = CrearFicheroDeBytes(AdjuntosHelper.TamanoMaximoBytes + 1) };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
 
         vm.AdjuntarCvCommand.Execute(null);
@@ -249,7 +273,7 @@ public class ViewModelAdjuntosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso { FicheroElegido = CrearFicheroDeBytes(AdjuntosHelper.TamanoMaximoBytes) };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
 
         vm.AdjuntarCartaCommand.Execute(null);
@@ -263,7 +287,7 @@ public class ViewModelAdjuntosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso { FicheroElegido = CrearFicheroDeBytes(AdjuntosHelper.TamanoMaximoBytes + 1) };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
 
         vm.AdjuntarCartaCommand.Execute(null);
@@ -288,7 +312,7 @@ public class ViewModelAdjuntosTests
         string origen = Path.Combine(TestDb.NuevaCarpeta(), "mi-cv.pdf");
         File.WriteAllText(origen, "cv");
         var dialogo = new DialogoFalso { FicheroElegido = origen };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         db.Solicitudes.Add(solicitud);
         db.SaveChanges();
@@ -310,7 +334,7 @@ public class ViewModelAdjuntosTests
         string origen = Path.Combine(TestDb.NuevaCarpeta(), "mi-cv.pdf");
         File.WriteAllText(origen, "cv nuevo");
         var dialogo = new DialogoFalso { FicheroElegido = origen };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
         vm.RellenarObligatorios("ACME", "Dev");
         vm.AdjuntarCvCommand.Execute(null);
@@ -333,7 +357,7 @@ public class ViewModelAdjuntosTests
         string origen = Path.Combine(TestDb.NuevaCarpeta(), "mi-cv.pdf");
         File.WriteAllText(origen, "cv pendiente");
         var dialogo = new DialogoFalso { FicheroElegido = origen };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
         vm.RellenarObligatorios("ACME", "Dev");
         vm.AdjuntarCvCommand.Execute(null);
@@ -360,7 +384,7 @@ public class ViewModelAdjuntosTests
         string origen = Path.Combine(TestDb.NuevaCarpeta(), "cv-nuevo.pdf");
         File.WriteAllText(origen, "cv nuevo");
         var dialogo = new DialogoFalso { FicheroElegido = origen };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         var solicitud = new SolicitudBuilder()
             .ConEmpresa("ACME")
             .ConPuesto("Dev")
@@ -384,7 +408,7 @@ public class ViewModelAdjuntosTests
     public void Guardar_ConElCvQuitado_VaciaElContenidoEnLaBase()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         var solicitud = new SolicitudBuilder()
             .ConEmpresa("ACME")
             .ConPuesto("Dev")
@@ -416,7 +440,7 @@ public class ViewModelAdjuntosTests
         string origen = Path.Combine(TestDb.NuevaCarpeta(), "mi-cv.pdf");
         File.WriteAllText(origen, "cv pendiente");
         var dialogo = new DialogoFalso { FicheroElegido = origen };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         db.Solicitudes.Add(solicitud);
         db.SaveChanges();
@@ -448,7 +472,7 @@ public class ViewModelAdjuntosTests
         File.WriteAllText(primero, "uno");
         File.WriteAllText(segundo, "dos");
         var dialogo = new DialogoFalso { FicheroElegido = primero };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
         vm.RellenarObligatorios("ACME", "Dev");
 
@@ -467,7 +491,7 @@ public class ViewModelAdjuntosTests
         string origen = Path.Combine(TestDb.NuevaCarpeta(), "cv.pdf");
         File.WriteAllText(origen, "cv");
         var dialogo = new DialogoFalso { FicheroElegido = origen };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
         vm.AdjuntarCvCommand.Execute(null);
 
@@ -481,7 +505,7 @@ public class ViewModelAdjuntosTests
     public void QuitarCv_SinEdicionNoHaceNada()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         vm.QuitarCvCommand.Execute(null);
 
@@ -489,10 +513,79 @@ public class ViewModelAdjuntosTests
     }
 
     [Fact]
+    public void QuitarCarta_TrasAdjuntar_LimpiaElContenidoYElNombre()
+    {
+        using var db = TestDb.NuevoContexto();
+        string origen = Path.Combine(TestDb.NuevaCarpeta(), "carta.pdf");
+        File.WriteAllText(origen, "carta");
+        var dialogo = new DialogoFalso { FicheroElegido = origen };
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
+        vm.NuevaCommand.Execute(null);
+        vm.AdjuntarCartaCommand.Execute(null);
+
+        vm.QuitarCartaCommand.Execute(null);
+
+        Assert.Null(vm.Editor!.CartaContenido);
+        Assert.Null(vm.Editor.NombreOriginalCarta);
+    }
+
+    [Fact]
+    public void AbrirAdjunto_ConTipoNulo_NoHaceNada()
+    {
+        using var db = TestDb.NuevoContexto();
+        var dialogo = new DialogoFalso();
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
+        vm.NuevaCommand.Execute(null);
+
+        vm.AbrirAdjuntoCommand.Execute(null);
+
+        Assert.Empty(dialogo.Informes);
+        Assert.Empty(dialogo.AdjuntosAbiertos);
+    }
+
+    [Fact]
+    public void AbrirAdjunto_ConEditorSinSolicitudAbierta_InformaSinDocumento()
+    {
+        using var db = TestDb.NuevoContexto();
+        var dialogo = new DialogoFalso();
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
+        vm.Editor = new SolicitudEdicionViewModel(
+            new SolicitudBuilder().ConNombreOriginalCv("cv.pdf").Construir());
+
+        vm.AbrirAdjuntoCommand.Execute(TipoAdjunto.Cv);
+
+        Assert.Single(dialogo.Informes);
+        Assert.Empty(dialogo.AdjuntosAbiertos);
+    }
+
+    [Fact]
+    public void Guardar_SinTocarElCv_ConservaElDocumentoGuardado()
+    {
+        using var db = TestDb.NuevoContexto();
+        using var vm = MainViewModelDePrueba.Crear(db);
+        var solicitud = new SolicitudBuilder()
+            .ConEmpresa("ACME")
+            .ConPuesto("Dev")
+            .ConNombreOriginalCv("cv.pdf")
+            .Construir();
+        db.Solicitudes.Add(solicitud);
+        db.SaveChanges();
+        GuardarDocumentos(db, solicitud.Id, [1], null);
+        vm.Recargar();
+        vm.SolicitudSeleccionada = solicitud;
+
+        vm.Editor!.Puesto = "Otro";
+        vm.GuardarCommand.Execute(null);
+
+        Assert.Equal([1], db.Set<DocumentosSolicitud>().Single().Cv);
+        Assert.Equal("cv.pdf", db.Solicitudes.Single().NombreOriginalCv);
+    }
+
+    [Fact]
     public void AdjuntoCv_SinFicheroMuestraElTextoDeSinAdjuntar()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         vm.NuevaCommand.Execute(null);
 
         Adjunto cv = vm.Editor!.AdjuntoCv;
@@ -506,7 +599,7 @@ public class ViewModelAdjuntosTests
         using var db = TestDb.NuevoContexto();
         string carpeta = TestDb.NuevaCarpeta();
         var dialogo = new DialogoFalso();
-        using var vm = new MainViewModel(db, dialogo: dialogo, carpetaTemporales: carpeta);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo, carpetaTemporales: carpeta);
         var solicitud = new SolicitudBuilder()
             .ConEmpresa("ACME")
             .ConPuesto("Dev")
@@ -540,7 +633,7 @@ public class ViewModelAdjuntosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso();
-        using var vm = new MainViewModel(db, dialogo: dialogo, carpetaTemporales: TestDb.NuevaCarpeta());
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo, carpetaTemporales: TestDb.NuevaCarpeta());
         var solicitud = new SolicitudBuilder()
             .ConEmpresa("ACME")
             .ConPuesto("Dev")
@@ -566,7 +659,7 @@ public class ViewModelAdjuntosTests
         using var db = TestDb.NuevoContexto();
         string carpeta = TestDb.NuevaCarpeta();
         var dialogo = new DialogoFalso();
-        using var vm = new MainViewModel(db, dialogo: dialogo, carpetaTemporales: carpeta);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo, carpetaTemporales: carpeta);
         var solicitud = new SolicitudBuilder()
             .ConEmpresa("ACME")
             .ConPuesto("Dev")
@@ -598,7 +691,7 @@ public class ViewModelAdjuntosTests
         string origen = Path.Combine(TestDb.NuevaCarpeta(), "mi-cv.pdf");
         File.WriteAllText(origen, "cv pendiente");
         var dialogo = new DialogoFalso { FicheroElegido = origen };
-        using var vm = new MainViewModel(db, dialogo: dialogo, carpetaTemporales: TestDb.NuevaCarpeta());
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo, carpetaTemporales: TestDb.NuevaCarpeta());
         vm.NuevaCommand.Execute(null);
         vm.RellenarObligatorios("ACME", "Dev");
         vm.AdjuntarCvCommand.Execute(null);
@@ -615,7 +708,7 @@ public class ViewModelAdjuntosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso();
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
 
         vm.AbrirAdjuntoCommand.Execute(TipoAdjunto.Cv);
@@ -629,7 +722,7 @@ public class ViewModelAdjuntosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso();
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
         vm.Editor = null;
 
@@ -647,20 +740,22 @@ public class ViewModelAdjuntosTests
         string origen = Path.Combine(TestDb.NuevaCarpeta(), "cv.pdf");
         File.WriteAllText(origen, "cv");
         var dialogo = new DialogoFalso { VerAdjuntoLanza = true, FicheroElegido = origen };
-        using var vm = new MainViewModel(db, dialogo: dialogo, carpetaTemporales: TestDb.NuevaCarpeta());
+        string carpeta = TestDb.NuevaCarpeta();
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo, carpetaTemporales: carpeta);
         vm.NuevaCommand.Execute(null);
         vm.AdjuntarCvCommand.Execute(null);
 
         vm.AbrirAdjuntoCommand.Execute(TipoAdjunto.Cv);
 
         Assert.Single(dialogo.Avisos);
+        Assert.Empty(Directory.EnumerateFileSystemEntries(carpeta));
     }
 
     [Fact]
     public void AplicarDocumentos_CConCartaContenido_AsignaCarta()
     {
         using var db = TestDb.NuevoContexto(out string ruta);
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         db.Solicitudes.Add(solicitud);
         db.SaveChanges();

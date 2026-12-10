@@ -1,9 +1,11 @@
 namespace GestorSolicitudes.Views;
 
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Threading;
 using GestorSolicitudes.ViewModels;
@@ -116,6 +118,32 @@ public partial class MainWindow : Window
 
             columnaVista.Visibility = columna.Visible ? Visibility.Visible : Visibility.Collapsed;
         }
+    }
+
+    /// <summary>
+    /// La tabla solo muestra una página: si ordenara el DataGrid por su cuenta, ordenaría esas
+    /// diez filas. Se le pide al ViewModel que ordene la lista filtrada entera y repagine.
+    /// </summary>
+    private void Tabla_Sorting(object sender, DataGridSortingEventArgs e)
+    {
+        e.Handled = true;
+
+        if ((e.Column as DataGridBoundColumn)?.Binding is not Binding { Path: { } ruta })
+        {
+            return;
+        }
+
+        ListSortDirection direccion = e.Column.SortDirection == ListSortDirection.Ascending
+            ? ListSortDirection.Descending
+            : ListSortDirection.Ascending;
+
+        // La flecha de la cabecera la pinta la vista; el ViewModel solo ordena.
+        foreach (DataGridColumn columna in this.Tabla.Columns)
+        {
+            columna.SortDirection = columna == e.Column ? direccion : null;
+        }
+
+        this.vm.Ordenar(ruta.Path, direccion == ListSortDirection.Descending);
     }
 
     // El calendario del filtro se cierra al elegir un día; el botón Hoy lo cierra el ViewModel.

@@ -12,7 +12,7 @@ public class ViewModelEmbudoTests
     public void ConfigurarGrafica_ActivaElEmbudoConDoceMeses()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("A").ConPuesto("P").Construir());
         db.SaveChanges();
@@ -32,7 +32,7 @@ public class ViewModelEmbudoTests
     public void TituloGrafica_UsaLaTraduccionDeLaGranularidad(GranularidadEmbudo granularidad, string clave)
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         vm.GranularidadGrafica = granularidad;
 
@@ -45,7 +45,7 @@ public class ViewModelEmbudoTests
     public void Granularidad_SemanaMuestraLasDoceSemanasHastaLaDelHoy()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         vm.VerGrafica = true;
 
         vm.GranularidadGrafica = GranularidadEmbudo.Semana;
@@ -63,7 +63,7 @@ public class ViewModelEmbudoTests
     public void Granularidad_DiaMuestraLosUltimosDoceDias()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         vm.VerGrafica = true;
 
         vm.GranularidadGrafica = GranularidadEmbudo.Dia;
@@ -79,7 +79,7 @@ public class ViewModelEmbudoTests
     public void GranularidadEmbudoItem_AplicaLaGranularidadDelItemElegido()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
 
         // El desplegable arranca en el primer item de la lista, que es el mes.
         Assert.Same(vm.GranularidadesEmbudo[0], vm.GranularidadEmbudoItem);
@@ -93,7 +93,7 @@ public class ViewModelEmbudoTests
     public void GranularidadEmbudoItem_EnNullNoCambiaLaGranularidad()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         vm.GranularidadEmbudoItem = vm.GranularidadesEmbudo.First(g => Equals(g.Valor, GranularidadEmbudo.Semana));
 
         vm.GranularidadEmbudoItem = null;
@@ -105,7 +105,7 @@ public class ViewModelEmbudoTests
     public void GranularidadEmbudoItem_SobreviveAlCambioDeIdioma()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         vm.GranularidadEmbudoItem = vm.GranularidadesEmbudo.First(g => Equals(g.Valor, GranularidadEmbudo.Semana));
         EnumItem itemAnterior = vm.GranularidadEmbudoItem!;
 
@@ -124,7 +124,7 @@ public class ViewModelEmbudoTests
     public void CuandoCambiaIdioma_RecargaLaListaUnaSolaVez()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         int recargas = 0;
         var notificadas = new List<string?>();
         vm.PropertyChanged += (_, e) =>
@@ -151,7 +151,7 @@ public class ViewModelEmbudoTests
     public void CuandoCambiaIdioma_ConEditorAbierto_RefrescaSusListasDeEstado()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         db.Solicitudes.Add(solicitud);
         db.SaveChanges();
@@ -170,7 +170,7 @@ public class ViewModelEmbudoTests
     {
         using var db = TestDb.NuevoContexto();
         Idioma? aplicado = null;
-        using var vm = new MainViewModel(db, cambiarIdioma: idioma => aplicado = idioma);
+        using var vm = MainViewModelDePrueba.Crear(db, cambiarIdioma: idioma => aplicado = idioma);
         Idioma global = Localizacion.IdiomaActual;
 
         vm.IdiomaActual = Idioma.Ingles;
@@ -180,10 +180,31 @@ public class ViewModelEmbudoTests
     }
 
     [Fact]
+    public void CambiosDeGranularidadYDesplazamiento_NotificanLasPropiedadesDerivadas()
+    {
+        using var db = TestDb.NuevoContexto();
+        using var vm = MainViewModelDePrueba.Crear(db);
+        vm.VerGrafica = true;
+        var notificadas = new List<string?>();
+        vm.PropertyChanged += (_, e) => notificadas.Add(e.PropertyName);
+
+        vm.GranularidadGrafica = GranularidadEmbudo.Dia;
+
+        Assert.Contains(nameof(MainViewModel.TituloGrafica), notificadas);
+        Assert.Contains(nameof(MainViewModel.PeriodosEmbudo), notificadas);
+
+        notificadas.Clear();
+        vm.DesplazamientoPeriodo = 1;
+
+        Assert.Contains(nameof(MainViewModel.PuedeAvanzarPeriodo), notificadas);
+        Assert.Contains(nameof(MainViewModel.PeriodosEmbudo), notificadas);
+    }
+
+    [Fact]
     public void PeriodoAnteriorY_Siguiente_MuevenLaVentanaYNoPasanDelHoy()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         vm.VerGrafica = true;
         vm.GranularidadGrafica = GranularidadEmbudo.Semana;
 
@@ -209,7 +230,7 @@ public class ViewModelEmbudoTests
     public void IrAHoy_DevuelveLaVentanaAlPeriodoActual()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         vm.VerGrafica = true;
         vm.GranularidadGrafica = GranularidadEmbudo.Dia;
 
@@ -230,7 +251,7 @@ public class ViewModelEmbudoTests
     public void RecargarEmbudoSiVisible_ConLaGraficaVisibleRefrescaLosMeses()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         vm.VerGrafica = true;
 
         vm.NuevaCommand.Execute(null);
@@ -244,7 +265,7 @@ public class ViewModelEmbudoTests
     public void PeriodoAnterior_NoPasaDeLaSolicitudMasAntigua()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         vm.VerGrafica = true;
         vm.GranularidadGrafica = GranularidadEmbudo.Semana;
 
@@ -264,5 +285,85 @@ public class ViewModelEmbudoTests
         DateTime suelo = EmbudoHelper.InicioDePeriodo(DateTime.Today.AddDays(-10), GranularidadEmbudo.Semana);
         Assert.Equal(suelo, EmbudoHelper.CalcularPeriodos(GranularidadEmbudo.Semana, vm.DesplazamientoPeriodo, DateTime.Today)[^1]);
         Assert.False(vm.PuedeRetrocederPeriodo);
+    }
+
+    [Fact]
+    public void ConfigurarGrafica_DosVeces_OcultaElEmbudoSinRecalcularlo()
+    {
+        using var db = TestDb.NuevoContexto();
+        using var vm = MainViewModelDePrueba.Crear(db);
+        vm.ConfigurarGraficaCommand.Execute(null);
+
+        vm.ConfigurarGraficaCommand.Execute(null);
+
+        Assert.False(vm.VerGrafica);
+    }
+
+    [Fact]
+    public void CuandoCambiaIdioma_ConGraficaVisible_RefrescaElEmbudo()
+    {
+        using var db = TestDb.NuevoContexto();
+        using var vm = MainViewModelDePrueba.Crear(db);
+        vm.VerGrafica = true;
+
+        vm.CuandoCambiaIdioma(null, Idioma.Castellano);
+
+        Assert.Equal(12, vm.PeriodosEmbudo.Count);
+    }
+
+    [Fact]
+    public void CuandoCambiaIdioma_ConFiltroDeEstado_ConservaElFiltro()
+    {
+        using var db = TestDb.NuevoContexto();
+        using var vm = MainViewModelDePrueba.Crear(db);
+        db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Enviada").ConPuesto("A").ConEstado(EstadoSolicitud.Enviada).Construir());
+        db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Rechazada").ConPuesto("B").ConEstado(EstadoSolicitud.Rechazada).Construir());
+        db.SaveChanges();
+        vm.Recargar();
+        vm.EstadoFiltroItem = vm.EstadosFiltro.First(i => Equals(i.Valor, EstadoSolicitud.Enviada));
+
+        vm.CuandoCambiaIdioma(null, Idioma.Castellano);
+
+        Assert.Equal(EstadoSolicitud.Enviada, vm.EstadoFiltroItem!.Valor);
+        Assert.Equal("Enviada", Assert.Single(vm.Solicitudes).Empresa);
+    }
+
+    [Fact]
+    public void CuandoCambiaIdioma_ConElFiltroEnNull_ReponeTodosLosEstados()
+    {
+        using var db = TestDb.NuevoContexto();
+        using var vm = MainViewModelDePrueba.Crear(db);
+        vm.EstadoFiltroItem = null;
+
+        vm.CuandoCambiaIdioma(null, Idioma.Castellano);
+
+        Assert.NotNull(vm.EstadoFiltroItem);
+        Assert.Null(vm.EstadoFiltroItem.Valor);
+    }
+
+    [Fact]
+    public void CuandoCambiaIdioma_ConUnFiltroQueYaNoExiste_ReponeTodosLosEstados()
+    {
+        using var db = TestDb.NuevoContexto();
+        using var vm = MainViewModelDePrueba.Crear(db);
+        vm.EstadoFiltroItem = new EnumItem((EstadoSolicitud)999, "Fantasma");
+
+        vm.CuandoCambiaIdioma(null, Idioma.Castellano);
+
+        Assert.Null(vm.EstadoFiltroItem!.Valor);
+    }
+
+    [Fact]
+    public void RefrescarItemGranularidad_SinElItemEnLaLista_CaeAlPrimero()
+    {
+        using var db = TestDb.NuevoContexto();
+        using var vm = MainViewModelDePrueba.Crear(db);
+        vm.GranularidadesEmbudo = [vm.GranularidadesEmbudo[0]];
+        vm.GranularidadGrafica = GranularidadEmbudo.Dia;
+
+        vm.RefrescarItemGranularidad();
+
+        Assert.Same(vm.GranularidadesEmbudo[0], vm.GranularidadEmbudoItem);
+        Assert.Equal(GranularidadEmbudo.Mes, vm.GranularidadGrafica);
     }
 }

@@ -30,13 +30,17 @@ public class MigradorAdjuntosTests
             ApuntarRutas(ruta, id, ficheroCv, ficheroCarta);
         }
 
-        IReadOnlyList<string> pendientes = MigradorAdjuntos.Migrar(ruta, registro, carpeta);
+        MigradorAdjuntos.Resultado resultado = MigradorAdjuntos.Migrar(ruta, registro, carpeta);
 
         using var db2 = new AppDbContext(ruta);
         Solicitud migrada = db2.Solicitudes.Single(s => s.Id == id);
         Assert.Equal(NombreCv, migrada.NombreOriginalCv);
         Assert.Equal("carta.pdf", migrada.NombreOriginalCarta);
-        Assert.Empty(pendientes);
+        Assert.Equal([ficheroCv, ficheroCarta], resultado.Migrados);
+        Assert.Empty(resultado.DemasiadoGrandes);
+        Assert.Empty(resultado.Ausentes);
+        Assert.Empty(resultado.Ilegibles);
+        Assert.Empty(resultado.Fuera);
 
         DocumentosSolicitud documentos = db2.Set<DocumentosSolicitud>().Single(d => d.SolicitudId == id);
         Assert.Equal([1, 2, 3], documentos.Cv);
@@ -66,10 +70,11 @@ public class MigradorAdjuntosTests
             ApuntarRutas(ruta, id, ficheroCv, null);
         }
 
-        MigradorAdjuntos.Migrar(ruta, registro, adjuntos);
+        MigradorAdjuntos.Resultado resultado = MigradorAdjuntos.Migrar(ruta, registro, adjuntos);
 
         Assert.True(File.Exists(ficheroCv));
         Assert.Equal(ficheroCv, LeerRutas(ruta, id).Cv);
+        Assert.Equal([ficheroCv], resultado.Fuera);
         Assert.Contains(ficheroCv, File.ReadAllText(registro));
 
         using var db2 = new AppDbContext(ruta);
@@ -205,12 +210,13 @@ public class MigradorAdjuntosTests
             ApuntarRutas(ruta, solicitud.Id, rutaCv, null);
         }
 
-        MigradorAdjuntos.Migrar(ruta, registro, carpeta);
+        MigradorAdjuntos.Resultado resultado = MigradorAdjuntos.Migrar(ruta, registro, carpeta);
 
         using var db2 = new AppDbContext(ruta);
         Solicitud migrada = db2.Solicitudes.Single();
         Assert.Null(migrada.NombreOriginalCv);
         Assert.Empty(db2.Set<DocumentosSolicitud>());
+        Assert.Equal([rutaCv], resultado.Ausentes);
         Assert.Contains("no se pudo migrar el CV", File.ReadAllText(registro));
     }
 
@@ -234,9 +240,10 @@ public class MigradorAdjuntosTests
             ApuntarRutas(ruta, id, ficheroCv, null);
         }
 
+        MigradorAdjuntos.Resultado resultado;
         using (new FileStream(ficheroCv, FileMode.Open, FileAccess.Read, FileShare.None))
         {
-            MigradorAdjuntos.Migrar(ruta, registro, carpeta);
+            resultado = MigradorAdjuntos.Migrar(ruta, registro, carpeta);
         }
 
         using (var db2 = new AppDbContext(ruta))
@@ -245,6 +252,7 @@ public class MigradorAdjuntosTests
             Assert.Empty(db2.Set<DocumentosSolicitud>());
         }
 
+        Assert.Equal([ficheroCv], resultado.Ilegibles);
         Assert.Equal(ficheroCv, LeerRutas(ruta, id).Cv);
         Assert.True(File.Exists(ficheroCv));
         Assert.Contains(ficheroCv, File.ReadAllText(registro));
@@ -345,14 +353,14 @@ public class MigradorAdjuntosTests
             ApuntarRutas(ruta, id, ficheroCv, null);
         }
 
-        IReadOnlyList<string> pendientes = MigradorAdjuntos.Migrar(ruta, registro, carpeta);
+        MigradorAdjuntos.Resultado resultado = MigradorAdjuntos.Migrar(ruta, registro, carpeta);
 
         using (var db2 = new AppDbContext(ruta))
         {
             Assert.Empty(db2.Set<DocumentosSolicitud>());
         }
 
-        Assert.Equal([ficheroCv], pendientes);
+        Assert.Equal([ficheroCv], resultado.DemasiadoGrandes);
         Assert.Equal(ficheroCv, LeerRutas(ruta, id).Cv);
         Assert.True(File.Exists(ficheroCv));
         Assert.Contains(ficheroCv, File.ReadAllText(registro));
@@ -377,7 +385,7 @@ public class MigradorAdjuntosTests
             ApuntarRutas(ruta, id, ficheroCv, ficheroCarta);
         }
 
-        IReadOnlyList<string> pendientes = MigradorAdjuntos.Migrar(ruta, registro, carpeta);
+        MigradorAdjuntos.Resultado resultado = MigradorAdjuntos.Migrar(ruta, registro, carpeta);
 
         using (var db2 = new AppDbContext(ruta))
         {
@@ -386,7 +394,7 @@ public class MigradorAdjuntosTests
             Assert.Equal([3, 4], documentos.Carta);
         }
 
-        Assert.Equal([ficheroCv], pendientes);
+        Assert.Equal([ficheroCv], resultado.DemasiadoGrandes);
         Assert.Equal(ficheroCv, LeerRutas(ruta, id).Cv);
         Assert.Null(LeerRutas(ruta, id).Carta);
         Assert.True(File.Exists(ficheroCv));

@@ -129,7 +129,7 @@ public class PestanasTests
         using var db = TestDb.NuevoContexto();
 
         // Cambiar de fila con el búfer tocado ya avisa: aquí se descarta para seguir probando el panel.
-        using var vm = new MainViewModel(
+        using var vm = MainViewModelDePrueba.Crear(
             db,
             rutaColumnas: Path.Combine(TestDb.NuevaCarpeta(), "columnas.txt"),
             dialogo: new DialogoFalso { RespuestaPreguntarGuardar = ResultadoGuardar.Descartar });

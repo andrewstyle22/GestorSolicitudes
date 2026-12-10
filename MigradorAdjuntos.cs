@@ -25,10 +25,10 @@ internal static class MigradorAdjuntos
     /// existe pero no se puede leer, que supera el límite de tamaño o que está fuera de la carpeta
     /// de adjuntos conserva su ruta y se reintenta en el siguiente arranque. Es idempotente: una
     /// fila migrada queda sin ruta y no se vuelve a tocar. Tras confirmar la transacción, borra los
-    /// ficheros migrados de la carpeta de adjuntos y la carpeta si queda vacía. Devuelve las rutas
-    /// que quedaron pendientes por superar el límite, para que el arranque avise una sola vez.
+    /// ficheros migrados de la carpeta de adjuntos y la carpeta si queda vacía. Devuelve el
+    /// resultado clasificado por estado, para que el arranque distinga los pendientes que avisa.
     /// </summary>
-    public static IReadOnlyList<string> Migrar(string ruta, string rutaRegistro, string? carpeta = null)
+    public static Resultado Migrar(string ruta, string rutaRegistro, string? carpeta = null)
     {
         using var conexion = new SqliteConnection(AppDbContext.CadenaConexion(ruta));
         conexion.Open();
@@ -36,28 +36,27 @@ internal static class MigradorAdjuntos
         // Una base creada por esta versión ya no tiene las columnas de ruta.
         if (!TieneColumnasDeRuta(conexion))
         {
-            return [];
+            return new Resultado();
         }
 
         List<FilaPendiente> pendientes = LeerPendientes(conexion);
         if (pendientes.Count == 0)
         {
-            return [];
+            return new Resultado();
         }
 
         string carpetaAdjuntos = carpeta ?? AdjuntosHelper.Carpeta;
-        var migradas = new List<string>();
-        var demasiadoGrandes = new List<string>();
+        var resultado = new Resultado();
         using var transaccion = conexion.BeginTransaction();
         foreach (FilaPendiente fila in pendientes)
         {
-            MigrarFila(conexion, transaccion, fila, rutaRegistro, carpetaAdjuntos, migradas, demasiadoGrandes);
+            MigrarFila(conexion, transaccion, fila, rutaRegistro, carpetaAdjuntos, resultado);
         }
 
         transaccion.Commit();
 
-        BorrarMigrados(migradas, carpetaAdjuntos, rutaRegistro);
-        return demasiadoGrandes;
+        BorrarMigrados(resultado.Migrados, carpetaAdjuntos, rutaRegistro);
+        return resultado;
     }
 
     private static void MigrarFila(
@@ -66,13 +65,12 @@ internal static class MigradorAdjuntos
         FilaPendiente fila,
         string rutaRegistro,
         string carpeta,
-        List<string> migradas,
-        List<string> demasiadoGrandes)
+        Resultado resultado)
     {
         LecturaAdjunto cv = LeerAdjunto(
-            fila.RutaCv, fila.NombreCv, $"el CV de la candidatura {fila.Id}", rutaRegistro, carpeta, migradas, demasiadoGrandes);
+            fila.RutaCv, fila.NombreCv, $"el CV de la candidatura {fila.Id}", rutaRegistro, carpeta, resultado);
         LecturaAdjunto carta = LeerAdjunto(
-            fila.RutaCarta, fila.NombreCarta, $"la carta de la candidatura {fila.Id}", rutaRegistro, carpeta, migradas, demasiadoGrandes);
+            fila.RutaCarta, fila.NombreCarta, $"la carta de la candidatura {fila.Id}", rutaRegistro, carpeta, resultado);
 
         ActualizarSolicitud(conexion, transaccion, fila.Id, cv, carta);
 
@@ -93,8 +91,7 @@ internal static class MigradorAdjuntos
         string contexto,
         string rutaRegistro,
         string carpeta,
-        List<string> migradas,
-        List<string> demasiadoGrandes)
+        Resultado resultado)
     {
         if (ruta is null)
         {
@@ -108,21 +105,18 @@ internal static class MigradorAdjuntos
                 rutaRegistro,
                 new IOException($"El adjunto '{ruta}' está fuera de la carpeta de adjuntos '{carpeta}'."),
                 $"no se migró {contexto}: el fichero está fuera de la carpeta de adjuntos");
+            resultado.Anotar(EstadoAdjunto.Fuera, ruta);
             return new LecturaAdjunto(EstadoAdjunto.Fuera, null, null);
         }
 
         (EstadoAdjunto estado, byte[]? contenido) = LeerFichero(ruta, contexto, rutaRegistro);
-        if (estado == EstadoAdjunto.DemasiadoGrande)
-        {
-            demasiadoGrandes.Add(ruta);
-        }
+        resultado.Anotar(estado, ruta);
 
         if (estado != EstadoAdjunto.Leido)
         {
             return new LecturaAdjunto(estado, null, null);
         }
 
-        migradas.Add(ruta);
         return new LecturaAdjunto(estado, contenido, Nombre(ruta, nombreActual));
     }
 
@@ -320,7 +314,7 @@ internal static class MigradorAdjuntos
         comando.ExecuteNonQuery();
     }
 
-    private enum EstadoAdjunto
+    internal enum EstadoAdjunto
     {
         SinRuta,
         Leido,
@@ -328,6 +322,36 @@ internal static class MigradorAdjuntos
         Ilegible,
         DemasiadoGrande,
         Fuera,
+    }
+
+    /// <summary>
+    /// Clasifica por estado cada adjunto que la migración intentó, para que el arranque no tenga
+    /// que adivinar qué significa una lista de rutas pendientes.
+    /// </summary>
+    internal sealed class Resultado
+    {
+        internal List<string> Migrados { get; } = [];
+
+        internal List<string> DemasiadoGrandes { get; } = [];
+
+        internal List<string> Ausentes { get; } = [];
+
+        internal List<string> Ilegibles { get; } = [];
+
+        internal List<string> Fuera { get; } = [];
+
+        internal void Anotar(EstadoAdjunto estado, string ruta)
+        {
+            List<string> lista = estado switch
+            {
+                EstadoAdjunto.Leido => this.Migrados,
+                EstadoAdjunto.DemasiadoGrande => this.DemasiadoGrandes,
+                EstadoAdjunto.Ausente => this.Ausentes,
+                EstadoAdjunto.Ilegible => this.Ilegibles,
+                _ => this.Fuera,
+            };
+            lista.Add(ruta);
+        }
     }
 
     private sealed record LecturaAdjunto(EstadoAdjunto Estado, byte[]? Contenido, string? NombreFichero)

@@ -3,7 +3,6 @@ namespace GestorSolicitudes.Tests;
 using System.Data.Common;
 using GestorSolicitudes.Data;
 using GestorSolicitudes.Models;
-using GestorSolicitudes.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
@@ -23,7 +22,7 @@ public class EstadisticasConsultaTests
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("Globex").ConPuesto("Dev").ConEstado(EstadoSolicitud.Rechazada).Construir());
         db.SaveChanges();
 
-        using var vm = new MainViewModel(db);
+        using var vm = MainViewModelDePrueba.Crear(db);
         db.ReiniciarContador();
 
         vm.TextoBusqueda = "acme";

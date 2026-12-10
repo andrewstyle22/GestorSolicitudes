@@ -5,8 +5,8 @@ a quién, cuándo, qué te contestaron y cuándo toca volver a insistir.
 
 ## Stack
 
-- **.NET 8** + **WPF** (MVVM)
-- **Entity Framework Core 8** sobre **SQLite** (fichero local, sin servidor)
+- **.NET 10** + **WPF** (MVVM)
+- **Entity Framework Core 10** sobre **SQLite** (fichero local, sin servidor)
 - **CommunityToolkit.Mvvm** para `ObservableObject` y `RelayCommand` por generadores de código
 - **Hardcodet.NotifyIcon.Wpf** para el icono y los avisos de la bandeja del sistema
 - Barras WPF nativas para la gráfica de embudo (mensual, semanal o diaria; sin dependencia de gráficos)
@@ -51,7 +51,7 @@ xUnit sobre el código que admite pruebas sin abrir ventanas: validaciones y mod
 helpers (enum → texto, CSV, adjuntos, columnas visibles), la localización (cobertura y paridad de claves
 entre los tres idiomas), el `AppDbContext` contra una base SQLite temporal,
 la verificación de columnas del arranque y la lógica del ViewModel (filtros, métricas, estadísticas,
-embudo, paginación, adjuntos, diálogos y CSV).
+embudo, paginación, ordenación, adjuntos, diálogos, copia de seguridad y CSV).
 Los tests construyen las candidaturas con `SolicitudBuilder` y el helper `RellenarObligatorios`, y
 cubren el búfer de edición (`SolicitudEdicionViewModel`) y la ida y vuelta del historial con
 `Include` al guardar.
@@ -61,6 +61,7 @@ arranque). Un using de más a una capa prohibida, o un `MessageBox` colado en un
 en el CI.
 La app se abre a los tests con `[assembly: InternalsVisibleTo("GestorSolicitudes.Tests")]` y el
 ViewModel se construye con un contexto apuntando a una base temporal, para no tocar tu histórico.
+La comprobación vigente contiene **776 tests** verdes en `net10.0-windows10.0.19041`.
 El CI de GitHub Actions corre en `windows-latest`: compila, exige `dotnet format`, ejecuta
 `dotnet test` con umbral del 90 % de líneas y lanza el análisis de SonarCloud sobre la rama del PR.
 
@@ -93,7 +94,8 @@ el campo "día de la entrevista" te da la próxima de un vistazo y el historial 
 *Adjuntar* se guardan **dentro de la base de datos**, no como ficheros sueltos, con el nombre original
 que elegiste y un máximo de **2 MB** por documento; el original ya no hace falta, así que puedes
 moverlo o borrarlo. El contenido se lee solo al abrir el documento y se copia a
-`%TEMP%\GestorSolicitudes\adjuntos` para el visor; esa carpeta se vacía al arrancar y al cerrar. Se
+`%TEMP%\GestorSolicitudes\adjuntos` para el visor; esa carpeta la vacía la copia principal al arrancar
+y al cerrar. Se
 borran junto con la candidatura, o si cancelas una candidatura nueva sin llegar a guardarla. Al
 sustituir o quitar uno, el cambio no se aplica hasta que guardas: si cancelas, la candidatura sigue
 teniendo su documento. Las bases de versiones anteriores, que guardaban ficheros en
@@ -154,13 +156,16 @@ los 2 MB; los mayores quedan pendientes, con un aviso y sin borrar el original.
   para no tener que hacer scroll de quince bloques seguidos: *Empresa* y *Puesto* quedan siempre a la
   vista arriba y los botones de *Eliminar/Duplicar/Cancelar/Guardar* abajo. La pestaña activa se
   conserva mientras la app sigue abierta; al arrancar se abre en *Oferta*.
-- **Exportar CSV** pregunta el separador (`;`, `,` o tabulador) y lo recuerda en
+- **Exportar CSV** (menú *Guardar* de la cabecera) pregunta el separador (`;`, `,` o tabulador) y lo recuerda en
   `%APPDATA%\GestorSolicitudes\csv.txt`; escribe UTF-8 con BOM, así que Excel en español abre el
   fichero en columnas directamente sin el asistente de importación. Incluye el motivo de cierre
   (traducido) y la fecha de reapertura. Los textos que empiezan por `=`, `+`, `-`, `@`, tabulador o
   retorno de carro llevan un apóstrofo delante para que la hoja de cálculo no los trate como
   fórmulas. No incluye todos los campos: faltan `Requisitos`, `Origen`, `ContactoTelefono` y los
   nombres de los documentos.
+- **Copia de seguridad** (menú *Guardar* de la cabecera): guarda la base entera —candidaturas, historial y
+  documentos— en el fichero `.db` que elijas. Antes pregunta qué hacer con los cambios sin guardar,
+  para que la copia incluya lo último, y usa el respaldo de SQLite, así que no hay que cerrar la app.
 - La fila de filtros lleva el **buscador** a la izquierda, con el texto *Buscar...* mientras está
   vacío, y el grupo *Columnas*, *Estados* y las dos casillas pegado al borde derecho. El botón
   *Columnas* abre una lista con casillas para mostrar u ocultar *Días*, *1ª respuesta*, *Entrevista*,
@@ -170,9 +175,9 @@ los 2 MB; los mayores quedan pendientes, con un aviso y sin borrar el original.
 - **La tabla está paginada**: por defecto enseña las diez primeras filas, con un desplegable para
   poner 5, 10, 20 o 30 por página y cuatro flechas —primera, anterior, siguiente y última— que se
   deshabilitan solas cuando no hay a dónde ir. Al lado, el rango (`1-10 de 47`). WPF no pagina las
-  listas por sí solo, así que el recorte se hace en el ViewModel: por eso, si pinchas la cabecera
-  de una columna para ordenar, el orden se aplica **solo a las filas de la página actual**, y la
-  exportación a CSV sigue sacando la lista entera.
+  listas por sí solo, así que el recorte se hace en el ViewModel; al pinchar la cabecera de una
+  columna, el ViewModel ordena la lista filtrada entera y vuelve a paginar, no solo la página que
+  se ve. La exportación a CSV sigue sacando la lista entera.
 - **Icono en la bandeja del sistema**: cerrar la ventana (la X o Alt+F4) termina la aplicación del
   todo; el menú del icono permite reabrir la ventana, comprobar seguimientos y *Salir*. Mientras la
   app está abierta, cada 5 minutos (y a los pocos segundos de arrancar) revisa si hay seguimientos
@@ -202,7 +207,7 @@ Las capas están en su carpeta y el namespace coincide con ella en producción: 
 `App.xaml(.cs)`, `InternalsVisibleTo.cs` y el Núcleo (`CulturaApp.cs`, `Localizacion.cs`,
 `ManejadorErrores.cs`, `MigradorAdjuntos.cs`), que es el único que construye Vistas. Las carpetas con
 contenido son además `Resources/` (el icono), `GestorSolicitudes.Tests/` (con una carpeta por capa),
-`02-DOCS/` (revisiones y decisiones de diseño) y `.opencode/skills/` (instrucciones para los agentes).
+`02-DOCS/` (decisiones de diseño) y `.opencode/skills/` (instrucciones para los agentes).
 Lo vigila ArchUnitNET: las capas solo dependen hacia abajo, así que una utilidad pura nueva va en
 `Helpers/`, lo que toca disco, procesos, preferencias o registro va en `Infrastructure/`, y un `using`
 a `Views` dentro de un ViewModel tumba el CI.
@@ -210,10 +215,12 @@ a `Views` dentro de un ViewModel tumba el CI.
 ```
 Models/Solicitud.cs, Models/Evento.cs, Models/DatosOferta.cs, Models/Enumeraciones.cs → modelo, datos de oferta y enums con [Description]
 Models/DocumentosSolicitud.cs → CV y carta de cada candidatura en la base de datos (una fila por candidatura)
+Models/Reapertura.cs → historial persistente de reaperturas, independiente del hito editable
 Models/EstadoSolicitudExtensiones.cs → estados cerrados y motivos de cierre permitidos por estado
 Models/EmbudoPeriodo.cs → periodo del embudo
 Data/AppDbContext.cs → SQLite: EnsureCreated, DbSets y mapeo del modelo
 Data/EsquemaDb.cs → ALTER TABLE de las columnas nuevas en bases creadas por versiones antiguas
+Data/CopiaSeguridadDb.cs → copia de la base con el respaldo de SQLite para el menú Guardar de la cabecera
 Localizacion.cs → fachada del idioma: idioma activo, textos y cambio de idioma
 CulturaApp.cs → cultura del hilo, lenguaje de WPF y recursos de texto al aplicar un idioma
 ManejadorErrores.cs → registra la excepción y avisa al usuario con la ruta del registro
@@ -247,10 +254,16 @@ ViewModels/ColumnaItem.cs, ViewModels/ColumnasViewModel.cs → columna ocultable
 ViewModels/IDialogoService.cs → lo que el ViewModel le pide al usuario: avisos, confirmar, ficheros, enlaces
 ViewModels/SolicitudEdicionViewModel.cs → búfer de la solicitud abierta: copia al abrir, valida y vuelca con AplicarA
 ViewModels/EventoViewModel.cs → hito editable del búfer (fecha, tipo y descripción)
-ViewModels/MainViewModel.cs → filtros, CRUD, métricas, embudo, adjuntos, historial, duplicar, exportación y columnas
-                               (sin WPF: habla con IDialogoService)
+ViewModels/EmbudoViewModel.cs → periodos, límites y desplazamientos de la gráfica
+ViewModels/GuardadoSolicitud.cs → validación, reapertura y persistencia del guardado
+ViewModels/CambiosPendientes.cs → resolución de Guardar/Descartar/Cancelar
+ViewModels/ExportacionCsv.cs → preferencias, destino y exportación del CSV
+ViewModels/AdjuntosSolicitud.cs → carga, sustitución, borrado y apertura de documentos
+ViewModels/CopiaSeguridad.cs → diálogo, destino y copia completa de la base
+ViewModels/MainViewModel.cs → coordinación de filtros, selección, navegación, bindings y comandos
+                               (sin WPF: delega acciones en servicios y habla con IDialogoService)
 
-Views/DialogoService.cs, ViewModels/DialogosNulos.cs → implementación WPF y versión silenciosa de IDialogoService
+Views/DialogoService.cs → implementación WPF de IDialogoService (la silenciosa vive en los tests, como valor por defecto de MainViewModelDePrueba)
 App.xaml, App.xaml.cs → tema, estilos compartidos, arranque, cultura y preferencias
 Views/MainWindow.xaml(.cs) → lista maestra + panel de detalle + gráfica + bandeja
 Views/CabeceraMetricas.xaml(.cs) → cabecera de métricas
@@ -260,11 +273,12 @@ Views/VentanaRequisitos.xaml(.cs) → ventana de lectura de los requisitos
 Views/VentanaSeparadorCsv.xaml(.cs) → ventana modal para elegir el separador del CSV
 Views/VisorAdjuntoWindow.xaml(.cs) → visor de PDF/DOCX/ODT sin abrir el programa externo
 Resources/appicon.ico → icono de la ventana, del ejecutable y de la bandeja
+Properties/PublishProfiles/PublicacionExeUnico.pubxml → publicación Release autocontenida de win-x64 como un único exe
 GestorSolicitudes.Tests/ → xUnit: modelo, helpers, infraestructura, localización, contexto SQLite, estilos de las ventanas
                            y lógica del ViewModel; carpetas Models/, Data/, Helpers/, Infrastructure/, ViewModels/,
                            Views/, Core/, Architecture/ y Support/
-02-DOCS/ → revisiones y decisiones de diseño
-.opencode/skills/ → skills del repo: tests-obligatorios y sonarcloud-gate
+02-DOCS/ → decisiones de diseño
+.opencode/skills/ → skills del repo: tests-obligatorios, sonarcloud-gate y graphify
 ```
 
 ## Modelo de amenaza

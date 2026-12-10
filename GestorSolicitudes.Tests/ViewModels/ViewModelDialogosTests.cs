@@ -14,7 +14,7 @@ public class ViewModelDialogosTests
     public void TryGuardar_GuardadoCorrecto_DevuelveTrueYCierraElPanel()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db, dialogo: new DialogoFalso());
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: new DialogoFalso());
         vm.NuevaCommand.Execute(null);
         vm.RellenarObligatorios("Globex", "Analista");
 
@@ -27,7 +27,7 @@ public class ViewModelDialogosTests
     public void TryGuardar_SinDatosObligatorios_DevuelveFalseYNoGuarda()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db, dialogo: new DialogoFalso());
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: new DialogoFalso());
         vm.NuevaCommand.Execute(null);
         vm.Editor!.Empresa = "Initech"; // falta el puesto
 
@@ -40,7 +40,7 @@ public class ViewModelDialogosTests
     public void TryGuardar_DescripcionDeEventoDemasiadoLarga_DevuelveFalseYNoGuarda()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db, dialogo: new DialogoFalso());
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: new DialogoFalso());
         vm.NuevaCommand.Execute(null);
         vm.RellenarObligatorios("Globex", "Analista");
         vm.AnadirEventoCommand.Execute(null);
@@ -56,7 +56,7 @@ public class ViewModelDialogosTests
     public void TryGuardar_CuandoFallaLaBase_DevuelveFalseYNoCierraElPanel()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db, dialogo: new DialogoFalso());
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: new DialogoFalso());
         vm.NuevaCommand.Execute(null);
         vm.RellenarObligatorios("Umbrella", "Soporte");
         db.Database.ExecuteSqlRaw("DROP TABLE Solicitudes");
@@ -69,7 +69,7 @@ public class ViewModelDialogosTests
     public void TryGuardar_SinPanelAbierto_DevuelveFalse()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = new MainViewModel(db, dialogo: new DialogoFalso());
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: new DialogoFalso());
 
         Assert.False(vm.TryGuardar());
     }
@@ -79,7 +79,7 @@ public class ViewModelDialogosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso();
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
 
         Assert.True(vm.ResolverCambiosPendientes());
         Assert.Empty(dialogo.PreguntasGuardar);
@@ -90,7 +90,7 @@ public class ViewModelDialogosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso();
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
 
         Assert.True(vm.ResolverCambiosPendientes());
@@ -105,7 +105,7 @@ public class ViewModelDialogosTests
         var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         db.Solicitudes.Add(solicitud);
         db.SaveChanges();
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.SolicitudSeleccionada = solicitud;
         solicitud.ActualizarNotas("cambio fuera del búfer");
         Assert.False(vm.Editor!.HayCambios);
@@ -121,7 +121,7 @@ public class ViewModelDialogosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso { RespuestaPreguntarGuardar = ResultadoGuardar.Guardar };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
         vm.RellenarObligatorios("Globex", "Analista");
 
@@ -136,7 +136,7 @@ public class ViewModelDialogosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso { RespuestaPreguntarGuardar = ResultadoGuardar.Guardar };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
         vm.RellenarObligatorios("Umbrella", "Soporte");
         db.Database.ExecuteSqlRaw("DROP TABLE Solicitudes");
@@ -150,7 +150,7 @@ public class ViewModelDialogosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso { RespuestaPreguntarGuardar = ResultadoGuardar.Descartar };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         var solicitud = new SolicitudBuilder()
             .ConEmpresa("ACME")
             .ConPuesto("Dev")
@@ -167,13 +167,38 @@ public class ViewModelDialogosTests
         Assert.Equal("cv.pdf", db.Solicitudes.AsNoTracking().Single().NombreOriginalCv);
     }
 
+    [Theory]
+    [InlineData(ResultadoGuardar.Guardar, true)]
+    [InlineData(ResultadoGuardar.Descartar, true)]
+    [InlineData(ResultadoGuardar.Cancelar, false)]
+    public void CambiosPendientes_Resolver_DevuelveSiSePuedeContinuar(
+        ResultadoGuardar respuesta,
+        bool esperado)
+    {
+        using var db = TestDb.NuevoContexto();
+        var dialogo = new DialogoFalso { RespuestaPreguntarGuardar = respuesta };
+        var pendientes = new CambiosPendientes(db, dialogo);
+        var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
+        db.Solicitudes.Add(solicitud);
+        db.SaveChanges();
+        var editor = new SolicitudEdicionViewModel(solicitud, new Reloj(new RelojFijo(2026, 12, 9)));
+        editor.Puesto = "Analista";
+        bool guardado = false;
+
+        Assert.Equal(esperado, pendientes.Resolver(editor, () => guardado = true));
+
+        Assert.Single(dialogo.PreguntasGuardar);
+        Assert.Equal(respuesta == ResultadoGuardar.Guardar, guardado);
+        Assert.Equal(respuesta == ResultadoGuardar.Descartar, db.Entry(solicitud).State == EntityState.Detached);
+    }
+
     [Fact]
     public void TryGuardar_CuandoFallaLaBase_ElEditorConservaHayCambios()
     {
         string ruta = TestDb.NuevaRuta();
         using var db = new ContextoQueFallaUnaVez(ruta);
         db.Database.EnsureCreated();
-        using var vm = new MainViewModel(db, dialogo: new DialogoFalso());
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: new DialogoFalso());
         vm.NuevaCommand.Execute(null);
         vm.RellenarObligatorios("Umbrella", "Soporte");
         db.Fallar = true;
@@ -197,7 +222,7 @@ public class ViewModelDialogosTests
         var segunda = new SolicitudBuilder().ConEmpresa("Globex").ConPuesto("QA").Construir();
         db.Solicitudes.AddRange(primera, segunda);
         db.SaveChanges();
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.SolicitudSeleccionada = primera;
         vm.Editor!.Puesto = "Dev senior";
         db.Fallar = true;
@@ -219,7 +244,7 @@ public class ViewModelDialogosTests
         var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         db.Solicitudes.Add(solicitud);
         db.SaveChanges();
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.SolicitudSeleccionada = solicitud;
         vm.Editor!.Puesto = "Dev senior";
         db.Fallar = true;
@@ -241,7 +266,7 @@ public class ViewModelDialogosTests
         var existente = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         db.Solicitudes.Add(existente);
         db.SaveChanges();
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
         vm.RellenarObligatorios("Globex", "QA");
         db.Fallar = true;
@@ -256,11 +281,40 @@ public class ViewModelDialogosTests
     }
 
     [Fact]
+    public void DescartarTrasGuardadoFallido_NoDejaHitosNiDocumentosFantasma()
+    {
+        string ruta = TestDb.NuevaRuta();
+        using var db = new ContextoQueFallaUnaVez(ruta);
+        db.Database.EnsureCreated();
+        var dialogo = new DialogoFalso { RespuestaPreguntarGuardar = ResultadoGuardar.Descartar };
+        var primera = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
+        var segunda = new SolicitudBuilder().ConEmpresa("Globex").ConPuesto("QA").Construir();
+        db.Solicitudes.AddRange(primera, segunda);
+        db.SaveChanges();
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
+        vm.Recargar();
+        vm.SolicitudSeleccionada = primera;
+        vm.AnadirEventoCommand.Execute(null);
+        vm.Editor!.CvContenido = [1, 2, 3];
+        vm.Editor.NombreOriginalCv = "cv.pdf";
+        db.Fallar = true;
+        Assert.False(vm.TryGuardar());
+
+        vm.SolicitudSeleccionada = segunda;
+        vm.Editor!.Puesto = "QA senior";
+        Assert.True(vm.TryGuardar());
+
+        Assert.Empty(db.Eventos);
+        Assert.Empty(db.Set<DocumentosSolicitud>());
+        Assert.Equal("Dev", db.Solicitudes.AsNoTracking().Single(s => s.Empresa == "ACME").Puesto);
+    }
+
+    [Fact]
     public void ResolverCambiosPendientes_Cancelar_DevuelveFalseYNoTocaNada()
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso { RespuestaPreguntarGuardar = ResultadoGuardar.Cancelar };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         db.Solicitudes.Add(solicitud);
         db.SaveChanges();
@@ -278,7 +332,7 @@ public class ViewModelDialogosTests
         ResultadoGuardar respuesta = ResultadoGuardar.Cancelar)
     {
         var dialogo = new DialogoFalso { RespuestaPreguntarGuardar = respuesta };
-        var vm = new MainViewModel(db, dialogo: dialogo);
+        var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         var primera = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         var segunda = new SolicitudBuilder().ConEmpresa("Globex").ConPuesto("QA").Construir();
         db.Solicitudes.AddRange(primera, segunda);
@@ -294,7 +348,7 @@ public class ViewModelDialogosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso();
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         var primera = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         var segunda = new SolicitudBuilder().ConEmpresa("Globex").ConPuesto("QA").Construir();
         db.Solicitudes.AddRange(primera, segunda);
@@ -446,7 +500,7 @@ public class ViewModelDialogosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso();
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
         vm.Editor!.Empresa = "ACME"; // falta el puesto
 
@@ -462,7 +516,7 @@ public class ViewModelDialogosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso();
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         db.Solicitudes.Add(solicitud);
         db.SaveChanges();
@@ -481,7 +535,7 @@ public class ViewModelDialogosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso();
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
         vm.RellenarObligatorios("ACME", "Dev");
         vm.Editor!.Portal = new string('x', Solicitud.LongitudMaximaPortal + 1);
@@ -498,7 +552,7 @@ public class ViewModelDialogosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso();
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
         vm.RellenarObligatorios("ACME", "Dev");
         vm.Editor!.SalarioMin = 45000;
@@ -516,7 +570,7 @@ public class ViewModelDialogosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso();
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
         vm.RellenarObligatorios("ACME", "Dev");
         db.Database.ExecuteSqlRaw("DROP TABLE Solicitudes"); // que SaveChanges falle dentro del try
@@ -532,14 +586,14 @@ public class ViewModelDialogosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso { RespuestaConfirmar = true };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
-        DateTime fechaCierre = new(2026, 10, 10);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
+        DateTime fechaCierre = new(2026, 10, 10, 0, 0, 0, DateTimeKind.Unspecified);
         var solicitud = new SolicitudBuilder()
             .ConEmpresa("ACME")
             .ConPuesto("Dev")
             .ConEstado(EstadoSolicitud.OfertaRechazada)
             .ConMotivoRechazo(MotivoRechazo.Salario)
-            .ConFechaSolicitud(new DateTime(2026, 10, 1))
+            .ConFechaSolicitud(new DateTime(2026, 10, 1, 0, 0, 0, DateTimeKind.Unspecified))
             .ConFechaCierre(fechaCierre)
             .Construir();
         db.Solicitudes.Add(solicitud);
@@ -572,14 +626,14 @@ public class ViewModelDialogosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso();
-        using var vm = new MainViewModel(db, dialogo: dialogo);
-        DateTime fechaCierre = new(2026, 10, 10);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
+        DateTime fechaCierre = new(2026, 10, 10, 0, 0, 0, DateTimeKind.Unspecified);
         var solicitud = new SolicitudBuilder()
             .ConEmpresa("ACME")
             .ConPuesto("Dev")
             .ConEstado(EstadoSolicitud.Rechazada)
             .ConMotivoRechazo(MotivoRechazo.Salario)
-            .ConFechaSolicitud(new DateTime(2026, 10, 1))
+            .ConFechaSolicitud(new DateTime(2026, 10, 1, 0, 0, 0, DateTimeKind.Unspecified))
             .ConFechaCierre(fechaCierre)
             .Construir();
         db.Solicitudes.Add(solicitud);
@@ -604,7 +658,7 @@ public class ViewModelDialogosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso { RespuestaConfirmar = true };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         var solicitud = new SolicitudBuilder()
             .ConEmpresa("ACME")
             .ConPuesto("Dev")
@@ -634,7 +688,7 @@ public class ViewModelDialogosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso { RespuestaConfirmar = true };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         var solicitud = new SolicitudBuilder()
             .ConEmpresa("ACME")
             .ConPuesto("Dev")
@@ -664,7 +718,7 @@ public class ViewModelDialogosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso { RespuestaConfirmar = true };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         var solicitud = new SolicitudBuilder()
             .ConEmpresa("ACME")
             .ConPuesto("Dev")
@@ -693,7 +747,7 @@ public class ViewModelDialogosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso();
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         var solicitud = new SolicitudBuilder()
             .ConEmpresa("ACME")
             .ConPuesto("Dev")
@@ -724,12 +778,12 @@ public class ViewModelDialogosTests
         using var db = new ContextoQueFallaUnaVez(ruta);
         db.Database.EnsureCreated();
         var dialogo = new DialogoFalso { RespuestaConfirmar = true };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
-        DateTime fechaCierre = new(2026, 10, 10);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
+        DateTime fechaCierre = new(2026, 10, 10, 0, 0, 0, DateTimeKind.Unspecified);
         var solicitud = new SolicitudBuilder()
             .ConEmpresa("ACME")
             .ConPuesto("Dev")
-            .ConFechaSolicitud(new DateTime(2026, 10, 1))
+            .ConFechaSolicitud(new DateTime(2026, 10, 1, 0, 0, 0, DateTimeKind.Unspecified))
             .ConEstado(EstadoSolicitud.Rechazada)
             .ConMotivoRechazo(MotivoRechazo.Salario)
             .ConFechaCierre(fechaCierre)
@@ -768,7 +822,7 @@ public class ViewModelDialogosTests
         using var db = new ContextoQueFallaUnaVez(ruta);
         db.Database.EnsureCreated();
         var dialogo = new DialogoFalso();
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         var solicitud = new SolicitudBuilder()
             .ConEmpresa("ACME")
             .ConPuesto("Dev")
@@ -801,7 +855,7 @@ public class ViewModelDialogosTests
         using var db = new ContextoQueFallaUnaVez(ruta);
         db.Database.EnsureCreated();
         var dialogo = new DialogoFalso();
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         var solicitud = new SolicitudBuilder()
             .ConEmpresa("ACME")
             .ConPuesto("Dev")
@@ -834,15 +888,15 @@ public class ViewModelDialogosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso { RespuestaConfirmar = true };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
-        DateTime seguimientoOriginal = new(2026, 10, 5);
-        DateTime seguimientoEditado = new(2026, 10, 1);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
+        DateTime seguimientoOriginal = new(2026, 10, 5, 0, 0, 0, DateTimeKind.Unspecified);
+        DateTime seguimientoEditado = new(2026, 10, 1, 0, 0, 0, DateTimeKind.Unspecified);
         var solicitud = new SolicitudBuilder()
             .ConEmpresa("Empresa R.12g")
             .ConPuesto("Puesto R.12g")
             .ConEstado(EstadoSolicitud.Rechazada)
             .ConMotivoRechazo(MotivoRechazo.Salario)
-            .ConFechaSolicitud(new DateTime(2026, 9, 30))
+            .ConFechaSolicitud(new DateTime(2026, 9, 30, 0, 0, 0, DateTimeKind.Unspecified))
             .ConProximoSeguimiento(seguimientoOriginal)
             .Construir();
         db.Solicitudes.Add(solicitud);
@@ -892,7 +946,7 @@ public class ViewModelDialogosTests
         string origen = Path.Combine(TestDb.NuevaCarpeta(), "mi-cv.pdf");
         File.WriteAllText(origen, "cv");
         var dialogo = new DialogoFalso { FicheroElegido = origen };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
 
         vm.AdjuntarCvCommand.Execute(null);
@@ -908,7 +962,7 @@ public class ViewModelDialogosTests
         string origen = Path.Combine(TestDb.NuevaCarpeta(), "carta.docx");
         File.WriteAllText(origen, "carta");
         var dialogo = new DialogoFalso { FicheroElegido = origen };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
 
         vm.AdjuntarCartaCommand.Execute(null);
@@ -922,7 +976,7 @@ public class ViewModelDialogosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso { FicheroElegido = null };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
 
         vm.AdjuntarCvCommand.Execute(null);
@@ -939,7 +993,7 @@ public class ViewModelDialogosTests
         {
             FicheroElegido = Path.Combine(TestDb.NuevaCarpeta(), "no-existe.pdf"),
         };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
 
         vm.AdjuntarCvCommand.Execute(null);
@@ -958,7 +1012,7 @@ public class ViewModelDialogosTests
         {
             FicheroElegido = Path.Combine(TestDb.NuevaCarpeta(), "no-existe.docx"),
         };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
 
         vm.AdjuntarCartaCommand.Execute(null);
@@ -974,7 +1028,7 @@ public class ViewModelDialogosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso { RespuestaConfirmar = true };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         var solicitud = new SolicitudBuilder()
             .ConEmpresa("ACME")
             .ConPuesto("Dev")
@@ -995,7 +1049,7 @@ public class ViewModelDialogosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso { RespuestaConfirmar = false };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         db.Solicitudes.Add(solicitud);
         db.SaveChanges();
@@ -1014,7 +1068,7 @@ public class ViewModelDialogosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso { RespuestaConfirmar = true };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         var solicitud = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
         db.Solicitudes.Add(solicitud);
         db.SaveChanges();
@@ -1029,6 +1083,35 @@ public class ViewModelDialogosTests
     }
 
     [Fact]
+    public void Eliminar_SinFilaAbierta_NoPideConfirmacionNiBorra()
+    {
+        using var db = TestDb.NuevoContexto();
+        var dialogo = new DialogoFalso { RespuestaConfirmar = true };
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
+
+        vm.EliminarCommand.Execute(null);
+
+        Assert.Empty(dialogo.Confirmaciones);
+        Assert.Empty(db.Solicitudes);
+    }
+
+    [Fact]
+    public void Eliminar_ConBorradorSinGuardar_NoPideConfirmacionNiBorra()
+    {
+        using var db = TestDb.NuevoContexto();
+        var dialogo = new DialogoFalso { RespuestaConfirmar = true };
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
+        vm.NuevaCommand.Execute(null);
+        vm.RellenarObligatorios("ACME", "Dev");
+
+        vm.EliminarCommand.Execute(null);
+
+        Assert.Empty(dialogo.Confirmaciones);
+        Assert.Empty(db.Solicitudes);
+        Assert.NotNull(vm.Editor);
+    }
+
+    [Fact]
     public void ExportarCsv_ConDestinoEscribeEInforma()
     {
         using var db = TestDb.NuevoContexto();
@@ -1039,7 +1122,7 @@ public class ViewModelDialogosTests
             DestinoElegido = Path.Combine(TestDb.NuevaCarpeta(), "salida.csv"),
             SeparadorCsvElegido = ';',
         };
-        using var vm = new MainViewModel(db, dialogo: dialogo, rutaPreferenciaCsv: RutaPreferenciaCsv());
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo, rutaPreferenciaCsv: RutaPreferenciaCsv());
 
         vm.ExportarCsvCommand.Execute(null);
 
@@ -1061,7 +1144,7 @@ public class ViewModelDialogosTests
             DestinoElegido = Path.Combine(TestDb.NuevaCarpeta(), "salida.csv"),
             SeparadorCsvElegido = ',',
         };
-        using var vm = new MainViewModel(db, dialogo: dialogo, rutaPreferenciaCsv: rutaPreferencia);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo, rutaPreferenciaCsv: rutaPreferencia);
 
         vm.ExportarCsvCommand.Execute(null);
 
@@ -1076,13 +1159,26 @@ public class ViewModelDialogosTests
         using var db = TestDb.NuevoContexto();
         string rutaPreferencia = RutaPreferenciaCsv();
         var dialogo = new DialogoFalso { SeparadorCsvElegido = null };
-        using var vm = new MainViewModel(db, dialogo: dialogo, rutaPreferenciaCsv: rutaPreferencia);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo, rutaPreferenciaCsv: rutaPreferencia);
 
         vm.ExportarCsvCommand.Execute(null);
 
-        Assert.Empty(dialogo.DestinosCsvPedidos);
+        Assert.Empty(dialogo.DestinosPedidos);
         Assert.Empty(dialogo.Informes);
         Assert.False(File.Exists(rutaPreferencia));
+    }
+
+    [Fact]
+    public void ExportarCsv_CierraElMenuGuardar()
+    {
+        using var db = TestDb.NuevoContexto();
+        var dialogo = new DialogoFalso { SeparadorCsvElegido = null };
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo, rutaPreferenciaCsv: RutaPreferenciaCsv());
+        vm.PanelGuardarAbierto = true;
+
+        vm.ExportarCsvCommand.Execute(null);
+
+        Assert.False(vm.PanelGuardarAbierto);
     }
 
     [Fact]
@@ -1090,7 +1186,7 @@ public class ViewModelDialogosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso { DestinoElegido = null, SeparadorCsvElegido = ';' };
-        using var vm = new MainViewModel(db, dialogo: dialogo, rutaPreferenciaCsv: RutaPreferenciaCsv());
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo, rutaPreferenciaCsv: RutaPreferenciaCsv());
 
         vm.ExportarCsvCommand.Execute(null);
 
@@ -1107,7 +1203,7 @@ public class ViewModelDialogosTests
             DestinoElegido = Path.Combine(TestDb.NuevaCarpeta(), "no", "existe", "salida.csv"),
             SeparadorCsvElegido = ';',
         };
-        using var vm = new MainViewModel(db, dialogo: dialogo, rutaPreferenciaCsv: RutaPreferenciaCsv());
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo, rutaPreferenciaCsv: RutaPreferenciaCsv());
 
         vm.ExportarCsvCommand.Execute(null);
 
@@ -1122,7 +1218,7 @@ public class ViewModelDialogosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso();
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
         vm.Editor!.EnlaceOferta = "  https://ejemplo.com/oferta  ";
 
@@ -1136,7 +1232,7 @@ public class ViewModelDialogosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso();
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
 
         vm.AbrirEnlaceCommand.Execute(null);
@@ -1145,11 +1241,24 @@ public class ViewModelDialogosTests
     }
 
     [Fact]
+    public void AbrirEnlace_SinEditor_NoLlamaAlNavegador()
+    {
+        using var db = TestDb.NuevoContexto();
+        var dialogo = new DialogoFalso();
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
+
+        vm.AbrirEnlaceCommand.Execute(null);
+
+        Assert.Empty(dialogo.EnlacesAbiertos);
+        Assert.Empty(dialogo.Avisos);
+    }
+
+    [Fact]
     public void AbrirEnlace_CuandoFalla_AvisaPeroNoRevienta()
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso { AbrirEnlaceLanza = true };
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
         vm.Editor!.EnlaceOferta = "https://ejemplo.com";
 
@@ -1166,7 +1275,7 @@ public class ViewModelDialogosTests
     {
         using var db = TestDb.NuevoContexto();
         var dialogo = new DialogoFalso();
-        using var vm = new MainViewModel(db, dialogo: dialogo);
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
         vm.NuevaCommand.Execute(null);
         vm.Editor!.EnlaceOferta = enlace;
 

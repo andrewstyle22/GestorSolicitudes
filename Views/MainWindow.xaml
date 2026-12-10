@@ -140,8 +140,33 @@
                             Content="{Binding VerGrafica, Converter={StaticResource VerGraficaATexto}}"
                             Style="{StaticResource BotonSecundario}"
                             Command="{Binding ConfigurarGraficaCommand}" Margin="0,0,8,0" />
-                    <Button Content="{DynamicResource Boton.ExportarCsv}" Style="{StaticResource BotonSecundario}"
-                            Command="{Binding ExportarCsvCommand}" Margin="0,0,8,0" />
+                    <ToggleButton Margin="0,0,8,0" Padding="14,8"
+                                  Style="{StaticResource BotonDesplegable}"
+                                  IsChecked="{Binding PanelGuardarAbierto, Mode=TwoWay}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{DynamicResource Boton.Guardar}" />
+                            <TextBlock Text="▾" Margin="6,0,0,0" />
+                            <Popup Placement="Bottom"
+                                   AllowsTransparency="True"
+                                   StaysOpen="False"
+                                   IsOpen="{Binding PanelGuardarAbierto, Mode=TwoWay}">
+                                <Border Background="{StaticResource Panel}"
+                                        BorderBrush="{StaticResource Borde}"
+                                        BorderThickness="1" CornerRadius="6"
+                                        Padding="6" MinWidth="190">
+                                    <StackPanel>
+                                        <Button Content="{DynamicResource Boton.CopiaSeguridad}"
+                                                Style="{StaticResource BotonSecundario}"
+                                                Command="{Binding CopiaSeguridadCommand}"
+                                                Margin="0,0,0,4" />
+                                        <Button Content="{DynamicResource Boton.ExportarCsv}"
+                                                Style="{StaticResource BotonSecundario}"
+                                                Command="{Binding ExportarCsvCommand}" />
+                                    </StackPanel>
+                                </Border>
+                            </Popup>
+                        </StackPanel>
+                    </ToggleButton>
                     <Button Content="{DynamicResource Boton.NuevaCandidatura}" Style="{StaticResource BotonPrimario}"
                             Command="{Binding NuevaCommand}" />
                 </StackPanel>
@@ -510,9 +535,11 @@
                     </Grid>
 
                     <!-- Tabla -->
-                    <DataGrid Grid.Row="1"
+                    <DataGrid x:Name="Tabla"
+                              Grid.Row="1"
                               ItemsSource="{Binding Solicitudes}"
                               SelectedItem="{Binding SolicitudSeleccionada, Mode=TwoWay}"
+                              Sorting="Tabla_Sorting"
                               AutoGenerateColumns="False"
                               IsReadOnly="True"
                               HeadersVisibility="Column"
