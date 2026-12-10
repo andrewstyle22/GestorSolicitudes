@@ -470,9 +470,11 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 - Añadir documentación breve del comando y versión del grafo.
 
 **Criterios:**
-- [ ] Git no muestra cambios rutinarios de `graphify-out/` si se considera generado.
-- [ ] `informe_graphify.md` solo se conserva si es producto de revisión versionado.
-- [ ] No quedan aristas documentales a rutas antiguas.
+- [x] Git no muestra cambios rutinarios de `graphify-out/` si se considera generado.
+- [x] `informe_graphify.md` solo se conserva si es producto de revisión versionado.
+- [x] No quedan aristas documentales a rutas antiguas.
+
+**Resultado:** `graphify-out/` sale del seguimiento con `git rm -r --cached` y sigue ignorado; los ficheros se conservan en disco sin cambios. `informe_graphify.md` corresponde al commit `54b0827`, no es un producto de revisión versionado y queda ignorado sin borrarse. `CONTEXT.md` documenta el comando y la versión (Graphify 0.9.121).
 
 **Estimación:** XS/S.
 

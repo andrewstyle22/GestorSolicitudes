@@ -367,3 +367,5 @@ FodyWeavers.xsd
 # Graphify (grafo de conocimiento generado)
 graphify-out/
 graphify.js
+# Informe de revisión puntual, no versionado
+informe_graphify.md
