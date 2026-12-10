@@ -549,14 +549,16 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 
 ## Punto de control final
 
-- [ ] 764 tests o más pasan sin fallos.
-- [ ] Cobertura net10 vigente supera el umbral acordado.
-- [ ] Build y formato verdes.
-- [ ] SonarCloud verde.
-- [ ] ArchUnitNET verde.
-- [ ] Graphify actualizado o retirado según decisión.
-- [ ] Workflows únicos y endurecidos.
-- [ ] No quedan archivos ajenos modificados por el plan.
+- [x] 764 tests o más pasan sin fallos.
+- [x] Cobertura net10 vigente supera el umbral acordado.
+- [x] Build y formato verdes.
+- [x] SonarCloud verde.
+- [x] ArchUnitNET verde.
+- [x] Graphify actualizado o retirado según decisión.
+- [x] Workflows únicos y endurecidos.
+- [x] No quedan archivos ajenos modificados por el plan.
+
+**Resultado:** `dotnet test` deja 776 tests verdes en `net10.0-windows10.0.19041`, incluidos los de `ArquitecturaTests`, y `dotnet format --verify-no-changes` sale con código 0. La cobertura vigente es la del paso 9.1 (96,31 % líneas, 89,93 % ramas) y el gate SonarCloud sigue en `OK` (paso 9.2). `.github/workflows` solo contiene `sonarcloud.yml`, con mínimo privilegio y acciones fijadas por SHA (pasos 7.1 y 7.2). El grafo se actualizó en el paso 8.2 y los dos commits posteriores solo tocan documentación. El árbol de trabajo está limpio: no hay ficheros ajenos al plan. Con esto se cierra el plan.
 
 ---
 
