@@ -2,7 +2,7 @@
 Plan en curso: `02-DOCS/plan-refactor-mai.md` (leer solo la sección en curso). Los planes completados (reorganización en carpetas y Helpers incluidos), las revisiones de clean code y la auditoría Ponytail se retiraron; su historial está en git y las decisiones de diseño, en `02-DOCS/decisiones/`.
 
 ## Siguiente paso concreto
-8.2 Actualizar semántica y etiquetas
+9.1 Ejecutar cobertura net10 vigente
 
 ## Decisiones vigentes
 - Ordenación: el `DataGrid` marca la flecha, pero ordena el ViewModel sobre la lista filtrada entera y repagina; ordenar en el control solo habría reordenado la página visible.
@@ -41,7 +41,7 @@ Plan en curso: `02-DOCS/plan-refactor-mai.md` (leer solo la sección en curso). 
 - Enlaces: se rechazan credenciales embebidas y al shell se pasa `AbsoluteUri`, para evitar interpretaciones distintas del URL.
 - Modelo de amenaza en `README.md`: app local de un solo usuario, datos en `%APPDATA%` Roaming con ACL heredadas, registro con rutas y SQL, uniones de directorio fuera del modelo y temporales sin cifrar hasta salir.
 - Un solo workflow de CI: `dotnet-desktop.yml` se eliminó porque solo duplicaba build y tests; su verificación de formato y su umbral de cobertura del 90 % pasaron a `sonarcloud.yml`, para conservar las dos compuertas sin pagar dos ejecuciones.
-- Graphify 0.9.121: el grafo es generado, no se versiona (`graphify-out/` ignorado desde 8.1) y Sonar lo excluye; se actualiza a mano con `graphify update .`.
+- Graphify 0.9.121: el grafo es generado, no se versiona (`graphify-out/` ignorado desde 8.1) y Sonar lo excluye; se actualiza a mano con `graphify update .` y los nombres de comunidad se refrescan con `graphify label . --missing-only --backend=groq` (sin `--backend` no detecta la clave). Trece comunidades conservan el nombre del nodo central y quedan pendientes de bautizar a mano.
 - Estructura: las capas viven en `Models/`, `Data/`, `Helpers/`, `Infrastructure/`, `Converters/`, `ViewModels/` y `Views/`; en la raíz solo `App`, `InternalsVisibleTo` y el Núcleo (`CulturaApp`, `Localizacion`, `ManejadorErrores`, `MigradorAdjuntos`). Una carpeta por capa, sin subcarpetas dentro de las capas y con `Views/` plano; carpeta y namespace coinciden en producción (IDE0130 como aviso, desactivado en `GestorSolicitudes.Tests/**`, que conserva `GestorSolicitudes.Tests`). `ClickOnceProfile.pubxml` y `Properties/` los crea Visual Studio.
 - Tests: carpetas por capa y en inglés (`Models`, `Data`, `Helpers`, `Infrastructure`, `ViewModels`, `Views`, `Core` para el Núcleo, `Support` y `Architecture`). `FuentesTests` enumera la raíz y cada carpeta de capa con `TopDirectoryOnly`, clasifica los ViewModels por namespace y recorre los tests sin `bin`/`obj`, con canarios para que una mudanza no deje una regla vacía.
 - `Helpers` = utilidades puras (nueve ficheros); `Infrastructure` = disco, procesos, preferencias y registro (`InstanciaUnica`, `RegistroErrores`, `PreferenciaCsv`, `PreferenciaIdioma`, `AdjuntosHelper`, `DocumentoDemasiadoGrandeException`, `DocumentoHelper`, `LectorAdjuntos`, `TemporalesAdjuntos` y `Reloj`). `Infrastructure` puede depender de `Models` y `Helpers`; `Models`, `Helpers` y `Data` no pueden depender de ella; ella no depende de `Data`, `Converters`, `ViewModels` ni `Views`. Un canario de `ArquitecturaTests` comprueba que la capa contiene sus tipos.

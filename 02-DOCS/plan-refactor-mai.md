@@ -486,9 +486,11 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 - Actualizar o retirar `DialogosNulos` en referencias antiguas.
 
 **Criterios:**
-- [ ] `AGENTS.md`, `CONTEXT.md`, `README.md` y planes no dejan aristas a rutas inexistentes.
-- [ ] Las comunidades tienen nombres útiles o se registran como pendientes.
-- [ ] El informe generado coincide con el commit actual.
+- [x] `AGENTS.md`, `CONTEXT.md`, `README.md` y planes no dejan aristas a rutas inexistentes.
+- [x] Las comunidades tienen nombres útiles o se registran como pendientes.
+- [x] El informe generado coincide con el commit actual.
+
+**Resultado:** `graphify update .` reextrae 43 de 139 ficheros y deja 2190 nodos, 6544 aristas y 107 comunidades; el informe ya no menciona `dotnet-desktop.yml`, que el paso 7.1 borró. `graphify label . --missing-only --backend=groq` nombra las 111 comunidades (antes solo 25 tenían nombre): «SonarCloud CI workflow» sustituye a «Desktop build workflow» e «InstanciaUnica», «MigradorAdjuntos», «GuardadoSolicitud», «EmbudoViewModel», «DialogosNulos», «RelojFijo» o «Reorganización del proyecto en carpetas» aparecen ya. Trece conservan el nombre del nodo central, que no describe el grupo (`Fact`, `Theory`, `List`, `DateTime`, `system_io`, `Application`, `Resultado`, `Dias`, `SolicitudBuilder.SolicitudBuilder`, `MainViewModel.MainViewModel`, `Solicitud.Solicitud`): quedan pendientes. `DialogosNulos` sigue existiendo en `GestorSolicitudes.Tests/Support` y sus tres referencias son las vigentes, así que no hay nada que retirar. Una pasada por `AGENTS.md`, `CONTEXT.md`, `README.md` y `02-DOCS/` deja solo rutas vivas o menciones históricas de ficheros borrados; `plan-refactor-carpetas.md` y `plan-refactor-helpers.md` se anotan como retirados (historial en git) en `decisiones/reorganizacion-en-carpetas.md`.
 
 **Estimación:** S/M.
 
@@ -496,8 +498,8 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 
 ## Punto de control 8
 
-- [ ] Estado Graphify coincide con el árbol actual.
-- [ ] Los artefactos generados siguen una política clara.
+- [x] Estado Graphify coincide con el árbol actual.
+- [x] Los artefactos generados siguen una política clara.
 
 ---
 
