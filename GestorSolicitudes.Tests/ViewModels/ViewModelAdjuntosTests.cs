@@ -740,13 +740,15 @@ public class ViewModelAdjuntosTests
         string origen = Path.Combine(TestDb.NuevaCarpeta(), "cv.pdf");
         File.WriteAllText(origen, "cv");
         var dialogo = new DialogoFalso { VerAdjuntoLanza = true, FicheroElegido = origen };
-        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo, carpetaTemporales: TestDb.NuevaCarpeta());
+        string carpeta = TestDb.NuevaCarpeta();
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo, carpetaTemporales: carpeta);
         vm.NuevaCommand.Execute(null);
         vm.AdjuntarCvCommand.Execute(null);
 
         vm.AbrirAdjuntoCommand.Execute(TipoAdjunto.Cv);
 
         Assert.Single(dialogo.Avisos);
+        Assert.Empty(Directory.EnumerateFileSystemEntries(carpeta));
     }
 
     [Fact]

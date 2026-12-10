@@ -25,6 +25,6 @@ internal static class MainViewModelDePrueba
             rutaColumnas,
             cambiarIdioma,
             rutaPreferenciaCsv,
-            carpetaTemporales,
+            carpetaTemporales ?? TestDb.NuevaCarpeta(),
             reloj);
 }

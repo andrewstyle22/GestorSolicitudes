@@ -2,7 +2,7 @@
 Plan en curso: `02-DOCS/plan-refactor-mai.md` (leer solo la sección en curso). Los planes completados (reorganización en carpetas y Helpers incluidos), las revisiones de clean code y la auditoría Ponytail se retiraron; su historial está en git y las decisiones de diseño, en `02-DOCS/decisiones/`.
 
 ## Siguiente paso concreto
-6.3 Verificar temporales y múltiples instancias
+7.1 Reducir el CI a un flujo único (antes hay que decidir si se borra `dotnet-desktop.yml`)
 
 ## Decisiones vigentes
 - Ordenación: el `DataGrid` marca la flecha, pero ordena el ViewModel sobre la lista filtrada entera y repagina; ordenar en el control solo habría reordenado la página visible.
@@ -17,7 +17,7 @@ Plan en curso: `02-DOCS/plan-refactor-mai.md` (leer solo la sección en curso). 
 - `Solicitud` no expone `TieneCv`/`TieneCarta`: el nombre del documento se consulta en `NombreOriginalCv`/`NombreOriginalCarta` y la interfaz activa el botón con `AdjuntoCv`/`AdjuntoCarta` del editor, para no duplicar la regla.
 - El límite de 2 MB es invariante del almacén: se aplica al adjuntar, migrar y abrir, para tener un solo tope.
 - `VerificarColumnas_CubreTodasLasColumnasDelModelo` contrasta modelo y base tras `VerificarColumnasFaltantes`, para detectar columnas nuevas sin registrar.
-- Los temporales se limpian al arrancar y al cerrar solo la copia principal, para no borrar documentos abiertos por otra instancia; el visor no vuelca tipos desconocidos y acota DOCX/ODT a 10 MB.
+- Los temporales se limpian al arrancar y al cerrar solo la copia principal, para no borrar documentos abiertos por otra instancia; si el visor no llega a abrirse, `AdjuntosSolicitud` borra su copia. El visor no vuelca tipos desconocidos y acota DOCX/ODT a 10 MB.
 - El visor carga el PDF en memoria (`InMemoryRandomAccessStream`) y borra la carpeta temporal del documento al cerrarse: `LoadFromFileAsync` bloquea el fichero hasta que el documento se recolecta y la limpieza fallaba en silencio.
 - `MigradorAdjuntos` es idempotente y solo borra un fichero tras copiarlo a la base, para no perder documentos.
 - Lo que no se puede migrar (ilegible, mayor de 2 MB o fuera de la carpeta) conserva su ruta y su nombre, sin BLOB y registrado, para reintentarlo en el próximo arranque; las uniones de directorio quedan fuera del modelo de amenaza.
@@ -49,6 +49,7 @@ Plan en curso: `02-DOCS/plan-refactor-mai.md` (leer solo la sección en curso). 
 - Reloj: `Reloj` (`Infrastructure`) envuelve `System.TimeProvider` y devuelve `DateTimeKind.Unspecified`; solo `Reloj` y la marca de `RegistroErrores` pueden leer la hora del sistema (`DateTime.Today`/`Now`/`UtcNow`), y un test de `FuentesTests` lo vigila. Se mantiene `DateTime` (sin `DateOnly`) porque SQLite y `DatePicker` lo usan.
 - `Solicitud` recibe un `TimeProvider` opcional guardado en un campo no mapeado (el constructor de EF usa el del sistema) y calcula `Hoy` con `DateTimeKind.Unspecified`, para conservar `DiasProceso` y `SeguimientoPendiente` como propiedades; `SeguimientoPendienteEn(DateTime)` permite a los helpers usar la fecha del reloj sin depender de `Infrastructure`, y `CrearCopia` conserva el proveedor. Los helpers reciben la fecha como parámetro.
 - `MainViewModel`, `SolicitudEdicionViewModel` y `EventoViewModel` reciben un `Reloj` opcional al final; los calendarios del filtro y el editor arrancan con `reloj.Hoy`, y `Nueva`, `Abrir` y `AnadirEvento` le pasan el mismo reloj, para que «hoy» salga de un único punto. Los tests nuevos usan `RelojFijo`.
+- `MainViewModelDePrueba.Crear` crea una carpeta temporal si el test no pasa una, para que ningún test escriba en `%TEMP%` real por olvido.
 - Descartar vacía el `ChangeTracker` entero: un guardado fallido deja la solicitud modificada y sus hitos y documentos añadidos, y `DocumentosSolicitud` no tiene navegación desde `Solicitud`, así que desenganchar solo la fila abierta dejaría filas fantasma para el siguiente guardado. Un solo contexto por sesión; `EsquemaDb`, `CopiaSeguridadDb` y el migrador usan conexiones propias fuera de la sesión.
 
 ## Reglas de cada commit

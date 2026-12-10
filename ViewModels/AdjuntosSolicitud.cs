@@ -98,7 +98,17 @@ internal sealed class AdjuntosSolicitud
                 return;
             }
 
-            this.dialogo.VerAdjunto(TemporalesAdjuntos.Escribir(nombre, contenido, this.carpetaTemporales));
+            string ruta = TemporalesAdjuntos.Escribir(nombre, contenido, this.carpetaTemporales);
+            try
+            {
+                this.dialogo.VerAdjunto(ruta);
+            }
+            catch
+            {
+                // El visor no llegó a abrirse: su copia temporal no se queda huérfana.
+                TemporalesAdjuntos.LimpiarDocumento(ruta, this.carpetaTemporales);
+                throw;
+            }
         }
         catch (DocumentoDemasiadoGrandeException)
         {

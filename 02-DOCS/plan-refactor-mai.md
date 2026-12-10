@@ -379,9 +379,11 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 - Revisar casos de proceso muerto, visor abierto y cambio de usuario.
 
 **Criterios:**
-- [ ] La segunda instancia no borra temporales de la primera.
-- [ ] La primera instancia no deja documentos abiertos sin limpieza al salir.
-- [ ] Las pruebas temporales no usan rutas reales.
+- [x] La segunda instancia no borra temporales de la primera.
+- [x] La primera instancia no deja documentos abiertos sin limpieza al salir.
+- [x] Las pruebas temporales no usan rutas reales.
+
+**Resultado:** Revisados los tres casos. Proceso muerto: la primera instancia limpia la carpeta al arrancar (y la segunda no, porque `LimpiarSiEsPrimera` recibe su `EsPrimera`). Visor abierto: la segunda copia no toca nada y la primera borra la copia concreta al cerrar el visor y la carpeta entera en `OnExit`. Cambio de usuario: `%TEMP%` es por usuario, así que no hay ruta compartida que borrar. Se corrige un hueco: si `IDialogoService.VerAdjunto` lanzaba, la copia temporal quedaba huérfana; ahora `AdjuntosSolicitud.Abrir` la borra antes de propagar el aviso. `MainViewModelDePrueba.Crear` crea una carpeta temporal si el test no pasa una, para que ningún test escriba en `%TEMP%` real por olvido. Tests: `LimpiarSiEsPrimera_ConDosInstancias_LaSegundaConservaLoDeLaPrimera` y el fallo del visor comprueba que la carpeta queda vacía. 776 tests verdes.
 
 **Estimación:** S/M.
 
