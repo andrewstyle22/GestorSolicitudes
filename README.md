@@ -61,6 +61,7 @@ arranque). Un using de más a una capa prohibida, o un `MessageBox` colado en un
 en el CI.
 La app se abre a los tests con `[assembly: InternalsVisibleTo("GestorSolicitudes.Tests")]` y el
 ViewModel se construye con un contexto apuntando a una base temporal, para no tocar tu histórico.
+La comprobación vigente contiene **776 tests** verdes en `net10.0-windows10.0.19041`.
 El CI de GitHub Actions corre en `windows-latest`: compila, exige `dotnet format`, ejecuta
 `dotnet test` con umbral del 90 % de líneas y lanza el análisis de SonarCloud sobre la rama del PR.
 
@@ -253,8 +254,14 @@ ViewModels/ColumnaItem.cs, ViewModels/ColumnasViewModel.cs → columna ocultable
 ViewModels/IDialogoService.cs → lo que el ViewModel le pide al usuario: avisos, confirmar, ficheros, enlaces
 ViewModels/SolicitudEdicionViewModel.cs → búfer de la solicitud abierta: copia al abrir, valida y vuelca con AplicarA
 ViewModels/EventoViewModel.cs → hito editable del búfer (fecha, tipo y descripción)
-ViewModels/MainViewModel.cs → filtros, CRUD, métricas, embudo, adjuntos, historial, duplicar, exportación y columnas
-                               (sin WPF: habla con IDialogoService)
+ViewModels/EmbudoViewModel.cs → periodos, límites y desplazamientos de la gráfica
+ViewModels/GuardadoSolicitud.cs → validación, reapertura y persistencia del guardado
+ViewModels/CambiosPendientes.cs → resolución de Guardar/Descartar/Cancelar
+ViewModels/ExportacionCsv.cs → preferencias, destino y exportación del CSV
+ViewModels/AdjuntosSolicitud.cs → carga, sustitución, borrado y apertura de documentos
+ViewModels/CopiaSeguridad.cs → diálogo, destino y copia completa de la base
+ViewModels/MainViewModel.cs → coordinación de filtros, selección, navegación, bindings y comandos
+                               (sin WPF: delega acciones en servicios y habla con IDialogoService)
 
 Views/DialogoService.cs → implementación WPF de IDialogoService (la silenciosa vive en los tests, como valor por defecto de MainViewModelDePrueba)
 App.xaml, App.xaml.cs → tema, estilos compartidos, arranque, cultura y preferencias
@@ -266,6 +273,7 @@ Views/VentanaRequisitos.xaml(.cs) → ventana de lectura de los requisitos
 Views/VentanaSeparadorCsv.xaml(.cs) → ventana modal para elegir el separador del CSV
 Views/VisorAdjuntoWindow.xaml(.cs) → visor de PDF/DOCX/ODT sin abrir el programa externo
 Resources/appicon.ico → icono de la ventana, del ejecutable y de la bandeja
+Properties/PublishProfiles/PublicacionExeUnico.pubxml → publicación Release autocontenida de win-x64 como un único exe
 GestorSolicitudes.Tests/ → xUnit: modelo, helpers, infraestructura, localización, contexto SQLite, estilos de las ventanas
                            y lógica del ViewModel; carpetas Models/, Data/, Helpers/, Infrastructure/, ViewModels/,
                            Views/, Core/, Architecture/ y Support/
