@@ -2,7 +2,7 @@
 Plan en curso: `02-DOCS/plan-refactor-mai.md` (leer solo la sección en curso). Los planes completados (reorganización en carpetas y Helpers incluidos), las revisiones de clean code y la auditoría Ponytail se retiraron; su historial está en git y las decisiones de diseño, en `02-DOCS/decisiones/`.
 
 ## Siguiente paso concreto
-7.2 Aplicar mínimo privilegio y acciones reproducibles
+7.3 Verificar packaging autocontenido
 
 ## Decisiones vigentes
 - Ordenación: el `DataGrid` marca la flecha, pero ordena el ViewModel sobre la lista filtrada entera y repagina; ordenar en el control solo habría reordenado la página visible.
@@ -71,8 +71,8 @@ Plan en curso: `02-DOCS/plan-refactor-mai.md` (leer solo la sección en curso). 
 
 ## Fuera del plan
 - Decidir qué hacer con `graphify-out/`: está en `.gitignore` pero sigue versionado (`git rm -r --cached graphify-out/` para dejar de versionarlo, o quitarlo del `.gitignore`).
-- Hallazgo 6 (CI duplicado) y protección de rama en GitHub.
-- Endurecimiento de los workflows del CI (`permissions: contents: read`, `persist-credentials: false`, acciones fijadas por SHA, versión fija de `dotnet-sonarscanner`, `SONAR_TOKEN` solo por entorno, SDK de `global.json` alineado), después de decidir si se borra `dotnet-desktop.yml` (duplicado de `sonarcloud.yml`); si se borra, revisar la protección de rama en GitHub.
+- Hallazgo 6 (CI duplicado) resuelto; queda la protección de rama en GitHub (marcar `SonarCloud / build` como check obligatorio y retirar `CI / build`).
+- CI: un solo workflow con `permissions: contents: read`, acciones fijadas por SHA (con el tag en comentario), `persist-credentials: false`, SDK leído de `global.json`, `dotnet-sonarscanner` en 12.1.0 y el token leído de `$env:SONAR_TOKEN`, para que permisos y versiones no deriven y el secreto no se interpole en el script.
 - Vista previa de imágenes en el visor.
 - Seguimiento `FechaReapertura + 7` puede caer en el pasado.
 - Hitos como valores únicos traducidos al mostrar.

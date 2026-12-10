@@ -425,10 +425,12 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 - Mantener `SONAR_TOKEN` solo en entorno secreto y no imprimirlo.
 
 **Criterios:**
-- [ ] No hay permisos innecesarios de workflows.
-- [ ] Acciones críticas no usan tags mutables.
-- [ ] Scanner con versión reproducible.
-- [ ] `global.json` y setup-dotnet usan la misma versión .NET si se introduce global.json.
+- [x] No hay permisos innecesarios de workflows.
+- [x] Acciones críticas no usan tags mutables.
+- [x] Scanner con versión reproducible.
+- [x] `global.json` y setup-dotnet usan la misma versión .NET si se introduce global.json.
+
+**Resultado:** `sonarcloud.yml` declara `permissions: contents: read` y las tres acciones quedan fijadas por SHA con el tag en un comentario (`actions/checkout` v5.1.0, `actions/setup-dotnet` v5.4.0, `actions/setup-java` v5.7.0). `checkout` usa `persist-credentials: false`. `setup-dotnet` lee `global.json` (entrada `global-json-file`), así que la versión del SDK tiene una sola fuente y no pueden desalinearse; la máquina local resuelve 10.0.404 con el `rollForward` ya declarado. El scanner se instala con `--version 12.1.0`. `SONAR_TOKEN` llega por entorno y el script lo lee con `$env:SONAR_TOKEN` en vez de interpolar el secreto, así que no aparece en el script generado ni en la salida; el token sigue siendo obligatorio en `begin` y `end`. Queda pendiente de GitHub marcar `SonarCloud / build` como check obligatorio. `dotnet test` 776 tests verdes.
 
 **Estimación:** M.
 
