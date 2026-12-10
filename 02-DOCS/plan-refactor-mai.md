@@ -529,9 +529,11 @@ No cambia la funcionalidad visible ni las decisiones deliberadas del proyecto.
 - Mantener `S1144`, `S2077`, `S1192` y los suppressions existentes dentro de su alcance real.
 
 **Criterios:**
-- [ ] Quality Gate verde.
-- [ ] No hay suppressions nuevos por comodidad.
-- [ ] Los nuevos suppressions incluyen razón y alcance mínimo.
+- [x] Quality Gate verde.
+- [x] No hay suppressions nuevos por comodidad.
+- [x] Los nuevos suppressions incluyen razón y alcance mínimo.
+
+**Resultado:** El gate «Sonar way» está en `OK`: cobertura de código nuevo 95,1 % (umbral 80 %), duplicación 0 % (umbral 3 %), ratings de fiabilidad, seguridad y mantenibilidad en A y hotspots revisados al 100 %. SonarCloud no tiene hallazgos posteriores a la refactorización: los cinco abiertos son avisos INFO de analizadores Roslyn (`IDE0028` en `ColumnasViewModel`, `SYSLIB1045` y tres `CA1859` en `ArquitecturaTests`) creados en septiembre y octubre, sin efecto en el gate; se revisan y se dejan fuera. Los nueve `SuppressMessage` vigentes llevan justificación y alcance mínimo: `S1144` por miembro en `Evento` y `Reapertura` (EF escribe por campo), `S1192` en `Traducciones` (clave y valor se repiten por idioma) y `S2077` en las dos consultas de `EsquemaDb` (ALTER TABLE no admite parámetros y los nombres salen del modelo EF); el único añadido durante el plan es el `S2077` de `SincronizarColumnasDeEntidades` (paso 2.2), con su razón explícita. Barrido local de S2930, S3267 y S6602 sin coincidencias.
 
 **Estimación:** S/M.
 

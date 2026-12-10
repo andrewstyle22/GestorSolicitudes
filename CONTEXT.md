@@ -2,7 +2,7 @@
 Plan en curso: `02-DOCS/plan-refactor-mai.md` (leer solo la sección en curso). Los planes completados (reorganización en carpetas y Helpers incluidos), las revisiones de clean code y la auditoría Ponytail se retiraron; su historial está en git y las decisiones de diseño, en `02-DOCS/decisiones/`.
 
 ## Siguiente paso concreto
-9.2 Auditoría Sonar dirigida
+Cerrar el punto de control final del plan
 
 ## Decisiones vigentes
 - Ordenación: el `DataGrid` marca la flecha, pero ordena el ViewModel sobre la lista filtrada entera y repagina; ordenar en el control solo habría reordenado la página visible.
@@ -64,6 +64,7 @@ Plan en curso: `02-DOCS/plan-refactor-mai.md` (leer solo la sección en curso). 
 
 ## Puntos de control pendientes
 - Cobertura vigente net10 (10-dic-2026): 776 tests verdes; 96,31 % líneas, 89,93 % ramas y 95,34 % métodos con el filtro del CI; se borró el XML net8 antiguo.
+- Gate SonarCloud vigente (10-dic-2026): «Sonar way» en OK; cobertura de código nuevo 95,1 %, duplicación 0 %, ratings A; cinco avisos INFO de Roslyn anteriores al plan, sin efecto en el gate.
 - Punto de control A (migración y apertura, sin pérdida de rutas ni ficheros y un solo tope de 2 MB): sin registro de ejecución.
 - Punto de control B (baseline y esquema general): completado el 8-dic-2026. 765 tests verdes, cobertura net10 95,78 % líneas / 90,05 % ramas; `Evento` y su tabla entran en el guardián de esquema.
 - Punto de control C (historial): completado el 8-dic-2026. El borrado de hitos persistidos exige confirmación por `IDialogoService`; cancelar conserva el búfer y confirmar espera a Guardar.
