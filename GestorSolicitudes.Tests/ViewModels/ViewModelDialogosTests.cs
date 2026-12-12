@@ -117,6 +117,23 @@ public class ViewModelDialogosTests
     }
 
     [Fact]
+    public void ResolverCambiosPendientes_SoloMiraLaSolicitudAbierta()
+    {
+        using var db = TestDb.NuevoContexto();
+        var dialogo = new DialogoFalso { RespuestaPreguntarGuardar = ResultadoGuardar.Cancelar };
+        var abierta = new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Dev").Construir();
+        var otra = new SolicitudBuilder().ConEmpresa("Globex").ConPuesto("Analista").Construir();
+        db.Solicitudes.AddRange(abierta, otra);
+        db.SaveChanges();
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
+        vm.SolicitudSeleccionada = abierta;
+        otra.ActualizarNotas("cambio ajeno al panel abierto");
+
+        Assert.True(vm.ResolverCambiosPendientes());
+        Assert.Empty(dialogo.PreguntasGuardar);
+    }
+
+    [Fact]
     public void ResolverCambiosPendientes_Guardar_PersisteYCierraElPanel()
     {
         using var db = TestDb.NuevoContexto();
@@ -185,7 +202,7 @@ public class ViewModelDialogosTests
         editor.Puesto = "Analista";
         bool guardado = false;
 
-        Assert.Equal(esperado, pendientes.Resolver(editor, () => guardado = true));
+        Assert.Equal(esperado, pendientes.Resolver(editor, solicitud, () => guardado = true));
 
         Assert.Single(dialogo.PreguntasGuardar);
         Assert.Equal(respuesta == ResultadoGuardar.Guardar, guardado);
@@ -473,9 +490,11 @@ public class ViewModelDialogosTests
 
             Assert.Single(dialogo.PreguntasGuardar);
             Assert.Equal("Sin guardar", primera.Empresa);
-            Assert.Equal(2, db.Solicitudes.Count());
+            Assert.Equal(3, db.Solicitudes.Count());
             Assert.NotNull(vm.Editor);
-            Assert.Equal("Sin guardar", vm.Editor!.Empresa);
+            Assert.Equal(
+                "Sin guardar" + Localizacion.Texto("Duplicar.Sufijo"),
+                vm.Editor!.Empresa);
             Assert.Contains("Duplicada", vm.Editor.Notas!);
         }
     }
@@ -490,7 +509,9 @@ public class ViewModelDialogosTests
             vm.DuplicarCommand.Execute(null);
 
             Assert.Equal("ACME", primera.Empresa);
-            Assert.Equal("ACME", vm.Editor!.Empresa); // el buffer descartado no viaja a la copia
+            Assert.Equal(
+                "ACME" + Localizacion.Texto("Duplicar.Sufijo"),
+                vm.Editor!.Empresa); // el buffer descartado no viaja a la copia
             Assert.Contains("Duplicada", vm.Editor.Notas!);
         }
     }

@@ -1,6 +1,8 @@
 namespace GestorSolicitudes.ViewModels;
 
 using GestorSolicitudes.Data;
+using GestorSolicitudes.Models;
+using Microsoft.EntityFrameworkCore;
 
 /// <summary>
 /// Resuelve los cambios sin guardar al salir de la candidatura abierta: Guardar, Descartar o
@@ -22,10 +24,14 @@ internal sealed class CambiosPendientes
     /// Devuelve si se puede continuar con la acción pedida: sin cambios o guardados, sí;
     /// descartados, sí tras la misma limpieza que Cancelar; Cancelar, no.
     /// </summary>
-    internal bool Resolver(SolicitudEdicionViewModel? editor, Func<bool> guardar)
+    internal bool Resolver(SolicitudEdicionViewModel? editor, Solicitud? solicitud, Func<bool> guardar)
     {
-        // Un guardado fallido deja la entidad modificada en EF aunque el búfer se haya recargado.
-        if (editor is null || (!editor.HayCambios && !this.db.ChangeTracker.HasChanges()))
+        // Un guardado fallido deja la entidad abierta modificada en EF aunque el búfer se haya
+        // recargado. Solo cuenta la solicitud abierta: otra fila sucia no debe pedir guardar esta.
+        if (editor is null
+            || (!editor.HayCambios
+                && (solicitud is null
+                    || this.db.Entry(solicitud).State is EntityState.Unchanged or EntityState.Detached)))
         {
             return true;
         }

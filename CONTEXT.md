@@ -8,7 +8,7 @@ Plan `02-DOCS/plan-refactor-mai.md` completado (punto de control final cerrado e
 - Ningún modelo expone setters públicos ni la UI bindea la entidad: la edición va por el búfer del editor y EF escribe por campo, para proteger las reglas de negocio.
 - `AplicarEventos` empareja por `Original`, no por posición ni `Id`, para conservar los hitos al reordenar.
 - Cerrado → abierto solo por `Reabrir`; «Oferta aceptada» puede corregirse a otro cierre, pero «Oferta rechazada por mí» no pasa a «Oferta aceptada»; el motivo es obligatorio en los tres cierres negativos, para impedir transiciones inválidas.
-- `ResolverCambiosPendientes` mira también `ChangeTracker.HasChanges()`: un guardado fallido deja la entidad sucia y debe avisar.
+- `ResolverCambiosPendientes` consulta el estado EF solo de la solicitud abierta (detached o sin cambios no avisa): un guardado fallido deja esa entidad sucia y debe avisar, pero una fila ajena modificada no debe pedir guardar la que está en el panel.
 - `RegistroErrores` nunca lanza y se recorta a 1 MB, para que un fallo al registrar no tumbe la aplicación.
 - Los documentos van en `DocumentosSolicitud` como BLOB sin navegación: se leen solo al abrir y el contenido pendiente vive en el editor, para no cargarlos al listar ni perderlos si falla Guardar.
 - `Solicitud` no expone `TieneCv`/`TieneCarta`: el nombre del documento se consulta en `NombreOriginalCv`/`NombreOriginalCarta` y la interfaz activa el botón con `AdjuntoCv`/`AdjuntoCarta` del editor, para no duplicar la regla.

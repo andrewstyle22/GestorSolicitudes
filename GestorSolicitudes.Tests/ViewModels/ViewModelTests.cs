@@ -153,7 +153,8 @@ public class ViewModelTests
     public void Duplicar_CopiaLoQueDescribeLaOfertaPeroNoElProceso()
     {
         using var db = TestDb.NuevoContexto();
-        using var vm = MainViewModelDePrueba.Crear(db);
+        var dialogo = new DialogoFalso();
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
 
         vm.NuevaCommand.Execute(null);
         vm.RellenarObligatorios("ACME", "Desarrollador");
@@ -166,9 +167,17 @@ public class ViewModelTests
         int candidaturaAnteriorId = vm.SolicitudSeleccionada.Id;
         vm.DuplicarCommand.Execute(null);
 
+        string empresaDuplicada = "ACME" + Localizacion.Texto("Duplicar.Sufijo");
+        Solicitud duplicadaGuardada = db.Solicitudes.Single(solicitud => solicitud.Id != candidaturaAnteriorId);
+        Assert.Equal(candidaturaAnteriorId, duplicadaGuardada.SolicitudAnteriorId);
+        Assert.Equal(empresaDuplicada, duplicadaGuardada.Empresa);
+        Assert.Equal(Localizacion.Texto("Mensaje.DuplicadoHecho"), Assert.Single(dialogo.Informes));
+        Assert.Empty(dialogo.Avisos);
+
+        // Duplicar guarda la copia y deja el panel abierto en ella.
         Assert.NotNull(vm.Editor);
-        Assert.Null(vm.SolicitudSeleccionada); // es un borrador nuevo
-        Assert.Equal("ACME", vm.Editor!.Empresa);
+        Assert.Same(duplicadaGuardada, vm.SolicitudSeleccionada);
+        Assert.Equal(empresaDuplicada, vm.Editor!.Empresa);
         Assert.Equal("Desarrollador", vm.Editor.Puesto);
         Assert.Equal(EstadoSolicitud.Enviada, vm.Editor.Estado);
         Assert.Equal(DateTime.Today, vm.Editor.FechaSolicitud);
@@ -178,11 +187,60 @@ public class ViewModelTests
         Assert.Contains(
             DateTime.Today.AddDays(-20).ToString("d", Localizacion.CulturaActual),
             vm.Editor.Notas!);
+    }
 
+    [Fact]
+    public void Duplicar_TrasEliminarLaCopia_NoAvisaDeCambiosEnElOriginal()
+    {
+        using var db = TestDb.NuevoContexto();
+        var dialogo = new DialogoFalso { RespuestaConfirmar = true };
+        using var vm = MainViewModelDePrueba.Crear(db, dialogo: dialogo);
+
+        vm.NuevaCommand.Execute(null);
+        vm.RellenarObligatorios("ACME", "Desarrollador");
         vm.GuardarCommand.Execute(null);
 
-        Solicitud duplicadaGuardada = db.Solicitudes.Single(solicitud => solicitud.Id != candidaturaAnteriorId);
-        Assert.Equal(candidaturaAnteriorId, duplicadaGuardada.SolicitudAnteriorId);
+        vm.SolicitudSeleccionada = Assert.Single(vm.Solicitudes);
+        int originalId = vm.SolicitudSeleccionada.Id;
+        vm.DuplicarCommand.Execute(null);
+        vm.DuplicarCommand.Execute(null);
+        vm.DuplicarCommand.Execute(null);
+        vm.EliminarCommand.Execute(null);
+
+        vm.SolicitudSeleccionada = vm.Solicitudes.Single(solicitud => solicitud.Id == originalId);
+        Assert.False(vm.Editor!.HayCambios);
+        Assert.False(
+            db.ChangeTracker.HasChanges(),
+            string.Join(
+                "; ",
+                db.ChangeTracker.Entries()
+                    .Where(entrada => entrada.State != EntityState.Unchanged)
+                    .Select(entrada => $"{entrada.Metadata.ClrType.Name}:{entrada.State}")));
+
+        vm.DuplicarCommand.Execute(null);
+
+        Assert.Empty(dialogo.PreguntasGuardar);
+    }
+
+    [Fact]
+    public void Duplicar_SufijoRespetaLaLongitudMaximaDeLaEmpresa()
+    {
+        using var db = TestDb.NuevoContexto();
+        using var vm = MainViewModelDePrueba.Crear(db);
+
+        string empresa = new('A', Solicitud.LongitudMaximaIdentificacion);
+        string sufijo = Localizacion.Texto("Duplicar.Sufijo");
+        vm.NuevaCommand.Execute(null);
+        vm.RellenarObligatorios(empresa, "Desarrollador");
+        vm.GuardarCommand.Execute(null);
+
+        vm.SolicitudSeleccionada = Assert.Single(vm.Solicitudes);
+        int originalId = vm.SolicitudSeleccionada.Id;
+        vm.DuplicarCommand.Execute(null);
+
+        Solicitud copia = db.Solicitudes.Single(solicitud => solicitud.Id != originalId);
+        Assert.Equal(Solicitud.LongitudMaximaIdentificacion, copia.Empresa.Length);
+        Assert.EndsWith(sufijo, copia.Empresa);
     }
 
     [Theory]
@@ -270,7 +328,7 @@ public class ViewModelTests
     }
 
     [Fact]
-    public void Duplicar_TrasDescartar_SigueAvisandoDeLaCandidaturaRepetida()
+    public void Duplicar_TrasDescartar_AvisaDeDuplicadoHecho()
     {
         using var db = TestDb.NuevoContexto();
         db.Solicitudes.Add(new SolicitudBuilder().ConEmpresa("ACME").ConPuesto("Desarrollador").Construir());
@@ -281,9 +339,9 @@ public class ViewModelTests
         vm.Editor!.Puesto = "Otro puesto";
 
         vm.DuplicarCommand.Execute(null);
-        vm.GuardarCommand.Execute(null);
 
-        Assert.Single(dialogo.Avisos);
+        Assert.Equal(Localizacion.Texto("Mensaje.DuplicadoHecho"), Assert.Single(dialogo.Informes));
+        Assert.Empty(dialogo.Avisos);
         Assert.Equal(2, db.Solicitudes.Count());
     }
 
