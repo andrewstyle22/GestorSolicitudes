@@ -39,6 +39,12 @@ internal sealed class GuardadoSolicitud
             return false;
         }
 
+        bool esDuplicado = solicitud.Id == 0 && solicitud.SolicitudAnteriorId is not null;
+        if (esDuplicado)
+        {
+            AnadirSufijoDuplicado(solicitud);
+        }
+
         bool esNueva = this.PrepararNueva(solicitud);
 
         if (!this.Persistir(esNueva ? solicitud : null, esNueva ? edicionAbierta : null))
@@ -48,7 +54,7 @@ internal sealed class GuardadoSolicitud
         }
 
         // Se busca después de guardar: si la base no responde, el error ya lo ha contado Persistir.
-        Solicitud? candidaturaRepetida = esNueva ? this.BuscarCandidaturaRepetida(solicitud) : null;
+        Solicitud? candidaturaRepetida = esNueva && !esDuplicado ? this.BuscarCandidaturaRepetida(solicitud) : null;
         if (candidaturaRepetida is not null)
         {
             string motivo = candidaturaRepetida.MotivoRechazo is MotivoRechazo motivoRechazo
@@ -80,6 +86,30 @@ internal sealed class GuardadoSolicitud
             Localizacion.Texto("Mensaje.FaltanDatos"),
             Localizacion.Texto("Titulo.FaltanDatos"));
         return false;
+    }
+
+    /// <summary>
+    /// Añade el sufijo al nombre de la empresa para distinguir la copia. Si el nombre ya
+    /// ocupa el máximo de la columna, se recorta para que el sufijo quepa.
+    /// </summary>
+    private static void AnadirSufijoDuplicado(Solicitud solicitud)
+    {
+        string sufijo = Localizacion.Texto("Duplicar.Sufijo");
+        string empresa = solicitud.Empresa;
+
+        // Un guardado fallido deja la entidad ya marcada: el reintento no repite el sufijo.
+        if (empresa.EndsWith(sufijo, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        int maximo = Solicitud.LongitudMaximaIdentificacion - sufijo.Length;
+        if (empresa.Length > maximo)
+        {
+            empresa = empresa[..maximo].TrimEnd();
+        }
+
+        solicitud.ActualizarIdentificacion(empresa + sufijo, solicitud.Puesto);
     }
 
     private bool AplicarCambiosDelEditor(Solicitud solicitud, SolicitudEdicionViewModel edicionSolicitud)

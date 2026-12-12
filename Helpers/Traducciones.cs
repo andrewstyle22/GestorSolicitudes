@@ -235,6 +235,7 @@ public static class Traducciones
         ("Titulo.FaltanDatos", "Faltan datos"),
         ("Titulo.CandidaturaRepetida", "Candidatura repetida"),
         ("Titulo.ExportacionCompletada", "Exportación completada"),
+        ("Titulo.DuplicadoHecho", "Duplicado"),
         ("Boton.CopiaSeguridad", "Copia de seguridad"),
         ("Titulo.CopiaSeguridad", "Copia de seguridad"),
         ("Mensaje.CopiaSeguridadGuardada", "Copia de seguridad guardada en «{0}»."),
@@ -248,6 +249,8 @@ public static class Traducciones
 
         // ----- Duplicar / exportar -----
         ("Duplicar.Nota", "Duplicada de la candidatura #{0} ({1}, {2})."),
+        ("Duplicar.Sufijo", " - duplicado"),
+        ("Mensaje.DuplicadoHecho", "Duplicado hecho"),
         ("Mensaje.CandidaturaRepetida", "Ya te presentaste el {0} a este puesto: {1}{2}."),
         ("Mensaje.CandidaturaRepetidaMotivo", ", motivo {0}"),
 
@@ -545,6 +548,7 @@ public static class Traducciones
         ("Titulo.FaltanDatos", "Missing data"),
         ("Titulo.CandidaturaRepetida", "Duplicate application"),
         ("Titulo.ExportacionCompletada", "Export completed"),
+        ("Titulo.DuplicadoHecho", "Duplicate"),
         ("Boton.CopiaSeguridad", "Backup"),
         ("Titulo.CopiaSeguridad", "Backup"),
         ("Mensaje.CopiaSeguridadGuardada", "Backup saved to \"{0}\"."),
@@ -558,6 +562,8 @@ public static class Traducciones
 
         // ----- Duplicar / exportar -----
         ("Duplicar.Nota", "Duplicated from application #{0} ({1}, {2})."),
+        ("Duplicar.Sufijo", " - duplicate"),
+        ("Mensaje.DuplicadoHecho", "Duplicate created"),
         ("Mensaje.CandidaturaRepetida", "You already applied for this position on {0}: {1}{2}."),
         ("Mensaje.CandidaturaRepetidaMotivo", ", reason: {0}"),
 
@@ -855,6 +861,7 @@ public static class Traducciones
         ("Titulo.FaltanDatos", "Fehlende Angaben"),
         ("Titulo.CandidaturaRepetida", "Doppelte Bewerbung"),
         ("Titulo.ExportacionCompletada", "Export abgeschlossen"),
+        ("Titulo.DuplicadoHecho", "Duplikat"),
         ("Boton.CopiaSeguridad", "Sicherung"),
         ("Titulo.CopiaSeguridad", "Sicherung"),
         ("Mensaje.CopiaSeguridadGuardada", "Sicherung gespeichert unter „{0}“."),
@@ -868,6 +875,8 @@ public static class Traducciones
 
         // ----- Duplicar / exportar -----
         ("Duplicar.Nota", "Dupliziert aus Bewerbung Nr. {0} ({1}, {2})."),
+        ("Duplicar.Sufijo", " - Duplikat"),
+        ("Mensaje.DuplicadoHecho", "Duplikat erstellt"),
         ("Mensaje.CandidaturaRepetida", "Du hast dich am {0} bereits auf diese Stelle beworben: {1}{2}."),
         ("Mensaje.CandidaturaRepetidaMotivo", ", Grund: {0}"),
 

@@ -719,8 +719,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             Localizacion.Texto("Duplicar.Nota"),
             origen.Id, origen.Empresa, origen.FechaSolicitud.ToString("d", Localizacion.CulturaActual)));
 
+        // La copia se guarda al momento: ya lleva el sufijo y el aviso, y el panel se
+        // queda abierto en ella.
         this.SolicitudSeleccionada = null;
         this.Abrir(copia);
+        this.TryGuardar();
     }
 
     /// <summary>
@@ -757,9 +760,22 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return false;
         }
 
+        bool esDuplicado = solicitud.Id == 0 && solicitud.SolicitudAnteriorId is not null;
         if (!this.guardado.TryGuardar(solicitud, this.Editor))
         {
             return false;
+        }
+
+        if (esDuplicado)
+        {
+            // La copia se queda abierta con el nombre ya cambiado antes del aviso.
+            this.Recargar();
+            this.RecargarEmbudoSiVisible();
+            this.Abrir(solicitud);
+            this.dialogo.Informar(
+                Localizacion.Texto("Mensaje.DuplicadoHecho"),
+                Localizacion.Texto("Titulo.DuplicadoHecho"));
+            return true;
         }
 
         this.CerrarEdicion();
@@ -772,7 +788,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// misma limpieza que Cancelar; Cancelar, no.
     /// </summary>
     internal bool ResolverCambiosPendientes() =>
-        this.cambiosPendientes.Resolver(this.Editor, this.TryGuardar);
+        this.cambiosPendientes.Resolver(this.Editor, this.solicitudAbierta, this.TryGuardar);
 
     /// <summary>Cierra el panel y refresca lista, cabecera y embudo.</summary>
     private void CerrarEdicion()
